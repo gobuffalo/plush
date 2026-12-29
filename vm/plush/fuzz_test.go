@@ -43,7 +43,7 @@ func FuzzVMRender(f *testing.F) {
 		if len(input) > 4096 {
 			return
 		}
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			"name":  "Plush",
 			"flag":  true,
 			"a":     "abc",

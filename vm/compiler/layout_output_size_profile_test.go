@@ -143,7 +143,7 @@ func Test_LayoutOutputSizeProfile_Returns_To_Absolute_When_Output_Changes(t *tes
 	_, proportional, _ := profile.Predict(300)
 	require.Equal(t, LayoutOutputPredictorRatio, proportional.Predictor)
 
-	for i := 0; i < 24; i++ {
+	for range 24 {
 		_, prediction, _ := profile.Predict(300)
 		profile.Observe(300, 100, prediction.Overhead, prediction, false)
 	}
@@ -164,7 +164,7 @@ func Test_LayoutOutputSizeProfile_ConcurrentStats(t *testing.T) {
 	start := make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(workers)
-	for i := 0; i < workers; i++ {
+	for range workers {
 		go func() {
 			defer wg.Done()
 			<-start
@@ -186,7 +186,7 @@ func Test_LayoutOutputSizeProfile_ConcurrentPrediction(t *testing.T) {
 	start := make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(workers)
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		go func(offset int) {
 			defer wg.Done()
 			<-start
@@ -211,7 +211,7 @@ func Test_LayoutOutputSizeProfile_Refines_Unstable_Band_And_Warms_Children(t *te
 	const lowerOverhead = 100 << 10
 	const upperOverhead = 800 << 10
 
-	for i := 0; i < int(layoutOutputRefinementMinSamples); i++ {
+	for i := range int(layoutOutputRefinementMinSamples) {
 		yieldSize, overhead := lowerYield, lowerOverhead
 		if i%2 == 1 {
 			yieldSize, overhead = upperYield, upperOverhead
@@ -233,7 +233,7 @@ func Test_LayoutOutputSizeProfile_Refines_Unstable_Band_And_Warms_Children(t *te
 	require.NotSame(t, lowerStats, upperStats)
 	require.Equal(t, int32(2), profile.refinementChildren.Load())
 
-	for i := uint64(0); i < layoutOutputRefinementWarmSamples; i++ {
+	for range layoutOutputRefinementWarmSamples {
 		_, prediction, _ := profile.Predict(lowerYield)
 		require.True(t, prediction.RefinementFallback)
 		observeLayoutOutputSize(&profile, lowerYield, 300<<10)
@@ -284,7 +284,7 @@ func Test_LayoutOutputSizeProfile_Refinement_Child_Budget_Is_Bounded(t *testing.
 	}
 
 	for i, yieldSize := range yields {
-		for sample := 0; sample < int(layoutOutputRefinementMinSamples); sample++ {
+		for sample := range int(layoutOutputRefinementMinSamples) {
 			overhead := 64 << 10
 			if sample%2 == 1 {
 				overhead = 512 << 10
@@ -311,7 +311,7 @@ func Test_LayoutOutputSizeProfile_Concurrent_Refinement_Installs_Once(t *testing
 	stats := make(chan *layoutOutputSizeStats, workers)
 	var wg sync.WaitGroup
 	wg.Add(workers)
-	for i := 0; i < workers; i++ {
+	for range workers {
 		go func() {
 			defer wg.Done()
 			<-start
@@ -344,7 +344,7 @@ func Test_LayoutOutputSizeProfile_Concurrent_Refinement_At_Budget_Boundary(t *te
 	stats := make(chan *layoutOutputSizeStats, workers)
 	var wg sync.WaitGroup
 	wg.Add(workers)
-	for i := 0; i < workers; i++ {
+	for range workers {
 		go func() {
 			defer wg.Done()
 			<-start
@@ -369,7 +369,7 @@ func Test_LayoutOutputSizeProfile_Concurrent_Refinement_At_Budget_Boundary(t *te
 
 func Test_LayoutOutputSizeProfile_In_Flight_Observation_Stays_On_Selected_Parent(t *testing.T) {
 	var profile LayoutOutputSizeProfile
-	for i := 0; i < int(layoutOutputRefinementMinSamples)-1; i++ {
+	for i := range int(layoutOutputRefinementMinSamples) - 1 {
 		yieldSize, overhead := 200<<10, 64<<10
 		if i%2 == 1 {
 			yieldSize, overhead = 248<<10, 512<<10
@@ -405,7 +405,7 @@ func Test_LayoutOutputSizeProfile_Memory_Bounds_On_64_Bit(t *testing.T) {
 
 func Test_LayoutOutputSizeProfile_Steady_State_Prediction_Does_Not_Allocate(t *testing.T) {
 	var stable LayoutOutputSizeProfile
-	for i := 0; i < 8; i++ {
+	for range 8 {
 		observeLayoutOutputSize(&stable, 200<<10, 300<<10)
 	}
 	require.Zero(t, testing.AllocsPerRun(1_000, func() {
@@ -427,7 +427,7 @@ func observeLayoutOutputSize(profile *LayoutOutputSizeProfile, yieldSize, overhe
 
 func seedUnstableLayoutRange(t *testing.T, profile *LayoutOutputSizeProfile, lowerYield, upperYield int) {
 	t.Helper()
-	for i := 0; i < int(layoutOutputRefinementMinSamples); i++ {
+	for i := range int(layoutOutputRefinementMinSamples) {
 		yieldSize, overhead := lowerYield, 64<<10
 		if i%2 == 1 {
 			yieldSize, overhead = upperYield, 512<<10

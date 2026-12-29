@@ -16,10 +16,10 @@ func (h phase7HTMLer) HTML() template.HTML {
 }
 
 type phase7InterfaceValue struct {
-	value interface{}
+	value any
 }
 
-func (v phase7InterfaceValue) Interface() interface{} {
+func (v phase7InterfaceValue) Interface() any {
 	return v.value
 }
 
@@ -30,7 +30,7 @@ func (s phase7Stringer) String() string {
 }
 
 func Test_Parity_Phase_7_Escaping_And_HTML_Safety(t *testing.T) {
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"unsafe":          `<strong>"x"</strong>`,
 		"safeHTML":        template.HTML(`<strong>"x"</strong>`),
 		"htmler":          phase7HTMLer{value: `<em>x</em>`},
@@ -96,12 +96,12 @@ func Test_Parity_Phase_7_Escaping_And_HTML_Safety(t *testing.T) {
 func Test_Parity_Phase_7_Time_Formatting(t *testing.T) {
 	tm := time.Date(2013, time.February, 3, 0, 0, 0, 0, time.UTC)
 
-	requireBothRender(t, `<%= tm %>|<%= ptr %>`, "February 03, 2013 00:00:00 +0000|February 03, 2013 00:00:00 +0000", contextWith(map[string]interface{}{
+	requireBothRender(t, `<%= tm %>|<%= ptr %>`, "February 03, 2013 00:00:00 +0000|February 03, 2013 00:00:00 +0000", contextWith(map[string]any{
 		"tm":  tm,
 		"ptr": &tm,
 	}))
 
-	requireBothRender(t, `<%= tm %>|<%= ptr %>`, "2013-03-Feb|2013-03-Feb", contextWith(map[string]interface{}{
+	requireBothRender(t, `<%= tm %>|<%= ptr %>`, "2013-03-Feb|2013-03-Feb", contextWith(map[string]any{
 		"tm":          tm,
 		"ptr":         &tm,
 		"TIME_FORMAT": "2006-02-Jan",
@@ -109,14 +109,14 @@ func Test_Parity_Phase_7_Time_Formatting(t *testing.T) {
 }
 
 func Test_Parity_Phase_7_Numbers_Bools_Arrays_And_Nil(t *testing.T) {
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"i":       int32(1),
 		"u":       uint32(2),
 		"f":       float32(3.5),
 		"truthy":  true,
 		"falsy":   false,
 		"strings": []string{"a", "<b>"},
-		"mixed":   []interface{}{"x", template.HTML("<y>"), 7, false, nil},
+		"mixed":   []any{"x", template.HTML("<y>"), 7, false, nil},
 	})
 
 	tests := []struct {
@@ -165,7 +165,7 @@ func Test_Parity_Phase_7_Numbers_Bools_Arrays_And_Nil(t *testing.T) {
 
 func Test_Parity_Phase_7_Interface_Stringer_Ordering(t *testing.T) {
 	value := phase7InterfaceValue{value: phase7Stringer(fmt.Sprintf("<%s>", "wrapped"))}
-	requireBothRender(t, `<%= value %>`, "<wrapped>", contextWith(map[string]interface{}{
+	requireBothRender(t, `<%= value %>`, "<wrapped>", contextWith(map[string]any{
 		"value": value,
 	}))
 }

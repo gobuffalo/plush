@@ -46,10 +46,10 @@ func RenderTrustedBytecodeCache(filename string, ctx hctx.Context) (string, bool
 // RunScript executes a pure Plush script through the compiled VM path.
 func RunScript(input string, ctx hctx.Context) error {
 	ctx = ctx.New()
-	ctx.Set("print", func(i interface{}) {
+	ctx.Set("print", func(i any) {
 		fmt.Print(i)
 	})
-	ctx.Set("println", func(i interface{}) {
+	ctx.Set("println", func(i any) {
 		fmt.Println(i)
 	})
 
@@ -110,6 +110,6 @@ func ClearFastReadOnlyValueHelper(ctx hctx.Context, name string) {
 // RenderSourcePartial renders runtime Plush source as a named partial value.
 // Use FastWriter.WriteSourcePartial for direct output; this form supports
 // assignments and nested helper arguments that require a value first.
-func RenderSourcePartial(ctx hctx.Context, name, source string, data ...map[string]interface{}) (template.HTML, error) {
+func RenderSourcePartial(ctx hctx.Context, name, source string, data ...map[string]any) (template.HTML, error) {
 	return vm.RenderSourcePartial(ctx, name, source, data...)
 }

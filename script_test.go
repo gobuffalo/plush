@@ -12,8 +12,8 @@ import (
 func Test_Run_Script(t *testing.T) {
 	r := require.New(t)
 	bb := &bytes.Buffer{}
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"out": func(i interface{}) {
+	ctx := plush.NewContextWith(map[string]any{
+		"out": func(i any) {
 			bb.WriteString(fmt.Sprint(i))
 		},
 	})

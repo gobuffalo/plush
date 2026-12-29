@@ -14,7 +14,7 @@ func Test_Let_Statements(t *testing.T) {
 	tests := []struct {
 		input              string
 		expectedIdentifier string
-		expectedValue      interface{}
+		expectedValue      any
 	}{
 		{"<% let x = 5; %>", "x", 5},
 		{"<% let y = true; %>", "y", true},
@@ -44,7 +44,7 @@ func Test_Return_Statements(t *testing.T) {
 	r := require.New(t)
 	tests := []struct {
 		input         string
-		expectedValue interface{}
+		expectedValue any
 	}{
 		{"return 5;", 5},
 		{"return true;", true},
@@ -112,7 +112,7 @@ func Test_Prefix_Expressions(t *testing.T) {
 	prefixTests := []struct {
 		input    string
 		operator string
-		value    interface{}
+		value    any
 	}{
 		{"!5;", "!", 5},
 		{"-15;", "-", 15},
@@ -141,9 +141,9 @@ func Test_Infix_Expressions(t *testing.T) {
 	r := require.New(t)
 	infixTests := []struct {
 		input      string
-		leftValue  interface{}
+		leftValue  any
 		operator   string
-		rightValue interface{}
+		rightValue any
 	}{
 		{"5 + 5;", 5, "+", 5},
 		{"5 - 5;", 5, "-", 5},
@@ -1113,7 +1113,7 @@ func Test_Hash_Literals_With_Expressions(t *testing.T) {
 	}
 }
 
-func testInfixExpression(t *testing.T, exp ast.Expression, left interface{}, operator string, right interface{}) bool {
+func testInfixExpression(t *testing.T, exp ast.Expression, left any, operator string, right any) bool {
 	r := require.New(t)
 	opExp := exp.(*ast.InfixExpression)
 
@@ -1125,7 +1125,7 @@ func testInfixExpression(t *testing.T, exp ast.Expression, left interface{}, ope
 	return true
 }
 
-func testLiteralExpression(t *testing.T, exp ast.Expression, expected interface{}) bool {
+func testLiteralExpression(t *testing.T, exp ast.Expression, expected any) bool {
 	switch v := expected.(type) {
 	case int:
 		return testIntegerLiteral(t, exp, v)
@@ -1353,9 +1353,9 @@ func Test_And_Or_Infix_Expressions(t *testing.T) {
 	r := require.New(t)
 	infixTests := []struct {
 		input      string
-		leftValue  interface{}
+		leftValue  any
 		operator   string
-		rightValue interface{}
+		rightValue any
 	}{
 		{"foobar && barfoo;", "foobar", "&&", "barfoo"},
 		{"foobar || barfoo;", "foobar", "||", "barfoo"},

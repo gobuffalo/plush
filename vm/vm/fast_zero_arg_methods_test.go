@@ -66,9 +66,9 @@ func Test_Fast_Zero_Arg_Method_Values_And_Fallbacks(t *testing.T) {
 	bindings := fastRenderBindings{ctx: ctx}
 	for _, tt := range []struct {
 		name     string
-		receiver interface{}
+		receiver any
 		method   string
-		expected interface{}
+		expected any
 		error    string
 	}{
 		{name: "value receiver", receiver: zeroArgMethodFixture{items: []string{"a"}}, method: "Value", expected: 1},
@@ -100,7 +100,7 @@ func Test_Fast_Zero_Arg_Method_Preserves_Helper_Override(t *testing.T) {
 	out, err := evalFastPathSteps(fixture, steps, ctx, bindings, nil, nil, false)
 	require.NoError(t, err)
 	require.Equal(t, []string{"original"}, out)
-	SetFastNoContextValueHelper(ctx, "Items", func(FastArgs) (interface{}, error) {
+	SetFastNoContextValueHelper(ctx, "Items", func(FastArgs) (any, error) {
 		return []string{"override"}, nil
 	})
 	out, err = evalFastPathSteps(fixture, steps, ctx, bindings, nil, nil, false)
@@ -126,13 +126,13 @@ func Test_Fast_Zero_Arg_Method_Budget(t *testing.T) {
 
 func Test_Fast_Zero_Arg_Method_Shared_Plan(t *testing.T) {
 	steps := zeroArgMethodSteps("Items")
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
 			t.Parallel()
 			ctx := plush.NewContext()
 			fixture := &zeroArgMethodFixture{items: []string{t.Name()}}
 			bindings := fastRenderBindings{ctx: ctx}
-			for call := 0; call < 10; call++ {
+			for range 10 {
 				out, err := evalFastPathSteps(fixture, steps, ctx, bindings, nil, nil, false)
 				require.NoError(t, err)
 				require.Equal(t, fixture.items, out)

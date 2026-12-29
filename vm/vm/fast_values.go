@@ -13,7 +13,7 @@ import (
 	"github.com/gobuffalo/plush/v5/vm/object"
 )
 
-func evalFastValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, base interface{}) (interface{}, bool, error) {
+func evalFastValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, base any) (any, bool, error) {
 	if value == nil {
 		return nil, true, nil
 	}
@@ -69,8 +69,8 @@ func evalFastValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fas
 	}
 }
 
-func evalFastArrayValue(elements []compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, base interface{}) ([]interface{}, bool, error) {
-	out := make([]interface{}, 0, len(elements))
+func evalFastArrayValue(elements []compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, base any) ([]any, bool, error) {
+	out := make([]any, 0, len(elements))
 	for i := range elements {
 		value, ok, err := evalFastValue(&elements[i], ctx, bindings, base)
 		if err != nil || !ok {
@@ -81,9 +81,9 @@ func evalFastArrayValue(elements []compiler.FastValuePlan, ctx hctx.Context, bin
 	return out, true, nil
 }
 
-func evalFastHashValue(pairs []compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, base interface{}) (interface{}, bool, error) {
+func evalFastHashValue(pairs []compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, base any) (any, bool, error) {
 	if fastValuePairsUseStaticStringKeys(pairs) {
-		out := make(map[string]interface{}, len(pairs))
+		out := make(map[string]any, len(pairs))
 		for i := range pairs {
 			value, ok, err := evalFastValue(&pairs[i].Value, ctx, bindings, base)
 			if err != nil || !ok {
@@ -115,7 +115,7 @@ func evalFastHashValue(pairs []compiler.FastValuePair, ctx hctx.Context, binding
 	return &object.Hash{Pairs: out}, true, nil
 }
 
-func evalFastLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}) (interface{}, bool, error) {
+func evalFastLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any) (any, bool, error) {
 	if value == nil {
 		return nil, true, nil
 	}
@@ -151,8 +151,8 @@ func evalFastLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings
 	}
 }
 
-func evalFastLoopArrayValue(elements []compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}) ([]interface{}, bool, error) {
-	out := make([]interface{}, 0, len(elements))
+func evalFastLoopArrayValue(elements []compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any) ([]any, bool, error) {
+	out := make([]any, 0, len(elements))
 	for i := range elements {
 		value, ok, err := evalFastLoopValue(&elements[i], ctx, bindings, loopKey, loopValue)
 		if err != nil || !ok {
@@ -163,9 +163,9 @@ func evalFastLoopArrayValue(elements []compiler.FastValuePlan, ctx hctx.Context,
 	return out, true, nil
 }
 
-func evalFastLoopHashValue(pairs []compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}) (interface{}, bool, error) {
+func evalFastLoopHashValue(pairs []compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any) (any, bool, error) {
 	if fastValuePairsUseStaticStringKeys(pairs) {
-		out := make(map[string]interface{}, len(pairs))
+		out := make(map[string]any, len(pairs))
 		for i := range pairs {
 			value, ok, err := evalFastLoopValue(&pairs[i].Value, ctx, bindings, loopKey, loopValue)
 			if err != nil || !ok {
@@ -206,7 +206,7 @@ func fastValuePairsUseStaticStringKeys(pairs []compiler.FastValuePair) bool {
 	return true
 }
 
-func evalFastHashPairKey(pair *compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, base interface{}) (object.Object, bool, error) {
+func evalFastHashPairKey(pair *compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, base any) (object.Object, bool, error) {
 	if pair == nil {
 		return object.NullObject, true, nil
 	}
@@ -220,7 +220,7 @@ func evalFastHashPairKey(pair *compiler.FastValuePair, ctx hctx.Context, binding
 	return object.Wrap(key), true, nil
 }
 
-func evalFastLoopHashPairKey(pair *compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}) (object.Object, bool, error) {
+func evalFastLoopHashPairKey(pair *compiler.FastValuePair, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any) (object.Object, bool, error) {
 	if pair == nil {
 		return object.NullObject, true, nil
 	}
@@ -234,7 +234,7 @@ func evalFastLoopHashPairKey(pair *compiler.FastValuePair, ctx hctx.Context, bin
 	return object.Wrap(key), true, nil
 }
 
-func evalFastPathValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, base interface{}, loopKey, loopValue interface{}, loopAware bool) (interface{}, bool, error) {
+func evalFastPathValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, base any, loopKey, loopValue any, loopAware bool) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValuePath {
 		return nil, false, nil
 	}
@@ -264,7 +264,7 @@ func evalFastPathValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings
 	return result, true, nil
 }
 
-func evalFastIndexPlanValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}, base interface{}, loopAware bool) (interface{}, bool, error) {
+func evalFastIndexPlanValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any, base any, loopAware bool) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValueIndex || value.Left == nil || value.Right == nil {
 		return nil, false, nil
 	}
@@ -299,7 +299,7 @@ func evalFastIndexPlanValue(value *compiler.FastValuePlan, ctx hctx.Context, bin
 	return result, true, nil
 }
 
-func evalFastLoopCallValuePlan(call *compiler.FastCallPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}) (interface{}, bool, error) {
+func evalFastLoopCallValuePlan(call *compiler.FastCallPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any) (any, bool, error) {
 	if call == nil {
 		return nil, true, nil
 	}
@@ -329,7 +329,7 @@ func evalFastLoopCallValuePlan(call *compiler.FastCallPlan, ctx hctx.Context, bi
 	return result, true, nil
 }
 
-func evalFastPrefixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base interface{}, loopAware bool) (interface{}, bool, error) {
+func evalFastPrefixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base any, loopAware bool) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValuePrefix || value.Right == nil {
 		return nil, false, nil
 	}
@@ -354,7 +354,7 @@ func evalFastPrefixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindin
 	}
 }
 
-func evalFastConcatValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base interface{}, loopAware bool) (interface{}, bool, error) {
+func evalFastConcatValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base any, loopAware bool) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValueConcat || value.Left == nil || value.Right == nil {
 		return nil, false, nil
 	}
@@ -379,14 +379,14 @@ func evalFastConcatValue(value *compiler.FastValuePlan, ctx hctx.Context, bindin
 	return result, true, nil
 }
 
-func evalFastCompoundOperand(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base interface{}, loopAware bool) (interface{}, bool, error) {
+func evalFastCompoundOperand(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base any, loopAware bool) (any, bool, error) {
 	if loopAware {
 		return evalFastLoopValue(value, ctx, bindings, loopKey, loopValue)
 	}
 	return evalFastValue(value, ctx, bindings, base)
 }
 
-func evalFastAddOperator(left, right interface{}) (interface{}, error) {
+func evalFastAddOperator(left, right any) (any, error) {
 	left = fastAddGoValue(left)
 	right = fastAddGoValue(right)
 	if appended, handled, err := fastNativeSliceAppend(left, right); handled || err != nil {
@@ -416,12 +416,12 @@ func evalFastAddOperator(left, right interface{}) (interface{}, error) {
 	return nil, fmt.Errorf("unable to operate (+) on %T and %T", left, right)
 }
 
-func fastNativeSliceAppend(left, right interface{}) (interface{}, bool, error) {
+func fastNativeSliceAppend(left, right any) (any, bool, error) {
 	if left == nil {
 		return nil, false, nil
 	}
 	rv := reflect.ValueOf(left)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, false, nil
 		}
@@ -441,22 +441,22 @@ func fastNativeSliceAppend(left, right interface{}) (interface{}, bool, error) {
 	return appended.Interface(), true, nil
 }
 
-func fastAddGoValue(value interface{}) interface{} {
+func fastAddGoValue(value any) any {
 	if obj, ok := value.(object.Object); ok {
 		return object.ToGo(obj)
 	}
 	return value
 }
 
-func evalFastInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base interface{}, loopAware bool) (interface{}, bool, error) {
+func evalFastInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base any, loopAware bool) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValueInfix || value.Left == nil || value.Right == nil {
 		return nil, false, nil
 	}
 	if value.Operator == "&&" || value.Operator == "||" {
 		return evalFastLogicalInfixValue(value, ctx, bindings, loopKey, loopValue, base, loopAware)
 	}
-	var left interface{}
-	var right interface{}
+	var left any
+	var right any
 	var ok bool
 	var err error
 	if loopAware {
@@ -490,7 +490,7 @@ func evalFastInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, binding
 	return result, true, nil
 }
 
-func annotateFastInfixError(value *compiler.FastValuePlan, leftOK, rightOK bool, left, right interface{}, err error) error {
+func annotateFastInfixError(value *compiler.FastValuePlan, leftOK, rightOK bool, left, right any, err error) error {
 	if err == nil || value == nil {
 		return err
 	}
@@ -512,7 +512,7 @@ func annotateFastInfixError(value *compiler.FastValuePlan, leftOK, rightOK bool,
 	return fmt.Errorf("%s", message)
 }
 
-func fastInfixNilOperandNote(value *compiler.FastValuePlan, ok bool, raw interface{}) string {
+func fastInfixNilOperandNote(value *compiler.FastValuePlan, ok bool, raw any) string {
 	if ok && !(fastConditionOperandValue{raw: raw}).isNil() {
 		return ""
 	}
@@ -606,8 +606,8 @@ func fastIndexValueExpression(value *compiler.FastValuePlan) string {
 	return left + "[" + right + "]"
 }
 
-func evalFastLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base interface{}, loopAware bool) (interface{}, bool, error) {
-	var left interface{}
+func evalFastLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue, base any, loopAware bool) (any, bool, error) {
+	var left any
 	var ok bool
 	var err error
 	if loopAware {
@@ -632,7 +632,7 @@ func evalFastLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, 
 		return nil, false, nil
 	}
 
-	var right interface{}
+	var right any
 	if loopAware {
 		right, ok, err = evalFastLoopValue(value.Right, ctx, bindings, loopKey, loopValue)
 	} else {
@@ -644,7 +644,7 @@ func evalFastLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, 
 	return ok && isTruthyFastValue(right), true, nil
 }
 
-func evalFastInfixOperator(operator string, left, right interface{}, regexSlot *object.InlineCacheSlot) (interface{}, error) {
+func evalFastInfixOperator(operator string, left, right any, regexSlot *object.InlineCacheSlot) (any, error) {
 	leftValue := fastConditionOperandValue{raw: left}
 	rightValue := fastConditionOperandValue{raw: right}
 	switch operator {
@@ -678,7 +678,7 @@ func evalFastInfixOperator(operator string, left, right interface{}, regexSlot *
 	}
 }
 
-func evalFastMinusOperator(value interface{}) (interface{}, error) {
+func evalFastMinusOperator(value any) (any, error) {
 	value = fastAddGoValue(value)
 	if f, ok := value.(float32); ok {
 		return -float64(f), nil
@@ -697,7 +697,7 @@ func evalFastMinusOperator(value interface{}) (interface{}, error) {
 	return -i, nil
 }
 
-func evalFastNumericArithmeticOperator(operator string, left, right interface{}) (interface{}, error) {
+func evalFastNumericArithmeticOperator(operator string, left, right any) (any, error) {
 	left = fastAddGoValue(left)
 	right = fastAddGoValue(right)
 	lnum, lok := numericValueFromGo(left)
@@ -818,7 +818,7 @@ func writeFastTopLevelAccessChainOutput(out *strings.Builder, ctx hctx.Context, 
 	return handled, true, err
 }
 
-func writeFastTopLevelAccessChainRaw(out *strings.Builder, ctx hctx.Context, value *compiler.FastValuePlan, raw interface{}, cacheSlot *object.InlineCacheSlot, runtimePlans ...*fastRuntimePlanCache) (bool, error) {
+func writeFastTopLevelAccessChainRaw(out *strings.Builder, ctx hctx.Context, value *compiler.FastValuePlan, raw any, cacheSlot *object.InlineCacheSlot, runtimePlans ...*fastRuntimePlanCache) (bool, error) {
 	if !canUseFastTopLevelAccessChain(value) {
 		return false, nil
 	}
@@ -914,7 +914,7 @@ func cloneFastTopLevelAccessCache(head *fastTopLevelAccessCacheEntry, limit int)
 	return clone
 }
 
-func evalFastFieldChainValue(value *compiler.FastValuePlan, raw interface{}, ctx hctx.Context, runtimePlans ...*fastRuntimePlanCache) (interface{}, bool, error) {
+func evalFastFieldChainValue(value *compiler.FastValuePlan, raw any, ctx hctx.Context, runtimePlans ...*fastRuntimePlanCache) (any, bool, error) {
 	rv, nilValue, ok := fastFieldChainRootValue(raw)
 	if nilValue {
 		return nil, true, nil
@@ -943,7 +943,7 @@ func evalFastFieldChainValue(value *compiler.FastValuePlan, raw interface{}, ctx
 			}
 			return result, true, nil
 		}
-		if field.Kind() == reflect.Ptr {
+		if field.Kind() == reflect.Pointer {
 			if field.IsNil() {
 				return nil, true, nil
 			}
@@ -957,7 +957,7 @@ func evalFastFieldChainValue(value *compiler.FastValuePlan, raw interface{}, ctx
 	return raw, true, nil
 }
 
-func writeFastFieldChainValue(out *strings.Builder, ctx hctx.Context, value *compiler.FastValuePlan, raw interface{}, runtimePlans ...*fastRuntimePlanCache) (bool, error) {
+func writeFastFieldChainValue(out *strings.Builder, ctx hctx.Context, value *compiler.FastValuePlan, raw any, runtimePlans ...*fastRuntimePlanCache) (bool, error) {
 	rv, nilValue, ok := fastFieldChainRootValue(raw)
 	if nilValue {
 		return true, nil
@@ -1004,7 +1004,7 @@ func writeFastFieldChainPlanOutput(out *strings.Builder, ctx hctx.Context, chain
 			writeFastGoValue(out, ctx, value)
 			return nil
 		}
-		if field.Kind() == reflect.Ptr {
+		if field.Kind() == reflect.Pointer {
 			if field.IsNil() {
 				return nil
 			}
@@ -1018,7 +1018,7 @@ func writeFastFieldChainPlanOutput(out *strings.Builder, ctx hctx.Context, chain
 	return nil
 }
 
-func fastFieldChainRootValue(raw interface{}) (reflect.Value, bool, bool) {
+func fastFieldChainRootValue(raw any) (reflect.Value, bool, bool) {
 	if obj, ok := raw.(object.Object); ok {
 		if object.IsNull(obj) {
 			return reflect.Value{}, true, true
@@ -1040,7 +1040,7 @@ func fastFieldChainRootValue(raw interface{}) (reflect.Value, bool, bool) {
 }
 
 func unwrapFastFieldChainValue(rv reflect.Value) reflect.Value {
-	for rv.IsValid() && rv.Kind() == reflect.Ptr {
+	for rv.IsValid() && rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return reflect.Value{}
 		}
@@ -1097,7 +1097,7 @@ func buildFastFieldChainPlan(value *compiler.FastValuePlan, root reflect.Type) (
 	return chain, len(chain.steps) > 0
 }
 
-func evalFastAccessChainValue(value *compiler.FastValuePlan, raw interface{}, ctx hctx.Context, runtimePlans ...*fastRuntimePlanCache) (interface{}, bool, error) {
+func evalFastAccessChainValue(value *compiler.FastValuePlan, raw any, ctx hctx.Context, runtimePlans ...*fastRuntimePlanCache) (any, bool, error) {
 	rv, nilValue, ok := fastAccessChainRootValue(raw)
 	if nilValue {
 		return nil, true, nil
@@ -1113,7 +1113,7 @@ func evalFastAccessChainValue(value *compiler.FastValuePlan, raw interface{}, ct
 	return result, ok, err
 }
 
-func writeFastAccessChainValue(out *strings.Builder, ctx hctx.Context, value *compiler.FastValuePlan, raw interface{}, runtimePlans ...*fastRuntimePlanCache) (bool, error) {
+func writeFastAccessChainValue(out *strings.Builder, ctx hctx.Context, value *compiler.FastValuePlan, raw any, runtimePlans ...*fastRuntimePlanCache) (bool, error) {
 	rv, nilValue, ok := fastAccessChainRootValue(raw)
 	if nilValue {
 		return true, nil
@@ -1128,7 +1128,7 @@ func writeFastAccessChainValue(out *strings.Builder, ctx hctx.Context, value *co
 	return writeFastAccessChainPlanOutput(out, ctx, chain, rv)
 }
 
-func fastAccessChainRootValue(raw interface{}) (reflect.Value, bool, bool) {
+func fastAccessChainRootValue(raw any) (reflect.Value, bool, bool) {
 	if obj, ok := raw.(object.Object); ok {
 		if object.IsNull(obj) {
 			return reflect.Value{}, true, true
@@ -1279,9 +1279,9 @@ func fastMapDirectKindFor(mapType reflect.Type, step *compiler.FastPathStep) fas
 	switch mapType.Elem() {
 	case stringType:
 		return fastMapDirectStringString
-	case reflect.TypeOf(int(0)):
+	case reflect.TypeFor[int]():
 		return fastMapDirectStringInt
-	case reflect.TypeOf(uint32(0)):
+	case reflect.TypeFor[uint32]():
 		return fastMapDirectStringUint32
 	case emptyInterfaceType:
 		return fastMapDirectStringInterface
@@ -1334,7 +1334,7 @@ func fastRuntimeMapKeyValue(keyType reflect.Type, step *fastAccessChainStep) (re
 	return key, true
 }
 
-func evalFastAccessChainPlanValue(chain *fastAccessChainPlan, rv reflect.Value, ctx hctx.Context) (interface{}, bool, error) {
+func evalFastAccessChainPlanValue(chain *fastAccessChainPlan, rv reflect.Value, ctx hctx.Context) (any, bool, error) {
 	current := rv
 	for i := range chain.steps {
 		step := &chain.steps[i]
@@ -1520,7 +1520,7 @@ func fastAccessDirectMapIndex(current reflect.Value, step *fastAccessChainStep) 
 		}
 		return reflect.ValueOf(value), true, true
 	case fastMapDirectStringInterface:
-		m, ok := current.Interface().(map[string]interface{})
+		m, ok := current.Interface().(map[string]any)
 		if !ok {
 			return reflect.Value{}, false, false
 		}
@@ -1574,7 +1574,7 @@ func writeFastDirectMapIndexOutput(out *strings.Builder, ctx hctx.Context, curre
 		}
 		return true, nil
 	case fastMapDirectStringInterface:
-		m, ok := current.Interface().(map[string]interface{})
+		m, ok := current.Interface().(map[string]any)
 		if !ok {
 			return false, nil
 		}
@@ -1599,7 +1599,7 @@ func fastAccessIntermediateValue(value reflect.Value, step *fastAccessChainStep)
 	return value, true, nil
 }
 
-func fastReflectInterface(value reflect.Value) interface{} {
+func fastReflectInterface(value reflect.Value) any {
 	if !value.IsValid() || isNilReflectValue(value) {
 		return nil
 	}
@@ -1658,7 +1658,7 @@ func writeFastReflectValue(out *strings.Builder, ctx hctx.Context, value reflect
 }
 
 func unwrapReflectType(rt reflect.Type) reflect.Type {
-	for rt.Kind() == reflect.Ptr {
+	for rt.Kind() == reflect.Pointer {
 		rt = rt.Elem()
 	}
 	return rt
@@ -1681,7 +1681,7 @@ func fastPathStepsNeedRuntimeBindings(steps []compiler.FastPathStep) bool {
 	return false
 }
 
-func evalFastPathSteps(base interface{}, steps []compiler.FastPathStep, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}, loopAware bool) (interface{}, error) {
+func evalFastPathSteps(base any, steps []compiler.FastPathStep, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any, loopAware bool) (any, error) {
 	raw := base
 	for i := 0; i < len(steps); i++ {
 		step := &steps[i]
@@ -1705,7 +1705,7 @@ func evalFastPathSteps(base interface{}, steps []compiler.FastPathStep, ctx hctx
 	return raw, nil
 }
 
-func evalFastPathStep(base interface{}, step *compiler.FastPathStep, ctx hctx.Context) (interface{}, error) {
+func evalFastPathStep(base any, step *compiler.FastPathStep, ctx hctx.Context) (any, error) {
 	bindings := fastRenderBindings{
 		ctx:        ctx,
 		vmHotspots: plush.CaptureRenderVMHotspotDiagnostics(ctx),
@@ -1713,7 +1713,7 @@ func evalFastPathStep(base interface{}, step *compiler.FastPathStep, ctx hctx.Co
 	return evalFastPathStepWithBindings(base, step, ctx, bindings, nil, nil, false)
 }
 
-func evalFastPathStepWithBindings(base interface{}, step *compiler.FastPathStep, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}, loopAware bool) (interface{}, error) {
+func evalFastPathStepWithBindings(base any, step *compiler.FastPathStep, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any, loopAware bool) (any, error) {
 	switch step.Kind {
 	case compiler.FastPathStepProperty:
 		if err := spendFastTraversal(ctx, step.Line); err != nil {
@@ -1773,7 +1773,7 @@ func evalFastPathStepWithBindings(base interface{}, step *compiler.FastPathStep,
 	}
 }
 
-func fastIndexValue(left interface{}, index int) (interface{}, error) {
+func fastIndexValue(left any, index int) (any, error) {
 	if obj, ok := left.(object.Object); ok {
 		switch obj := obj.(type) {
 		case *object.Array:
@@ -1795,7 +1795,7 @@ func fastIndexValue(left interface{}, index int) (interface{}, error) {
 		return nil, nil
 	}
 	rv := reflect.ValueOf(left)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, nil
 		}
@@ -1826,7 +1826,7 @@ func fastIndexValue(left interface{}, index int) (interface{}, error) {
 	}
 }
 
-func fastStringIndexValue(left interface{}, index string) (interface{}, error) {
+func fastStringIndexValue(left any, index string) (any, error) {
 	if obj, ok := left.(object.Object); ok {
 		switch obj := obj.(type) {
 		case *object.Hash:
@@ -1843,7 +1843,7 @@ func fastStringIndexValue(left interface{}, index string) (interface{}, error) {
 		return nil, nil
 	}
 	rv := reflect.ValueOf(left)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, nil
 		}
@@ -1871,7 +1871,7 @@ func fastStringIndexValue(left interface{}, index string) (interface{}, error) {
 	}
 }
 
-func fastIndexGoValue(left, index interface{}) (interface{}, error) {
+func fastIndexGoValue(left, index any) (any, error) {
 	switch index := index.(type) {
 	case int:
 		return fastIndexValue(left, index)
@@ -1933,7 +1933,7 @@ func fastIndexGoValue(left, index interface{}) (interface{}, error) {
 	return fastReflectInterface(val), nil
 }
 
-func setFastIndexGoValue(left, index, value interface{}) error {
+func setFastIndexGoValue(left, index, value any) error {
 	raw := left
 	switch left := raw.(type) {
 	case *object.Array:
@@ -1996,7 +1996,7 @@ func setFastIndexGoValue(left, index, value interface{}) error {
 	}
 }
 
-func fastIndexRootValue(raw interface{}) (reflect.Value, bool, bool) {
+func fastIndexRootValue(raw any) (reflect.Value, bool, bool) {
 	if raw == nil {
 		return reflect.Value{}, true, true
 	}
@@ -2013,7 +2013,7 @@ func fastIndexRootValue(raw interface{}) (reflect.Value, bool, bool) {
 	}
 }
 
-func fastReflectMapKey(keyType reflect.Type, index interface{}) (reflect.Value, error) {
+func fastReflectMapKey(keyType reflect.Type, index any) (reflect.Value, error) {
 	key := reflect.ValueOf(index)
 	if !key.IsValid() {
 		return reflect.Value{}, fmt.Errorf("cannot use <nil> as %s value in map index", keyType)
@@ -2030,7 +2030,7 @@ func fastReflectMapKey(keyType reflect.Type, index interface{}) (reflect.Value, 
 	return reflect.Value{}, fmt.Errorf("cannot use %v (%s constant) as %s value in map index", index, key.Type().String(), keyType.String())
 }
 
-func fastReflectIndexInt(index interface{}) (int, bool) {
+func fastReflectIndexInt(index any) (int, bool) {
 	switch index := index.(type) {
 	case int:
 		return index, true
@@ -2057,7 +2057,7 @@ func fastReflectIndexInt(index interface{}) (int, bool) {
 	}
 }
 
-func fastReflectAssignableValue(value interface{}, target reflect.Type) (reflect.Value, error) {
+func fastReflectAssignableValue(value any, target reflect.Type) (reflect.Value, error) {
 	if value == nil {
 		switch target.Kind() {
 		case reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice, reflect.Func:

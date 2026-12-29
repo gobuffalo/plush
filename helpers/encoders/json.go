@@ -7,7 +7,7 @@ import (
 
 // ToJSON marshals the interface{} and returns it
 // as template.HTML
-func ToJSON(v interface{}) (template.HTML, error) {
+func ToJSON(v any) (template.HTML, error) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return "", err

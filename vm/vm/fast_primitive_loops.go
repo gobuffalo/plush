@@ -32,7 +32,7 @@ func fastPrimitiveValueLoopParts(loop *compiler.FastLoopPlan) (string, string, b
 	return prefix, suffix, true
 }
 
-func renderFastPrimitiveValueLoop(out *strings.Builder, ctx hctx.Context, loop *compiler.FastLoopPlan, iter interface{}) (bool, error) {
+func renderFastPrimitiveValueLoop(out *strings.Builder, ctx hctx.Context, loop *compiler.FastLoopPlan, iter any) (bool, error) {
 	prefix, suffix, ok := fastPrimitiveValueLoopParts(loop)
 	if !ok {
 		return false, nil

@@ -1,6 +1,8 @@
 package compiler
 
 import (
+	"maps"
+
 	"github.com/gobuffalo/plush/v5/vm/code"
 	"github.com/gobuffalo/plush/v5/vm/object"
 )
@@ -105,7 +107,7 @@ func (c *Compiler) removeLastPop() {
 
 func (c *Compiler) replaceInstruction(pos int, newInstruction []byte) {
 	ins := c.currentInstructions()
-	for i := 0; i < len(newInstruction); i++ {
+	for i := range newInstruction {
 		ins[pos+i] = newInstruction[i]
 	}
 }
@@ -127,9 +129,7 @@ func (c *Compiler) currentCallNames() map[int]string {
 		return nil
 	}
 	copied := make(map[int]string, len(callNames))
-	for pos, name := range callNames {
-		copied[pos] = name
-	}
+	maps.Copy(copied, callNames)
 	return copied
 }
 
@@ -139,9 +139,7 @@ func (c *Compiler) currentLocalNames() map[int]string {
 		return nil
 	}
 	copied := make(map[int]string, len(localNames))
-	for index, name := range localNames {
-		copied[index] = name
-	}
+	maps.Copy(copied, localNames)
 	return copied
 }
 
@@ -151,9 +149,7 @@ func (c *Compiler) currentLineNumbers() map[int]int {
 		return nil
 	}
 	copied := make(map[int]int, len(lineNumbers))
-	for pos, line := range lineNumbers {
-		copied[pos] = line
-	}
+	maps.Copy(copied, lineNumbers)
 	return copied
 }
 
@@ -163,9 +159,7 @@ func (c *Compiler) currentProperties() map[int]object.PropertyAccess {
 		return nil
 	}
 	copied := make(map[int]object.PropertyAccess, len(properties))
-	for pos, property := range properties {
-		copied[pos] = property
-	}
+	maps.Copy(copied, properties)
 	return copied
 }
 

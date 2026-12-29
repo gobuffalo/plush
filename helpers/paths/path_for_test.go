@@ -33,7 +33,7 @@ type BadCar struct {
 
 func Test_Path_For(t *testing.T) {
 	table := []struct {
-		in  interface{}
+		in  any
 		out string
 		err bool
 	}{
@@ -43,12 +43,12 @@ func Test_Path_For(t *testing.T) {
 		{boat{"titanic"}, "/boats/titanic", false},
 		{plane{}, "/planes/aeroplane", false},
 		{truck{}, "/a/truck", false},
-		{[]interface{}{truck{}, plane{}}, "/a/truck/planes/aeroplane", false},
+		{[]any{truck{}, plane{}}, "/a/truck/planes/aeroplane", false},
 		{"foo", "/foo", false},
 		{template.HTML("foo"), "/foo", false},
 		{map[int]int{}, "", true},
 		{nil, "", true},
-		{[]interface{}{truck{}, nil}, "", true},
+		{[]any{truck{}, nil}, "", true},
 		{BadCar{}, "", true},
 		{"https://www.google.com", "https://www.google.com", false},
 	}

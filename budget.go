@@ -2,6 +2,7 @@ package plush
 
 import (
 	"errors"
+	"maps"
 	"sync"
 	"sync/atomic"
 )
@@ -116,9 +117,7 @@ func (b *Budget) Stats() BudgetStats {
 		ByFunction:       make(map[string]int64),
 	}
 	b.statFuncsMu.Lock()
-	for k, v := range b.statFuncsMap {
-		s.ByFunction[k] = v
-	}
+	maps.Copy(s.ByFunction, b.statFuncsMap)
 	b.statFuncsMu.Unlock()
 	return s
 }

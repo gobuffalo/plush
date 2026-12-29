@@ -29,7 +29,7 @@ func BenchmarkStringValueLoop(b *testing.B) {
 				items[i] = scenario.value
 			}
 			expected := strings.Repeat(html.EscapeString(scenario.value)+";", scenario.count)
-			ctx := rootplush.NewContextWith(map[string]interface{}{
+			ctx := rootplush.NewContextWith(map[string]any{
 				"items":     items,
 				"container": &chainedLoopContainer{items: &chainedLoopItems{items: items}},
 			})

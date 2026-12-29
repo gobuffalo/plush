@@ -692,7 +692,7 @@ func (vm *VM) executeNativeSliceAppend(left, right object.Object) (bool, error) 
 	}
 
 	rv := reflect.ValueOf(raw)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return false, nil
 		}
@@ -943,7 +943,7 @@ func (vm *VM) executeNativeIndex(left, index object.Object) error {
 	}
 
 	rv := reflect.ValueOf(l)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return vm.push(Null)
 		}
@@ -1004,7 +1004,7 @@ func (vm *VM) executeSetIndex(left, index, value object.Object) error {
 func (vm *VM) executeNativeSetIndex(left, index, value object.Object) error {
 	l := object.ToGo(left)
 	rv := reflect.ValueOf(l)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return fmt.Errorf("could not index %T with %T", l, object.ToGo(index))
 		}
@@ -1190,9 +1190,9 @@ func (vm *VM) callNative(name string, callee object.Object, numArgs int, block *
 	return vm.callNativeValue(name, raw, numArgs, block, cacheSlot)
 }
 
-func (vm *VM) callNativeValue(name string, raw interface{}, numArgs int, block *object.Closure, cacheSlot *object.InlineCacheSlot) error {
+func (vm *VM) callNativeValue(name string, raw any, numArgs int, block *object.Closure, cacheSlot *object.InlineCacheSlot) error {
 	rv := reflect.ValueOf(raw)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		rv = rv.Elem()
 	}
 	if !rv.IsValid() {
@@ -1252,7 +1252,7 @@ func (vm *VM) writeNativeCall(name string, callee object.Object, numArgs int, ca
 	return vm.writeNativeValueCall(name, raw, numArgs, cacheSlot, calleeOnStack)
 }
 
-func (vm *VM) writeNativeValueCall(name string, raw interface{}, numArgs int, cacheSlot *object.InlineCacheSlot, calleeOnStack bool) error {
+func (vm *VM) writeNativeValueCall(name string, raw any, numArgs int, cacheSlot *object.InlineCacheSlot, calleeOnStack bool) error {
 	if handled, err := vm.tryFastWriteNativeValueCall(name, raw, numArgs, cacheSlot, calleeOnStack); handled || err != nil {
 		return err
 	}
@@ -1263,7 +1263,7 @@ func (vm *VM) writeNativeValueCall(name string, raw interface{}, numArgs int, ca
 	}
 
 	rv := reflect.ValueOf(raw)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		rv = rv.Elem()
 	}
 	if !rv.IsValid() {
@@ -1327,12 +1327,12 @@ func (vm *VM) tryFastWriteNativeCall(name string, callee object.Object, numArgs 
 	return vm.tryFastWriteNativeValueCall(name, raw, numArgs, cacheSlot, calleeOnStack)
 }
 
-func (vm *VM) tryFastWriteNativeValueCall(name string, raw interface{}, numArgs int, cacheSlot *object.InlineCacheSlot, calleeOnStack bool) (bool, error) {
+func (vm *VM) tryFastWriteNativeValueCall(name string, raw any, numArgs int, cacheSlot *object.InlineCacheSlot, calleeOnStack bool) (bool, error) {
 	rv := reflect.ValueOf(raw)
 	if !rv.IsValid() {
 		return false, fmt.Errorf("%T is an invalid function", raw)
 	}
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		return false, nil
 	}
 	if rv.Kind() != reflect.Func {
@@ -1408,7 +1408,7 @@ func (vm *VM) tryWriteRegisteredFastValueHelper(name string, numArgs int, callee
 	return true, nil
 }
 
-func (vm *VM) registeredFastValueHelperResult(name string, numArgs int) (interface{}, hctx.Context, partialChildContextScope, bool, bool, error) {
+func (vm *VM) registeredFastValueHelperResult(name string, numArgs int) (any, hctx.Context, partialChildContextScope, bool, bool, error) {
 	registration, ok := fastValueHelperRegistrationForContext(vm.ctx, name)
 	if !ok {
 		return nil, nil, partialChildContextScope{}, false, false, nil

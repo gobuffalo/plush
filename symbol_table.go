@@ -2,7 +2,7 @@ package plush
 
 // SymbolTable represents a scope
 type SymbolTable struct {
-	vars   map[int]interface{}
+	vars   map[int]any
 	parent *SymbolTable
 	// Interning system
 	localInterner  *InternTable
@@ -21,7 +21,7 @@ func newScopeWithCapacity(parent *SymbolTable, capacity int) *SymbolTable {
 		global := newInternTableWithCapacity(capacity)
 		local := newInternTableWithCapacity(capacity)
 		return &SymbolTable{
-			vars:           make(map[int]interface{}, capacity),
+			vars:           make(map[int]any, capacity),
 			parent:         nil,
 			globalInterner: global,
 			localInterner:  local,
@@ -30,17 +30,17 @@ func newScopeWithCapacity(parent *SymbolTable, capacity int) *SymbolTable {
 
 	// Inherit interning from parent
 	return &SymbolTable{
-		vars:           make(map[int]interface{}, capacity),
+		vars:           make(map[int]any, capacity),
 		parent:         parent,
 		globalInterner: parent.globalInterner,
 		localInterner:  parent.localInterner,
 	}
 }
 
-func newRootScopeFromMap(data map[string]interface{}) *SymbolTable {
+func newRootScopeFromMap(data map[string]any) *SymbolTable {
 	capacity := len(data)
 	scope := &SymbolTable{
-		vars:           make(map[int]interface{}, capacity),
+		vars:           make(map[int]any, capacity),
 		parent:         nil,
 		globalInterner: rootContextLocalInterner,
 		localInterner:  rootContextLocalInterner,
@@ -58,7 +58,7 @@ func newRootScopeFromMap(data map[string]interface{}) *SymbolTable {
 }
 
 // Declare adds or updates a variable in the current scope
-func (s *SymbolTable) Declare(name string, value interface{}) {
+func (s *SymbolTable) Declare(name string, value any) {
 	if value == nil {
 		return
 	}
@@ -66,7 +66,7 @@ func (s *SymbolTable) Declare(name string, value interface{}) {
 	s.vars[id] = value
 }
 
-func (s *SymbolTable) DeclareID(id int, value interface{}) {
+func (s *SymbolTable) DeclareID(id int, value any) {
 	if value == nil {
 		return
 	}
@@ -74,7 +74,7 @@ func (s *SymbolTable) DeclareID(id int, value interface{}) {
 }
 
 // Assign searches outer scopes and updates an existing variable
-func (s *SymbolTable) Assign(name string, value interface{}) bool {
+func (s *SymbolTable) Assign(name string, value any) bool {
 	var id int
 	var ok bool
 
@@ -106,7 +106,7 @@ func (s *SymbolTable) Assign(name string, value interface{}) bool {
 	return false
 }
 
-func (s *SymbolTable) AssignID(id int, value interface{}) bool {
+func (s *SymbolTable) AssignID(id int, value any) bool {
 	for curr := s; curr != nil; curr = curr.parent {
 		if _, exists := curr.vars[id]; exists {
 			curr.vars[id] = value
@@ -149,7 +149,7 @@ func (s *SymbolTable) Has(name string) bool {
 }
 
 // Resolve finds the value of a variable
-func (s *SymbolTable) Resolve(name string) (interface{}, bool) {
+func (s *SymbolTable) Resolve(name string) (any, bool) {
 	var id int
 	var ok bool
 
@@ -180,7 +180,7 @@ func (s *SymbolTable) Resolve(name string) (interface{}, bool) {
 	return nil, false
 }
 
-func (s *SymbolTable) ResolveID(id int) (interface{}, bool) {
+func (s *SymbolTable) ResolveID(id int) (any, bool) {
 	for curr := s; curr != nil; curr = curr.parent {
 		if val, exists := curr.vars[id]; exists {
 			return val, true
@@ -189,11 +189,11 @@ func (s *SymbolTable) ResolveID(id int) (interface{}, bool) {
 	return nil, false
 }
 
-func (s *SymbolTable) localSnapshot() map[string]interface{} {
+func (s *SymbolTable) localSnapshot() map[string]any {
 	if s == nil || len(s.vars) == 0 {
 		return nil
 	}
-	out := make(map[string]interface{}, len(s.vars))
+	out := make(map[string]any, len(s.vars))
 	for id, value := range s.vars {
 		name, ok := s.SymbolName(id)
 		if !ok {

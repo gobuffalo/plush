@@ -16,7 +16,7 @@ type Template struct {
 	Program          *ast.Program
 	PunchHole        []HoleMarker
 	Skeleton         string
-	VMBytecode       interface{}
+	VMBytecode       any
 	SourceHash       string
 	HasContextWrites bool
 	IsCache          bool

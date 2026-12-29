@@ -14,7 +14,7 @@ import (
 func Test_VM_Fast_Value_Helper_Registration_Mode_Replaces_Previous_Mode(t *testing.T) {
 	ctx := plush.NewContext()
 
-	SetFastValueHelper(ctx, "helper", func(hctx.Context, FastArgs) (interface{}, error) {
+	SetFastValueHelper(ctx, "helper", func(hctx.Context, FastArgs) (any, error) {
 		return "read-write", nil
 	})
 	registration, ok := fastValueHelperRegistrationForContext(ctx, "helper")
@@ -22,7 +22,7 @@ func Test_VM_Fast_Value_Helper_Registration_Mode_Replaces_Previous_Mode(t *testi
 	require.Equal(t, fastValueHelperReadWrite, registration.mode)
 	require.NotNil(t, registration.readWrite)
 
-	SetFastNoContextValueHelper(ctx, "helper", func(FastArgs) (interface{}, error) {
+	SetFastNoContextValueHelper(ctx, "helper", func(FastArgs) (any, error) {
 		return "no-context", nil
 	})
 	registration, ok = fastValueHelperRegistrationForContext(ctx, "helper")
@@ -32,7 +32,7 @@ func Test_VM_Fast_Value_Helper_Registration_Mode_Replaces_Previous_Mode(t *testi
 	_, ok = fastValueHelperForContext(ctx, "helper")
 	require.False(t, ok)
 
-	SetFastReadOnlyValueHelper(ctx, "helper", func(FastReadOnlyContext, FastArgs) (interface{}, error) {
+	SetFastReadOnlyValueHelper(ctx, "helper", func(FastReadOnlyContext, FastArgs) (any, error) {
 		return "read-only", nil
 	})
 	registration, ok = fastValueHelperRegistrationForContext(ctx, "helper")
@@ -47,10 +47,10 @@ func Test_VM_Fast_Value_Helper_Registration_Mode_Replaces_Previous_Mode(t *testi
 
 func Test_VM_Fast_Value_Helper_Mode_Setters_Ignore_Invalid_Registrations(t *testing.T) {
 	require.NotPanics(t, func() {
-		SetFastNoContextValueHelper(nil, "helper", func(FastArgs) (interface{}, error) { return nil, nil })
-		SetFastNoContextValueHelper(plush.NewContext(), "", func(FastArgs) (interface{}, error) { return nil, nil })
-		SetFastReadOnlyValueHelper(nil, "helper", func(FastReadOnlyContext, FastArgs) (interface{}, error) { return nil, nil })
-		SetFastReadOnlyValueHelper(plush.NewContext(), "", func(FastReadOnlyContext, FastArgs) (interface{}, error) { return nil, nil })
+		SetFastNoContextValueHelper(nil, "helper", func(FastArgs) (any, error) { return nil, nil })
+		SetFastNoContextValueHelper(plush.NewContext(), "", func(FastArgs) (any, error) { return nil, nil })
+		SetFastReadOnlyValueHelper(nil, "helper", func(FastReadOnlyContext, FastArgs) (any, error) { return nil, nil })
+		SetFastReadOnlyValueHelper(plush.NewContext(), "", func(FastReadOnlyContext, FastArgs) (any, error) { return nil, nil })
 		ClearFastNoContextValueHelper(nil, "helper")
 		ClearFastReadOnlyValueHelper(nil, "helper")
 	})
@@ -66,7 +66,7 @@ func Test_VM_Registered_No_Context_Value_Helper_Skips_Scoped_Context(t *testing.
 	machine.sp = 2
 
 	called := false
-	SetFastNoContextValueHelper(ctx, "upper", func(args FastArgs) (interface{}, error) {
+	SetFastNoContextValueHelper(ctx, "upper", func(args FastArgs) (any, error) {
 		called = true
 		value, ok := args.String(0)
 		require.True(t, ok)
@@ -82,7 +82,7 @@ func Test_VM_Registered_No_Context_Value_Helper_Skips_Scoped_Context(t *testing.
 }
 
 func Test_VM_Registered_Read_Only_Value_Helper_Reads_Frame_And_Root_Bindings(t *testing.T) {
-	root := plush.NewContextWith(map[string]interface{}{"root": "root-value"})
+	root := plush.NewContextWith(map[string]any{"root": "root-value"})
 	ctx := newPartialOverlayContext(root)
 	machine := newRuntimeHelperTestVM(ctx)
 	frame := machine.currentFrame()
@@ -91,12 +91,12 @@ func Test_VM_Registered_Read_Only_Value_Helper_Reads_Frame_And_Root_Bindings(t *
 	machine.stack[1] = &object.String{Value: "argument"}
 	machine.sp = 2
 
-	SetFastReadOnlyValueHelper(ctx, "inspect", func(callCtx FastReadOnlyContext, args FastArgs) (interface{}, error) {
+	SetFastReadOnlyValueHelper(ctx, "inspect", func(callCtx FastReadOnlyContext, args FastArgs) (any, error) {
 		require.Equal(t, "root-value", callCtx.Value("root"))
 		require.Equal(t, "local-value", callCtx.Value("local"))
 		require.True(t, callCtx.Has("root"))
 		require.True(t, callCtx.Has("local"))
-		_, writable := interface{}(callCtx).(hctx.Context)
+		_, writable := any(callCtx).(hctx.Context)
 		require.False(t, writable)
 		value, ok := args.String(0)
 		require.True(t, ok)
@@ -118,7 +118,7 @@ func Test_VM_No_Context_And_Read_Only_Value_Helpers_Write_Bytecode_Output(t *tes
 		{
 			name: "no context",
 			register: func(ctx hctx.Context) {
-				SetFastNoContextValueHelper(ctx, "decorate", func(args FastArgs) (interface{}, error) {
+				SetFastNoContextValueHelper(ctx, "decorate", func(args FastArgs) (any, error) {
 					value, _ := args.String(0)
 					return "<" + value + ">", nil
 				})
@@ -127,7 +127,7 @@ func Test_VM_No_Context_And_Read_Only_Value_Helpers_Write_Bytecode_Output(t *tes
 		{
 			name: "read only",
 			register: func(ctx hctx.Context) {
-				SetFastReadOnlyValueHelper(ctx, "decorate", func(callCtx FastReadOnlyContext, args FastArgs) (interface{}, error) {
+				SetFastReadOnlyValueHelper(ctx, "decorate", func(callCtx FastReadOnlyContext, args FastArgs) (any, error) {
 					prefix, _ := callCtx.Value("prefix").(string)
 					value, _ := args.String(0)
 					return "<" + prefix + value + ">", nil
@@ -136,7 +136,7 @@ func Test_VM_No_Context_And_Read_Only_Value_Helpers_Write_Bytecode_Output(t *tes
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			ctx := newPartialOverlayContext(plush.NewContextWith(map[string]interface{}{"prefix": ""}))
+			ctx := newPartialOverlayContext(plush.NewContextWith(map[string]any{"prefix": ""}))
 			test.register(ctx)
 			machine := newRuntimeHelperTestVM(ctx)
 			machine.stack[0] = &object.String{Value: "value"}
@@ -151,7 +151,7 @@ func Test_VM_No_Context_And_Read_Only_Value_Helpers_Write_Bytecode_Output(t *tes
 }
 
 func Test_VM_Fast_Read_Only_Context_Has_No_Binding_Mutation_Methods(t *testing.T) {
-	readOnlyType := reflect.TypeOf((*FastReadOnlyContext)(nil)).Elem()
+	readOnlyType := reflect.TypeFor[FastReadOnlyContext]()
 	for _, method := range []string{"Set", "Update", "New"} {
 		_, ok := readOnlyType.MethodByName(method)
 		require.Falsef(t, ok, "FastReadOnlyContext unexpectedly exposes %s", method)
@@ -160,9 +160,9 @@ func Test_VM_Fast_Read_Only_Context_Has_No_Binding_Mutation_Methods(t *testing.T
 
 func Test_VM_Fast_Read_Only_Context_Is_Shallow(t *testing.T) {
 	mutable := map[string]string{"status": "before"}
-	ctx := plush.NewContextWith(map[string]interface{}{"mutable": mutable})
+	ctx := plush.NewContextWith(map[string]any{"mutable": mutable})
 
-	SetFastReadOnlyValueHelper(ctx, "inspect", func(callCtx FastReadOnlyContext, _ FastArgs) (interface{}, error) {
+	SetFastReadOnlyValueHelper(ctx, "inspect", func(callCtx FastReadOnlyContext, _ FastArgs) (any, error) {
 		value := callCtx.Value("mutable").(map[string]string)
 		value["status"] = "after"
 		return "ok", nil
@@ -187,11 +187,11 @@ func Test_VM_Fast_Value_Helper_Context_Modes_Reduce_Allocations(t *testing.T) {
 func fastValueHelperModeAllocs(t *testing.T, mode fastValueHelperMode) float64 {
 	t.Helper()
 
-	ctx := newPartialOverlayContext(plush.NewContextWith(map[string]interface{}{"root": "value"}))
+	ctx := newPartialOverlayContext(plush.NewContextWith(map[string]any{"root": "value"}))
 	machine := newRuntimeHelperTestVM(ctx)
 	frame := machine.currentFrame()
 	frame.cl.Fn.LocalNames = make(map[int]string, 12)
-	for index := 0; index < 12; index++ {
+	for index := range 12 {
 		name := "local" + string(rune('a'+index))
 		frame.cl.Fn.LocalNames[index] = name
 		machine.stack[index] = &object.String{Value: name + "-value"}
@@ -203,18 +203,18 @@ func fastValueHelperModeAllocs(t *testing.T, mode fastValueHelperMode) float64 {
 
 	switch mode {
 	case fastValueHelperNoContext:
-		SetFastNoContextValueHelper(ctx, "identity", func(args FastArgs) (interface{}, error) {
+		SetFastNoContextValueHelper(ctx, "identity", func(args FastArgs) (any, error) {
 			value, _ := args.Object(0)
 			return value, nil
 		})
 	case fastValueHelperReadOnly:
-		SetFastReadOnlyValueHelper(ctx, "identity", func(callCtx FastReadOnlyContext, args FastArgs) (interface{}, error) {
+		SetFastReadOnlyValueHelper(ctx, "identity", func(callCtx FastReadOnlyContext, args FastArgs) (any, error) {
 			_ = callCtx.Value("locala")
 			value, _ := args.Object(0)
 			return value, nil
 		})
 	default:
-		SetFastValueHelper(ctx, "identity", func(_ hctx.Context, args FastArgs) (interface{}, error) {
+		SetFastValueHelper(ctx, "identity", func(_ hctx.Context, args FastArgs) (any, error) {
 			value, _ := args.Object(0)
 			return value, nil
 		})
@@ -237,7 +237,7 @@ func Test_VM_Fast_Value_Helper_Modes_Preserve_Unsupported_Fallback(t *testing.T)
 		{
 			name: "no context",
 			register: func(ctx hctx.Context) {
-				SetFastNoContextValueHelper(ctx, "decorate", func(FastArgs) (interface{}, error) {
+				SetFastNoContextValueHelper(ctx, "decorate", func(FastArgs) (any, error) {
 					return nil, ErrFastUnsupported
 				})
 			},
@@ -245,14 +245,14 @@ func Test_VM_Fast_Value_Helper_Modes_Preserve_Unsupported_Fallback(t *testing.T)
 		{
 			name: "read only",
 			register: func(ctx hctx.Context) {
-				SetFastReadOnlyValueHelper(ctx, "decorate", func(FastReadOnlyContext, FastArgs) (interface{}, error) {
+				SetFastReadOnlyValueHelper(ctx, "decorate", func(FastReadOnlyContext, FastArgs) (any, error) {
 					return nil, ErrFastUnsupported
 				})
 			},
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			ctx := plush.NewContextWith(map[string]interface{}{
+			ctx := plush.NewContextWith(map[string]any{
 				"decorate": func(value string) string { return "fallback:" + value },
 			})
 			test.register(ctx)
@@ -267,12 +267,12 @@ func Test_VM_Fast_Value_Helper_Modes_Preserve_Unsupported_Fallback(t *testing.T)
 func Benchmark_VM_Registered_Fast_Value_Helper_Context_Modes(b *testing.B) {
 	for _, mode := range []string{"read-write", "read-only", "no-context"} {
 		b.Run(mode, func(b *testing.B) {
-			root := plush.NewContextWith(map[string]interface{}{"root": "value"})
+			root := plush.NewContextWith(map[string]any{"root": "value"})
 			ctx := newPartialOverlayContext(root)
 			machine := newRuntimeHelperTestVM(ctx)
 			frame := machine.currentFrame()
 			frame.cl.Fn.LocalNames = make(map[int]string, 12)
-			for index := 0; index < 12; index++ {
+			for index := range 12 {
 				name := "local" + string(rune('a'+index))
 				frame.cl.Fn.LocalNames[index] = name
 				machine.stack[index] = &object.String{Value: name + "-value"}
@@ -284,18 +284,18 @@ func Benchmark_VM_Registered_Fast_Value_Helper_Context_Modes(b *testing.B) {
 
 			switch mode {
 			case "read-write":
-				SetFastValueHelper(ctx, "identity", func(_ hctx.Context, args FastArgs) (interface{}, error) {
+				SetFastValueHelper(ctx, "identity", func(_ hctx.Context, args FastArgs) (any, error) {
 					value, _ := args.Object(0)
 					return value, nil
 				})
 			case "read-only":
-				SetFastReadOnlyValueHelper(ctx, "identity", func(callCtx FastReadOnlyContext, args FastArgs) (interface{}, error) {
+				SetFastReadOnlyValueHelper(ctx, "identity", func(callCtx FastReadOnlyContext, args FastArgs) (any, error) {
 					_ = callCtx.Value("locala")
 					value, _ := args.Object(0)
 					return value, nil
 				})
 			case "no-context":
-				SetFastNoContextValueHelper(ctx, "identity", func(args FastArgs) (interface{}, error) {
+				SetFastNoContextValueHelper(ctx, "identity", func(args FastArgs) (any, error) {
 					value, _ := args.Object(0)
 					return value, nil
 				})

@@ -42,7 +42,7 @@ func FuzzRender(f *testing.F) {
 		if len(input) > 4096 {
 			return
 		}
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"name":  "Plush",
 			"flag":  true,
 			"a":     "abc",

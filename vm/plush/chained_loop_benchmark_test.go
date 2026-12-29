@@ -41,7 +41,7 @@ func BenchmarkChainedLoop(b *testing.B) {
 				if err != nil {
 					b.Fatal(err)
 				}
-				ctx := rootplush.NewContextWith(map[string]interface{}{
+				ctx := rootplush.NewContextWith(map[string]any{
 					"items": items, "list": list, "container": container, "b": fields,
 				})
 				out, err := tmpl.Render(ctx)

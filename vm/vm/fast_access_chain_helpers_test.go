@@ -99,7 +99,7 @@ func Test_VM_Fast_Field_Chain_Value_And_Output_Branches(t *testing.T) {
 		full:      "user.hidden",
 		line:      4,
 		fieldType: stringType,
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmFastPropertyUser{}), "hidden"),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmFastPropertyUser](), "hidden"),
 	}
 	hiddenChain := &fastFieldChainPlan{steps: []fastFieldChainStep{hiddenStep}}
 	_, handled, err = evalFastFieldChainValue(&compiler.FastValuePlan{
@@ -115,7 +115,7 @@ func Test_VM_Fast_Field_Chain_Value_And_Output_Branches(t *testing.T) {
 		Kind: compiler.FastValuePath,
 		Path: []compiler.FastPathStep{{Kind: compiler.FastPathStepProperty, Value: "Profile", Receiver: "wrapper", Full: "wrapper.Profile", Line: 5}},
 	}
-	wrapperChain, ok := fastFieldChainPlanFor(wrapperPlan, reflect.TypeOf(vmAccessWrapper{}))
+	wrapperChain, ok := fastFieldChainPlanFor(wrapperPlan, reflect.TypeFor[vmAccessWrapper]())
 	require.True(t, ok)
 	out.Reset()
 	require.NoError(t, writeFastFieldChainPlanOutput(&out, ctx, wrapperChain, reflect.ValueOf(vmAccessWrapper{Profile: vmAccessProfile{Name: "nested"}})))
@@ -165,7 +165,7 @@ func Test_VM_Fast_Access_Chain_Root_Field_And_Intermediate_Branches(t *testing.T
 		full:      "profile.Name",
 		line:      4,
 		fieldType: stringType,
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmAccessProfile{}), "Name"),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmAccessProfile](), "Name"),
 	}
 	field, ok, err := fastAccessFieldValue(reflect.ValueOf(vmAccessProfile{Name: "Mido"}), step)
 	require.NoError(t, err)
@@ -230,7 +230,7 @@ func Test_VM_Fast_Access_Chain_Plan_Value_And_Output_Edges(t *testing.T) {
 		full:      "user.hidden",
 		line:      4,
 		fieldType: stringType,
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmFastPropertyUser{}), "hidden"),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmFastPropertyUser](), "hidden"),
 	}}}
 	_, handled, err = evalFastAccessChainPlanValue(hiddenChain, reflect.ValueOf(vmFastPropertyUser{hidden: "secret"}), ctx)
 	require.ErrorContains(t, err, "line 4")
@@ -320,7 +320,7 @@ func Test_VM_Fast_Access_Chain_Plan_Value_And_Output_Edges(t *testing.T) {
 			{Kind: compiler.FastPathStepProperty, Value: "Profile", Receiver: "wrapper", Full: "wrapper.Profile", Line: 5},
 		},
 	}
-	structFieldChain, ok := fastAccessChainPlanFor(structFieldPlan, reflect.TypeOf(vmAccessWrapper{}))
+	structFieldChain, ok := fastAccessChainPlanFor(structFieldPlan, reflect.TypeFor[vmAccessWrapper]())
 	require.True(t, ok)
 	handled, err = writeFastAccessChainPlanOutput(&out, ctx, structFieldChain, reflect.ValueOf(vmAccessWrapper{Profile: vmAccessProfile{Name: "nested"}}))
 	require.NoError(t, err)
@@ -329,7 +329,7 @@ func Test_VM_Fast_Access_Chain_Plan_Value_And_Output_Edges(t *testing.T) {
 }
 
 func Test_VM_Fast_Top_Level_Access_Chain_Output_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": vmAccessUser{
 			Profile: &vmAccessProfile{Name: "<mido>"},
 			Friends: []vmAccessProfile{{Name: "<amy>"}},
@@ -420,7 +420,7 @@ func Test_VM_Fast_Top_Level_Access_Chain_Output_Branches(t *testing.T) {
 
 	var unknownKindSlot object.InlineCacheSlot
 	unknownKindSlot.Store(&fastTopLevelAccessCacheEntry{
-		typ:  reflect.TypeOf(vmAccessUser{}),
+		typ:  reflect.TypeFor[vmAccessUser](),
 		kind: fastTopLevelAccessKind(255),
 	})
 	handled, err = writeFastTopLevelAccessChainRaw(&out, ctx, fieldPlan, ctx.Value("user"), &unknownKindSlot)
@@ -439,21 +439,21 @@ func Test_VM_Fast_Top_Level_Access_Chain_Output_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Access_Index_Plan_Branches(t *testing.T) {
-	_, _, ok := buildFastIndexAccessStep(reflect.TypeOf([2]string{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexString, Value: "bad"})
+	_, _, ok := buildFastIndexAccessStep(reflect.TypeFor[[2]string](), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexString, Value: "bad"})
 	require.False(t, ok)
 
-	_, _, ok = buildFastIndexAccessStep(reflect.TypeOf([2]string{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 3})
+	_, _, ok = buildFastIndexAccessStep(reflect.TypeFor[[2]string](), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 3})
 	require.False(t, ok)
 
-	_, _, ok = buildFastIndexAccessStep(reflect.TypeOf([]string{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: -1})
+	_, _, ok = buildFastIndexAccessStep(reflect.TypeFor[[]string](), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: -1})
 	require.False(t, ok)
 
-	step, next, ok := buildFastIndexAccessStep(reflect.TypeOf(map[int]string{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 7})
+	step, next, ok := buildFastIndexAccessStep(reflect.TypeFor[map[int]string](), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 7})
 	require.True(t, ok)
 	require.Equal(t, stringType, next)
 	require.True(t, step.mapKey.IsValid())
 
-	_, _, ok = buildFastIndexAccessStep(reflect.TypeOf(map[int]string{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexString, Value: "bad"})
+	_, _, ok = buildFastIndexAccessStep(reflect.TypeFor[map[int]string](), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexString, Value: "bad"})
 	require.False(t, ok)
 
 	_, _, ok = buildFastIndexAccessStep(reflect.TypeOf(struct{}{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 0})

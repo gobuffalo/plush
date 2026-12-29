@@ -1,5 +1,7 @@
 package plush
 
+import "slices"
+
 import "github.com/gobuffalo/plush/v5/ast"
 
 func programHasContextWrites(program *ast.Program) bool {
@@ -10,12 +12,7 @@ func programHasContextWrites(program *ast.Program) bool {
 }
 
 func statementsHaveContextWrites(statements []ast.Statement) bool {
-	for _, stmt := range statements {
-		if statementHasContextWrites(stmt) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(statements, statementHasContextWrites)
 }
 
 func statementHasContextWrites(stmt ast.Statement) bool {
@@ -72,10 +69,8 @@ func expressionHasContextWrites(expr ast.Expression) bool {
 			expressionHasContextWrites(expr.Function) {
 			return true
 		}
-		for _, arg := range expr.Arguments {
-			if expressionHasContextWrites(arg) {
-				return true
-			}
+		if slices.ContainsFunc(expr.Arguments, expressionHasContextWrites) {
+			return true
 		}
 		if expr.Block != nil && statementsHaveContextWrites(expr.Block.Statements) {
 			return true
@@ -86,10 +81,8 @@ func expressionHasContextWrites(expr ast.Expression) bool {
 	case *ast.PrefixExpression:
 		return expressionHasContextWrites(expr.Right)
 	case *ast.ArrayLiteral:
-		for _, element := range expr.Elements {
-			if expressionHasContextWrites(element) {
-				return true
-			}
+		if slices.ContainsFunc(expr.Elements, expressionHasContextWrites) {
+			return true
 		}
 	case *ast.HashLiteral:
 		for _, key := range expr.Order {

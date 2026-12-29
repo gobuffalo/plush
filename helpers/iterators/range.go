@@ -12,7 +12,7 @@ type ranger struct {
 }
 
 // Next returns the next number in the Range or nil
-func (r *ranger) Next() interface{} {
+func (r *ranger) Next() any {
 	if r.pos < r.end {
 		r.pos++
 		return r.pos

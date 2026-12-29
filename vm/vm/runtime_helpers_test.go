@@ -86,8 +86,8 @@ func newRuntimeHelperTestVM(ctx hctx.Context) *VM {
 }
 
 func Test_VM_Sync_Dynamic_Context_Bindings_Uses_Prepared_Name_Indexes(t *testing.T) {
-	target := newIDLookupTestContext(map[string]interface{}{})
-	source := plush.NewContextWith(map[string]interface{}{"name": "updated"})
+	target := newIDLookupTestContext(map[string]any{})
+	source := plush.NewContextWith(map[string]any{"name": "updated"})
 	machine := newRuntimeHelperTestVM(target)
 	frame := machine.currentFrame()
 	frame.cl.Fn.DynamicContextNamesReady = true
@@ -104,12 +104,12 @@ func Test_VM_Sync_Dynamic_Context_Bindings_Uses_Prepared_Name_Indexes(t *testing
 }
 
 func Test_VM_Sync_Dynamic_Context_Bindings_Does_Not_Reuse_IDs_For_Different_Target(t *testing.T) {
-	vmCtx := newIDLookupTestContext(map[string]interface{}{})
+	vmCtx := newIDLookupTestContext(map[string]any{})
 	vmCtx.InternID("name")
 	machine := newRuntimeHelperTestVM(vmCtx)
 	require.Equal(t, 0, machine.contextNameID(vmCtx, 0))
 
-	target := newIDLookupTestContext(map[string]interface{}{})
+	target := newIDLookupTestContext(map[string]any{})
 	target.InternID("other")
 	target.InternID("name")
 	target.values["other"] = "keep"
@@ -119,7 +119,7 @@ func Test_VM_Sync_Dynamic_Context_Bindings_Does_Not_Reuse_IDs_For_Different_Targ
 	frame := machine.currentFrame()
 	frame.cl.Fn.DynamicContextNamesReady = true
 	frame.cl.Fn.DynamicContextNameIndexes = []int{0}
-	source := plush.NewContextWith(map[string]interface{}{"name": "updated"})
+	source := plush.NewContextWith(map[string]any{"name": "updated"})
 
 	machine.syncDynamicContextBindingsFromContext(target, source, frame)
 	require.Equal(t, "updated", target.values["name"])
@@ -128,8 +128,8 @@ func Test_VM_Sync_Dynamic_Context_Bindings_Does_Not_Reuse_IDs_For_Different_Targ
 }
 
 func Test_VM_Sync_Dynamic_Context_Bindings_Falls_Back_For_Manual_Functions(t *testing.T) {
-	target := newIDLookupTestContext(map[string]interface{}{})
-	source := plush.NewContextWith(map[string]interface{}{"name": "fallback"})
+	target := newIDLookupTestContext(map[string]any{})
+	source := plush.NewContextWith(map[string]any{"name": "fallback"})
 	machine := newRuntimeHelperTestVM(target)
 	frame := machine.currentFrame()
 	frame.cl.Fn.Instructions = code.Make(code.OpWriteName, 0)
@@ -139,7 +139,7 @@ func Test_VM_Sync_Dynamic_Context_Bindings_Falls_Back_For_Manual_Functions(t *te
 }
 
 func Test_VM_Runtime_Line_Context_And_Write_Helpers(t *testing.T) {
-	ctx := newIDLookupTestContext(map[string]interface{}{
+	ctx := newIDLookupTestContext(map[string]any{
 		"name":   "old",
 		"global": vmHelperStruct{Prop: "from-context"},
 	})
@@ -155,7 +155,7 @@ func Test_VM_Runtime_Line_Context_And_Write_Helpers(t *testing.T) {
 	require.Equal(t, "new", ctx.values["name"])
 	require.Positive(t, machine.nameIDCacheLen)
 
-	fallbackSetCtx := newLookupTestContext(map[string]interface{}{"name": "old"})
+	fallbackSetCtx := newLookupTestContext(map[string]any{"name": "old"})
 	machine.ctx = fallbackSetCtx
 	machine.setName(0, &object.String{Value: "fallback-new"})
 	require.Equal(t, "fallback-new", fallbackSetCtx.values["name"])
@@ -288,7 +288,7 @@ func Test_VM_Runtime_Stack_And_Budget_Edge_Branches(t *testing.T) {
 }
 
 func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
-	ctx := newIDLookupTestContext(map[string]interface{}{
+	ctx := newIDLookupTestContext(map[string]any{
 		"name": vmHelperStruct{Prop: "<prop>"},
 	})
 	machine := newRuntimeHelperTestVM(ctx)
@@ -307,7 +307,7 @@ func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
 
 	require.ErrorContains(t, machine.writePropertyValue(frame, vmHelperStruct{Prop: "value"}, 3, 0), "missing")
 
-	fallbackCtx := newLookupTestContext(map[string]interface{}{"name": "old"})
+	fallbackCtx := newLookupTestContext(map[string]any{"name": "old"})
 	machine.ctx = fallbackCtx
 	require.NoError(t, machine.assignName(0, &object.String{Value: "new"}))
 	require.Equal(t, "new", fallbackCtx.values["name"])
@@ -318,8 +318,8 @@ func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
 	budgetMachine.constants = machine.constants
 	require.ErrorContains(t, budgetMachine.assignName(0, &object.String{Value: "blocked"}), "budget")
 
-	head := &propertyInlineCacheEntry{typ: reflect.TypeOf(vmHelperStruct{})}
-	head.next = &propertyInlineCacheEntry{typ: reflect.TypeOf(vmHelperInt32(0))}
+	head := &propertyInlineCacheEntry{typ: reflect.TypeFor[vmHelperStruct]()}
+	head.next = &propertyInlineCacheEntry{typ: reflect.TypeFor[vmHelperInt32]()}
 	require.Nil(t, clonePropertyInlineCache(head, 0))
 	clone := clonePropertyInlineCache(head, 2)
 	require.NotNil(t, clone)
@@ -330,27 +330,27 @@ func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
 	require.Nil(t, clone.next.next)
 
 	slot := object.NewInlineCacheSlots(1)
-	lookup := inlinePropertyLookup(&slot[0], reflect.TypeOf(vmHelperStruct{}), "Prop")
+	lookup := inlinePropertyLookup(&slot[0], reflect.TypeFor[vmHelperStruct](), "Prop")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	lookup = inlinePropertyLookup(&slot[0], reflect.TypeOf(vmHelperStruct{}), "Prop")
+	lookup = inlinePropertyLookup(&slot[0], reflect.TypeFor[vmHelperStruct](), "Prop")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	lookup = inlinePropertyLookup(&slot[0], reflect.TypeOf(vmHelperNestedStruct{}), "Child")
+	lookup = inlinePropertyLookup(&slot[0], reflect.TypeFor[vmHelperNestedStruct](), "Child")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	lookup = inlinePropertyLookup(nil, reflect.TypeOf(vmHelperStruct{}), "Prop")
+	lookup = inlinePropertyLookup(nil, reflect.TypeFor[vmHelperStruct](), "Prop")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	require.Nil(t, buildFastPropertyWriter(reflect.TypeOf(vmHelperStruct{}), propertyLookup{kind: propertyLookupField, fieldIndex: []int{99}}))
+	require.Nil(t, buildFastPropertyWriter(reflect.TypeFor[vmHelperStruct](), propertyLookup{kind: propertyLookupField, fieldIndex: []int{99}}))
 
-	field, ok := fieldByIndex(reflect.TypeOf(vmHelperStruct{}), []int{0})
+	field, ok := fieldByIndex(reflect.TypeFor[vmHelperStruct](), []int{0})
 	require.True(t, ok)
 	require.Equal(t, "Prop", field.Name)
-	field, ok = fieldByIndex(reflect.TypeOf(vmHelperNestedStruct{}), []int{0, 0})
+	field, ok = fieldByIndex(reflect.TypeFor[vmHelperNestedStruct](), []int{0, 0})
 	require.True(t, ok)
 	require.Equal(t, "Prop", field.Name)
-	_, ok = fieldByIndex(reflect.TypeOf(1), []int{0})
+	_, ok = fieldByIndex(reflect.TypeFor[int](), []int{0})
 	require.False(t, ok)
-	_, ok = fieldByIndex(reflect.TypeOf(vmHelperStruct{}), nil)
+	_, ok = fieldByIndex(reflect.TypeFor[vmHelperStruct](), nil)
 	require.False(t, ok)
-	_, ok = fieldByIndex(reflect.TypeOf(vmHelperStruct{}), []int{2})
+	_, ok = fieldByIndex(reflect.TypeFor[vmHelperStruct](), []int{2})
 	require.False(t, ok)
 
 	machine = newRuntimeHelperTestVM(plush.NewContext())
@@ -363,7 +363,7 @@ func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
 }
 
 func Test_VM_Name_Global_And_Truthiness_Helpers(t *testing.T) {
-	ctx := newIDLookupTestContext(map[string]interface{}{
+	ctx := newIDLookupTestContext(map[string]any{
 		"name":   "<Mido>",
 		"global": "<Global>",
 	})
@@ -407,7 +407,7 @@ func Test_VM_Name_Global_And_Truthiness_Helpers(t *testing.T) {
 	machine.updateNamedGlobal(1, &object.String{Value: "updated"})
 	require.Equal(t, "updated", ctx.values["global"])
 	require.Equal(t, &object.String{Value: "updated"}, machine.globalFromContext(1))
-	missingGlobalCtx := newIDLookupTestContext(map[string]interface{}{})
+	missingGlobalCtx := newIDLookupTestContext(map[string]any{})
 	machine.ctx = missingGlobalCtx
 	require.Nil(t, machine.globalFromContext(1))
 	machine.ctx = ctx
@@ -463,11 +463,11 @@ func Test_VM_Set_Index_Helpers(t *testing.T) {
 	require.Equal(t, int64(7), hash.Pairs[hashKey.HashKey()].Value.(*object.Integer).Value)
 	require.ErrorContains(t, machine.executeSetIndex(hash, &object.Array{}, &object.Integer{Value: 1}), "unusable as hash key")
 
-	rawMap := map[string]interface{}{}
+	rawMap := map[string]any{}
 	require.NoError(t, machine.executeSetIndex(&object.Native{Value: rawMap}, hashKey, &object.String{Value: "mapped"}))
 	require.Equal(t, "mapped", rawMap["key"])
 
-	rawMapPtr := map[string]interface{}{}
+	rawMapPtr := map[string]any{}
 	require.NoError(t, machine.executeSetIndex(&object.Native{Value: &rawMapPtr}, hashKey, &object.String{Value: "mapped-ptr"}))
 	require.Equal(t, "mapped-ptr", rawMapPtr["key"])
 
@@ -496,7 +496,7 @@ func Test_VM_Native_Index_Branches(t *testing.T) {
 	require.NoError(t, machine.executeNativeIndex(&object.Native{Value: map[string]int{"count": 3}}, &object.String{Value: "count"}))
 	require.Equal(t, &object.Integer{Value: 3}, machine.pop())
 
-	require.NoError(t, machine.executeNativeIndex(&object.Native{Value: map[interface{}]string{7: "seven"}}, &object.Integer{Value: 7}))
+	require.NoError(t, machine.executeNativeIndex(&object.Native{Value: map[any]string{7: "seven"}}, &object.Integer{Value: 7}))
 	require.Equal(t, &object.String{Value: "seven"}, machine.pop())
 
 	rawMapPtr := map[string]int{"count": 4}
@@ -666,13 +666,13 @@ func Test_VM_Fast_Object_And_Optional_Arg_Helpers(t *testing.T) {
 	require.True(t, ok)
 	require.IsType(t, plush.HelperContext{}, value.Interface())
 
-	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeOf((*hctx.HelperContext)(nil)).Elem(), plush.NewContext())
+	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeFor[hctx.HelperContext](), plush.NewContext())
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 
 	value, ok = fastOptionalArg(optionalArgMap, emptyMapType, nil)
 	require.True(t, ok)
-	require.IsType(t, map[string]interface{}{}, value.Interface())
+	require.IsType(t, map[string]any{}, value.Interface())
 
 	_, ok = fastOptionalArg(optionalArgNone, stringType, nil)
 	require.False(t, ok)
@@ -749,7 +749,7 @@ func Test_VM_Rendered_Go_Value_Size_Branches(t *testing.T) {
 	require.Equal(t, 20, machine.estimatedRenderedGoValueSize(uint32(1)))
 	require.Equal(t, 24, machine.estimatedRenderedGoValueSize(float32(1)))
 	require.Equal(t, 3, machine.estimatedRenderedGoValueSize([]string{"a", "bc"}))
-	require.Equal(t, 6, machine.estimatedRenderedGoValueSize([]interface{}{"a", true}))
+	require.Equal(t, 6, machine.estimatedRenderedGoValueSize([]any{"a", true}))
 	require.Equal(t, 3, machine.estimatedRenderedGoValueSize([2]string{"a", "bc"}))
 	require.Zero(t, machine.estimatedRenderedGoValueSize(struct{}{}))
 }
@@ -773,7 +773,7 @@ func Test_VM_Numeric_Unsigned_Helpers(t *testing.T) {
 }
 
 func Test_VM_Fast_Loop_Conditional_And_Call_Helpers(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items":  []string{"a", "b"},
 		"prefix": "pre:",
 		"label": func(value, prefix string) string {
@@ -837,7 +837,7 @@ func Test_VM_Fast_Loop_Conditional_And_Call_Helpers(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Value_Helpers(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "bound"})
+	ctx := plush.NewContextWith(map[string]any{"name": "bound"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, ctx)
 	item := reflect.ValueOf(vmHelperStruct{Prop: "field"})
 	path := &compiler.FastValuePlan{
@@ -928,11 +928,11 @@ func Test_VM_Partial_Setup_And_Helper_Rendering(t *testing.T) {
 		}
 	})
 
-	rendered, err := vmPartialHelper("row.plush", map[string]interface{}{"name": "Mido"}, plush.NewHelperContext(ctx, nil))
+	rendered, err := vmPartialHelper("row.plush", map[string]any{"name": "Mido"}, plush.NewHelperContext(ctx, nil))
 	require.NoError(t, err)
 	require.Equal(t, template.HTML(`<span>Mido</span>`), rendered)
 
-	rendered, err = vmPartialHelper("row.plush", map[string]interface{}{"name": "Mido", "layout": "layout.plush"}, plush.NewHelperContext(ctx, nil))
+	rendered, err = vmPartialHelper("row.plush", map[string]any{"name": "Mido", "layout": "layout.plush"}, plush.NewHelperContext(ctx, nil))
 	require.NoError(t, err)
 	require.Equal(t, template.HTML(`<main><span>Mido</span></main>`), rendered)
 
@@ -998,7 +998,7 @@ func Test_VM_Partial_Helper_Uses_Trusted_Bytecode_Before_Feeder(t *testing.T) {
 
 	feederCalls := 0
 	render := func(name string) template.HTML {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			vmPartialFeederName: func(partialName string) (string, error) {
 				require.Equal(t, "helper-row.plush", partialName)
 				feederCalls++
@@ -1008,7 +1008,7 @@ func Test_VM_Partial_Helper_Uses_Trusted_Bytecode_Before_Feeder(t *testing.T) {
 		plush.EnableTrustedPartialBytecodeCache(ctx)
 		rendered, err := vmPartialHelper(
 			"helper-row.plush",
-			map[string]interface{}{"name": name},
+			map[string]any{"name": name},
 			plush.NewHelperContext(ctx, nil),
 		)
 		require.NoError(t, err)
@@ -1021,7 +1021,7 @@ func Test_VM_Partial_Helper_Uses_Trusted_Bytecode_Before_Feeder(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Partial_Segment(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -1103,7 +1103,7 @@ func Test_VM_Runtime_Template_Render_Compile_And_Global_Size_Edges(t *testing.T)
 
 	dynamic, err := Compile(`<%= name %>`)
 	require.NoError(t, err)
-	rendered, err = renderBytecode(dynamic.bytecode, plush.NewContextWith(map[string]interface{}{"name": "Mido"}))
+	rendered, err = renderBytecode(dynamic.bytecode, plush.NewContextWith(map[string]any{"name": "Mido"}))
 	require.NoError(t, err)
 	require.Equal(t, "Mido", rendered)
 
@@ -1152,7 +1152,7 @@ func Test_VM_Runtime_Render_Cache_And_Error_Branches(t *testing.T) {
 
 	fastTemplate, err := Compile(`<%= name %>`)
 	require.NoError(t, err)
-	fastCtx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	fastCtx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	fastCtx.Set(meta.TemplateFileKey, "runtime_fast.plush")
 	plush.CacheVMBytecodeForCleanFilenameWithSource("runtime_fast.plush", nil, fastTemplate.bytecode, "ignored")
 	rendered, err = Render("ignored", fastCtx)
@@ -1163,7 +1163,7 @@ func Test_VM_Runtime_Render_Cache_And_Error_Branches(t *testing.T) {
 	require.NoError(t, err)
 	dynamicTemplate.bytecode.FastRenderPlan = nil
 	dynamicTemplate.bytecode.HasPartials = true
-	dynamicCtx := plush.NewContextWith(map[string]interface{}{
+	dynamicCtx := plush.NewContextWith(map[string]any{
 		"name":    "Leela",
 		"partial": plush.PartialHelper,
 	})
@@ -1185,7 +1185,7 @@ func Test_VM_Runtime_Render_No_Filename_Uses_Source_Bytecode_Cache(t *testing.T)
 	defer clearSourceBytecodeCacheForTest()
 
 	source := `<%= name %>`
-	firstCtx := plush.NewContextWith(map[string]interface{}{"name": "first"})
+	firstCtx := plush.NewContextWith(map[string]any{"name": "first"})
 	rendered, err := Render(source, firstCtx)
 	require.NoError(t, err)
 	require.Equal(t, "first", rendered)
@@ -1193,7 +1193,7 @@ func Test_VM_Runtime_Render_No_Filename_Uses_Source_Bytecode_Cache(t *testing.T)
 	require.True(t, ok)
 	require.Equal(t, plush.VMBytecodeCacheMissStoreSource, firstDiagnostics.VMBytecodeCache)
 
-	secondCtx := plush.NewContextWith(map[string]interface{}{"name": "second"})
+	secondCtx := plush.NewContextWith(map[string]any{"name": "second"})
 	rendered, err = Render(source, secondCtx)
 	require.NoError(t, err)
 	require.Equal(t, "second", rendered)
@@ -1210,13 +1210,13 @@ func Test_VM_Output_Size_Stats_Fast_Render_Top_Level_Only(t *testing.T) {
 	require.NotNil(t, bytecode.OutputSizeStats)
 	require.Equal(t, len("<h1></h1>"), bytecode.StaticSize)
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{"name": "Mido"}))
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{"name": "Mido"}))
 	require.NoError(t, err)
 	require.Equal(t, "<h1>Mido</h1>", rendered)
 	require.Equal(t, uint64(1), bytecode.OutputSizeStats.Samples())
 	require.Equal(t, len(rendered), bytecode.OutputSizeStats.Estimate())
 
-	rendered, handled, err := tryRenderFastBytecode(bytecode, plush.NewContextWith(map[string]interface{}{"name": "Leela"}))
+	rendered, handled, err := tryRenderFastBytecode(bytecode, plush.NewContextWith(map[string]any{"name": "Leela"}))
 	require.NoError(t, err)
 	require.True(t, handled)
 	require.Equal(t, "<h1>Leela</h1>", rendered)
@@ -1229,7 +1229,7 @@ func Test_VM_Output_Size_Stats_Normal_VM_Learns_Only_On_Success(t *testing.T) {
 	bytecode := tmpl.bytecode
 	bytecode.FastRenderPlan = nil
 
-	rendered, err := renderBytecode(bytecode, plush.NewContextWith(map[string]interface{}{"name": "Amy"}))
+	rendered, err := renderBytecode(bytecode, plush.NewContextWith(map[string]any{"name": "Amy"}))
 	require.NoError(t, err)
 	require.Equal(t, "Hello Amy", rendered)
 	require.Equal(t, uint64(1), bytecode.OutputSizeStats.Samples())
@@ -1246,20 +1246,20 @@ func Test_VM_Output_Size_Stats_Source_Cache_Is_Per_Bytecode(t *testing.T) {
 	defer clearSourceBytecodeCacheForTest()
 
 	firstSource := `<%= name %>`
-	firstRendered, err := Render(firstSource, plush.NewContextWith(map[string]interface{}{"name": "first"}))
+	firstRendered, err := Render(firstSource, plush.NewContextWith(map[string]any{"name": "first"}))
 	require.NoError(t, err)
 	require.Equal(t, "first", firstRendered)
 	firstBytecode, ok := cachedSourceBytecode(preprocessTrimTags(firstSource))
 	require.True(t, ok)
 	require.Equal(t, uint64(1), firstBytecode.OutputSizeStats.Samples())
 
-	secondRendered, err := Render(firstSource, plush.NewContextWith(map[string]interface{}{"name": "second"}))
+	secondRendered, err := Render(firstSource, plush.NewContextWith(map[string]any{"name": "second"}))
 	require.NoError(t, err)
 	require.Equal(t, "second", secondRendered)
 	require.Equal(t, uint64(2), firstBytecode.OutputSizeStats.Samples())
 
 	otherSource := `Hi <%= name %>`
-	otherRendered, err := Render(otherSource, plush.NewContextWith(map[string]interface{}{"name": "third"}))
+	otherRendered, err := Render(otherSource, plush.NewContextWith(map[string]any{"name": "third"}))
 	require.NoError(t, err)
 	require.Equal(t, "Hi third", otherRendered)
 	otherBytecode, ok := cachedSourceBytecode(preprocessTrimTags(otherSource))
@@ -1273,7 +1273,7 @@ func Test_VM_Output_Size_Stats_Nested_Partial_Learns_Without_Changing_Template_S
 	enableDetailedEstimatorDiagnostics(t)
 	partial, err := Compile(`<span><%= name %></span>`)
 	require.NoError(t, err)
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Fry"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Fry"})
 
 	rendered, err := renderLinkedPartialBytecode(&partialBytecodeLink{bytecode: partial.bytecode}, ctx, "partial.plush", false)
 	require.NoError(t, err)
@@ -1359,7 +1359,7 @@ func Test_VM_Output_Size_Estimator_Disabled_Skips_All_Adaptive_Learning(t *testi
 	loop := tmpl.bytecode.FastRenderPlan.Segments[0].Loop
 	require.NotNil(t, loop)
 
-	ctx := plush.NewContextWith(map[string]interface{}{"items": []string{"one", "two"}})
+	ctx := plush.NewContextWith(map[string]any{"items": []string{"one", "two"}})
 	rendered, err := tmpl.Render(ctx)
 	require.NoError(t, err)
 	require.Equal(t, "<span>one</span><span>two</span>", rendered)
@@ -1371,7 +1371,7 @@ func Test_VM_Output_Size_Estimator_Disabled_Skips_All_Adaptive_Learning(t *testi
 	require.Zero(t, diagnostics.PartialOutput.Calls)
 
 	plush.SetOutputSizeEstimatorEnabled(true)
-	_, err = tmpl.Render(plush.NewContextWith(map[string]interface{}{"items": []string{"three"}}))
+	_, err = tmpl.Render(plush.NewContextWith(map[string]any{"items": []string{"three"}}))
 	require.NoError(t, err)
 	require.Equal(t, uint64(1), tmpl.bytecode.OutputSizeStats.Samples())
 	require.Equal(t, uint64(1), loop.SizeStats.Samples())
@@ -1388,7 +1388,7 @@ func Test_VM_Output_Size_Estimator_Learns_With_Diagnostics_Off(t *testing.T) {
 	loop := tmpl.bytecode.FastRenderPlan.Segments[0].Loop
 	require.NotNil(t, loop)
 
-	ctx := plush.NewContextWith(map[string]interface{}{"items": []string{"one", "two"}})
+	ctx := plush.NewContextWith(map[string]any{"items": []string{"one", "two"}})
 	rendered, err := tmpl.Render(ctx)
 	require.NoError(t, err)
 	require.Equal(t, "<span>one</span><span>two</span>", rendered)
@@ -1519,7 +1519,7 @@ func Test_VM_Runtime_Source_Render_Ignores_Source_Blind_Stale_Bytecode(t *testin
 	type panel struct {
 		Title string
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"viewData": struct {
 			Current panel
 		}{Current: panel{Title: "ready"}},
@@ -1550,7 +1550,7 @@ func Test_VM_Runtime_Punch_Hole_Cache_Does_Not_Skip_Parent_Let_Bindings(t *testi
 	filename := "runtime_parent_let_hole.plush"
 
 	for _, title := range []string{"first", "second"} {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"viewData": struct {
 				Current record
 			}{Current: record{Title: title}},
@@ -1575,7 +1575,7 @@ func Test_VM_Runtime_Punch_Hole_Cache_Does_Not_Replay_Branch_Let_Partial_Assignm
 	filename := "runtime_branch_partial_assignment_hole.plush"
 
 	for _, id := range []string{"first-id", "second-id"} {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"currentRoute": struct {
 				PathName string
 			}{PathName: "target"},
@@ -1624,7 +1624,7 @@ func Test_VM_Runtime_Render_Returns_Cached_Punch_Hole_Skeleton_Before_Compile(t 
 		plush.PlushCacheSetup(nil)
 	}()
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "cached"})
+	ctx := plush.NewContextWith(map[string]any{"name": "cached"})
 	ctx.Set(meta.TemplateFileKey, "runtime_cached_hole.plush")
 	holes := []plush.HoleMarker{
 		plush.NewHoleMarker(plush.PunchHoleMarkerName(0), `<%= name %>`, 1, 15),
@@ -1652,7 +1652,7 @@ func Test_VM_Runtime_Render_Uses_Post_Preprocess_Bytecode_Cache(t *testing.T) {
 		{
 			name:     "Fast_Bytecode",
 			bytecode: requireCompiledBytecode(t, `<%= name %>`),
-			ctx:      plush.NewContextWith(map[string]interface{}{"name": "fast cache"}),
+			ctx:      plush.NewContextWith(map[string]any{"name": "fast cache"}),
 			expected: "fast cache",
 		},
 		{
@@ -1663,7 +1663,7 @@ func Test_VM_Runtime_Render_Uses_Post_Preprocess_Bytecode_Cache(t *testing.T) {
 				bytecode.HasPartials = true
 				return bytecode
 			}(),
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"name":    "vm cache",
 				"partial": plush.PartialHelper,
 			}),
@@ -1681,7 +1681,7 @@ func Test_VM_Runtime_Render_Uses_Post_Preprocess_Bytecode_Cache(t *testing.T) {
 			plush.PlushCacheSetup(cache)
 			defer plush.PlushCacheSetup(nil)
 
-			if setter, ok := tt.ctx.(interface{ Set(string, interface{}) }); ok {
+			if setter, ok := tt.ctx.(interface{ Set(string, any) }); ok {
 				setter.Set(meta.TemplateFileKey, filename)
 			}
 			rendered, err := Render("", tt.ctx)
@@ -1700,7 +1700,7 @@ func Test_VM_Runtime_Render_Bytecode_Uses_Cached_Punch_Hole_Skeleton(t *testing.
 		plush.PlushCacheSetup(nil)
 	}()
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "bytecode cache"})
+	ctx := plush.NewContextWith(map[string]any{"name": "bytecode cache"})
 	ctx.Set(meta.TemplateFileKey, "runtime_render_bytecode_hole.plush")
 	holes := []plush.HoleMarker{
 		plush.NewHoleMarker(plush.PunchHoleMarkerName(0), `<%= name %>`, 1, 15),

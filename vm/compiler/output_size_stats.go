@@ -61,10 +61,7 @@ func (s *OutputSizeStats) Headroom(growHint int) int {
 	if s == nil || growHint <= 0 {
 		return 0
 	}
-	limit := growHint / outputSizeStatsHeadroomDivisor
-	if limit > outputSizeStatsMaxHeadroom {
-		limit = outputSizeStatsMaxHeadroom
-	}
+	limit := min(growHint/outputSizeStatsHeadroomDivisor, outputSizeStatsMaxHeadroom)
 	headroom := outputSizeHintInt(s.headroom.Load())
 	if headroom > limit {
 		return limit
@@ -206,10 +203,7 @@ func nextOutputSizeEstimate(current, actual, samples uint64) uint64 {
 
 func nextOutputSizeHeadroom(current, estimated, actual uint64) uint64 {
 	if actual > estimated {
-		shortfall := actual - estimated
-		if shortfall > outputSizeStatsMaxHeadroom {
-			shortfall = outputSizeStatsMaxHeadroom
-		}
+		shortfall := min(actual-estimated, outputSizeStatsMaxHeadroom)
 		if shortfall > current {
 			return shortfall
 		}

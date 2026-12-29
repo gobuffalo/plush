@@ -21,7 +21,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("registered helper wins", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return "direct:" + value },
 		})
 		SetFastHelper(ctx, "label", func(w FastWriter, args FastArgs) error {
@@ -39,7 +39,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("registered helper no args", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func() string { return "slow" },
 		})
 		SetFastHelper(ctx, "label", func(w FastWriter, args FastArgs) error {
@@ -56,7 +56,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("registered helper error", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return "direct:" + value },
 		})
 		SetFastHelper(ctx, "label", func(FastWriter, FastArgs) error {
@@ -71,7 +71,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("registered helper unsupported falls through", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return "direct:" + value },
 		})
 		SetFastHelper(ctx, "label", func(FastWriter, FastArgs) error {
@@ -86,7 +86,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("registered helper arg error", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return "direct:" + value },
 		})
 		SetFastHelper(ctx, "label", func(FastWriter, FastArgs) error {
@@ -106,7 +106,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("direct writer", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return "direct:" + value },
 		})
 		bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
@@ -121,7 +121,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("nil state resolves directly", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return "direct:" + value },
 		})
 		bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
@@ -133,7 +133,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("direct writer error", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(string) (string, error) {
 				return "", errors.New("direct writer boom")
 			},
@@ -147,7 +147,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("generic call signature", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string, count int) string {
 				return fmt.Sprintf("%s:%d", value, count)
 			},
@@ -161,7 +161,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("entry invoker error", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value int) (string, error) {
 				return "", errors.New("entry invoker boom")
 			},
@@ -175,7 +175,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("entry invoker arg error", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value int) string { return fmt.Sprintf("%d", value) },
 		})
 		bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
@@ -186,7 +186,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("reflect fallback", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string, count int32) string {
 				return fmt.Sprintf("%s:%d", value, count)
 			},
@@ -200,7 +200,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("variadic fallback", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(values ...string) string {
 				return strings.Join(values, ":")
 			},
@@ -223,7 +223,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("invalid helper", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{"label": 12})
+		ctx := plush.NewContextWith(map[string]any{"label": 12})
 		bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
 		plan := structLoopCallPlan(t, structLoopNameArg())
 
@@ -232,7 +232,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("nil helper value", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{"label": &object.Native{Value: nil}})
+		ctx := plush.NewContextWith(map[string]any{"label": &object.Native{Value: nil}})
 		bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
 		plan := structLoopCallPlan(t, structLoopNameArg())
 
@@ -241,7 +241,7 @@ func Test_VM_Fast_Struct_Loop_Call_Part_Branches(t *testing.T) {
 	})
 
 	t.Run("budget error", func(t *testing.T) {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"label": func(value string) string { return value },
 		}).WithBudget(plush.NewBudget(0))
 		bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
@@ -271,7 +271,7 @@ func Test_VM_Fast_Struct_Loop_Reflect_Call_Eligibility_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Call_Arg_Reflect_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"prefix": "pre"})
+	ctx := plush.NewContextWith(map[string]any{"prefix": "pre"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"prefix"}}, ctx)
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "bot"})
 	accessPlan := structLoopCallPlan(t, structLoopNameArg()).args[0].accessPlan
@@ -383,7 +383,7 @@ func Test_VM_Fast_Struct_Loop_Access_Chain_Reflect_Value_Edges(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Resolved_Call_Cache_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"one": func(value string) string { return value },
 		"two": func(value string) string { return value },
 	})

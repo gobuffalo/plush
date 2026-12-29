@@ -11,8 +11,8 @@ import (
 )
 
 func Test_VM_Render_Fast_Loop_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"items":   []interface{}{"<a>", "b"},
+	ctx := plush.NewContextWith(map[string]any{
+		"items":   []any{"<a>", "b"},
 		"objects": []object.Object{&object.String{Value: "<obj>"}},
 		"map":     map[string]string{"one": "<1>"},
 		"users":   &[]vmFastPropertyUser{{Name: "<mido>"}},
@@ -20,7 +20,7 @@ func Test_VM_Render_Fast_Loop_Branches(t *testing.T) {
 		"strings": []string{"<s>"},
 		"nilPtr":  (*[]string)(nil),
 		"array":   [1]string{"<array>"},
-		"badList": []interface{}{struct{}{}},
+		"badList": []any{struct{}{}},
 		"badObjs": []object.Object{&object.Native{Value: struct{}{}}},
 		"badMap":  map[string]struct{}{"bad": {}},
 		"badInts": []int{1},
@@ -152,7 +152,7 @@ func Test_VM_Render_Fast_Loop_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, handled)
 
-	nilBindings := fastRenderBindings{names: []string{"items"}, localOK: []bool{true}, localVals: []interface{}{nil}}
+	nilBindings := fastRenderBindings{names: []string{"items"}, localOK: []bool{true}, localVals: []any{nil}}
 	handled, err = renderFastLoop(&out, ctx, nilBindings, &compiler.FastLoopPlan{IterableName: "items", IterableNameIndex: 0, Line: 1})
 	require.NoError(t, err)
 	require.True(t, handled)
@@ -171,7 +171,7 @@ func Test_VM_Render_Fast_Loop_Branches(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Loop_Parts_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"label": func(value string, key int) string {
 			return value + ":" + object.Wrap(key).Inspect()
 		},
@@ -254,13 +254,13 @@ func Test_VM_Render_Fast_Loop_Parts_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Static_Call_Arg_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, ctx)
 
 	tests := []struct {
 		name     string
 		plan     *fastStructLoopCallArgPlan
-		expected interface{}
+		expected any
 		ok       bool
 	}{
 		{"nil", nil, nil, true},

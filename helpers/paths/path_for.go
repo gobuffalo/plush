@@ -30,7 +30,7 @@ type Paramable interface {
 // * if `Paramable` the `ToParam` method is used to fill the `{id}` slot
 // * if `struct.Slug` the slug is used to fill the `{id}` slot of the URL
 // * if `struct.ID` the ID is used to fill the `{id}` slot of the URL
-func PathFor(in interface{}) (string, error) {
+func PathFor(in any) (string, error) {
 	if in == nil {
 		return "", errors.New("can not calculate path to nil")
 	}

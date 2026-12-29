@@ -41,10 +41,10 @@ type vmFieldKinds struct {
 func Test_VM_Numeric_Comparison_Helper_Edges(t *testing.T) {
 	_, ok := numericValueFromGo(nil)
 	require.False(t, ok)
-	var nilIface interface{}
+	var nilIface any
 	_, ok = numericValueFromGo(&nilIface)
 	require.False(t, ok)
-	var iface interface{} = int16(-9)
+	var iface any = int16(-9)
 	value, ok := numericValueFromGo(iface)
 	require.True(t, ok)
 	require.Equal(t, numericSigned, value.kind)
@@ -185,10 +185,10 @@ func Test_VM_Numeric_Operation_Object_Branches(t *testing.T) {
 func Test_VM_Truthy_Fast_Reflect_Value_Branches(t *testing.T) {
 	require.False(t, isTruthyFastReflectValue(reflect.Value{}))
 
-	var nilIface interface{}
+	var nilIface any
 	require.False(t, isTruthyFastReflectValue(reflect.ValueOf(&nilIface).Elem()))
 
-	var objIface interface{} = object.FalseObject
+	var objIface any = object.FalseObject
 	require.False(t, isTruthyFastReflectValue(reflect.ValueOf(&objIface).Elem()))
 
 	require.True(t, isTruthyFastReflectValue(reflect.ValueOf(true)))
@@ -262,7 +262,7 @@ func Test_VM_Write_Fast_Field_Branches(t *testing.T) {
 }
 
 func Test_VM_Eval_Fast_Logical_Infix_Value_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"left": true, "right": false})
+	ctx := plush.NewContextWith(map[string]any{"left": true, "right": false})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"left", "right"}}, ctx)
 
 	result, ok, err := evalFastLogicalInfixValue(&compiler.FastValuePlan{

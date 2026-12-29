@@ -28,7 +28,7 @@ func vmPartialDataPlan(name string, key string) (*compiler.FastPartialPlan, *fas
 
 func Test_VM_Fast_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	partial, dataPlan := vmPartialDataPlan("edge_data_direct_static.plush", "name")
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>static</span>`, nil
 		},
@@ -64,7 +64,7 @@ func Test_VM_Fast_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, handled)
 
-	jsCtx := plush.NewContextWith(map[string]interface{}{"contentType": "application/javascript"})
+	jsCtx := plush.NewContextWith(map[string]any{"contentType": "application/javascript"})
 	handled, err = renderFastDataPartialDirectInto(&out, &compiler.FastPartialPlan{Name: "edge.html", Line: 4}, jsCtx, fastRenderBindings{}, dataPlan)
 	require.NoError(t, err)
 	require.False(t, handled)
@@ -74,7 +74,7 @@ func Test_VM_Fast_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "line 3")
 	require.ErrorContains(t, err, "could not find partial feeder")
 
-	errorCtx := plush.NewContextWith(map[string]interface{}{
+	errorCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return "", fmt.Errorf("missing partial")
 		},
@@ -83,7 +83,7 @@ func Test_VM_Fast_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.ErrorContains(t, err, "line 3: missing partial")
 
-	parseCtx := plush.NewContextWith(map[string]interface{}{
+	parseCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%=`, nil
 		},
@@ -92,7 +92,7 @@ func Test_VM_Fast_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.ErrorContains(t, err, "line 3")
 
-	filenameCtx := plush.NewContextWith(map[string]interface{}{
+	filenameCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>static</span>`, nil
 		},
@@ -126,7 +126,7 @@ func Test_VM_Fast_Data_Partial_Direct_Cached_Bytecode_Fallback_Branches(t *testi
 		"edge_data_direct_special_binding.plush": `<%= contentType %>`,
 		"edge_data_direct_empty_fast_plan.plush": `<%= name %>`,
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			return partialSources[name], nil
 		},
@@ -179,7 +179,7 @@ func Test_VM_Fast_Data_Partial_Direct_Cached_Bytecode_Fallback_Branches(t *testi
 		Line: 33,
 	}
 	errorPlan := buildFastPartialDataBindingPlan(errorPartial)
-	errorCtx := plush.NewContextWith(map[string]interface{}{
+	errorCtx := plush.NewContextWith(map[string]any{
 		"echo": func(string) string { return "go" },
 		"partialFeeder": func(string) (string, error) {
 			return `<span>ignored</span>`, nil
@@ -214,7 +214,7 @@ func Test_VM_Fast_Data_Partial_Fallback_Error_Branches(t *testing.T) {
 	partial, dataPlan := vmPartialDataPlan("edge_data_fallback.html", "name")
 	var out strings.Builder
 
-	budgetCtx := plush.NewContextWith(map[string]interface{}{
+	budgetCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>never</span>`, nil
 		},
@@ -233,7 +233,7 @@ func Test_VM_Fast_Data_Partial_Fallback_Error_Branches(t *testing.T) {
 		Line: 15,
 	}
 	missingDataPlan := buildFastPartialDataBindingPlan(missingPartial)
-	jsCtx := plush.NewContextWith(map[string]interface{}{
+	jsCtx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -253,7 +253,7 @@ func Test_VM_Fast_Data_Partial_Fallback_Error_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.ErrorContains(t, err, "line 15")
 
-	filenameCtx := plush.NewContextWith(map[string]interface{}{
+	filenameCtx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -267,7 +267,7 @@ func Test_VM_Fast_Data_Partial_Fallback_Error_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "line 3")
 	require.ErrorContains(t, err, "expected fileKey to be a string")
 
-	parseCtx := plush.NewContextWith(map[string]interface{}{
+	parseCtx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<%=`, nil
@@ -290,7 +290,7 @@ func Test_VM_Fast_Data_Partial_Non_ID_Fallback_Error_Branches(t *testing.T) {
 		}},
 		Line: 51,
 	}
-	ctx := newVMFallbackContext(map[string]interface{}{
+	ctx := newVMFallbackContext(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>never</span>`, nil
 		},
@@ -309,7 +309,7 @@ func Test_VM_Fast_Data_Partial_Non_ID_Fallback_Error_Branches(t *testing.T) {
 		}},
 		Line: 52,
 	}
-	inlineErrCtx := newVMFallbackContext(map[string]interface{}{
+	inlineErrCtx := newVMFallbackContext(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%=`, nil
 		},
@@ -327,7 +327,7 @@ func Test_VM_Fast_Data_Partial_Non_ID_Fallback_Error_Branches(t *testing.T) {
 		}},
 		Line: 53,
 	}
-	jsErrCtx := newVMFallbackContext(map[string]interface{}{
+	jsErrCtx := newVMFallbackContext(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<%=`, nil
@@ -340,7 +340,7 @@ func Test_VM_Fast_Data_Partial_Non_ID_Fallback_Error_Branches(t *testing.T) {
 
 func Test_VM_Fast_No_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	var out strings.Builder
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>static no data</span>`, nil
 		},
@@ -354,7 +354,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, handled)
 
-	jsCtx := plush.NewContextWith(map[string]interface{}{"contentType": "application/javascript"})
+	jsCtx := plush.NewContextWith(map[string]any{"contentType": "application/javascript"})
 	handled, err = renderFastNoDataPartialDirectInto(&out, "edge_no_data.html", jsCtx, 6)
 	require.NoError(t, err)
 	require.False(t, handled)
@@ -364,7 +364,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "line 7")
 	require.ErrorContains(t, err, "could not find partial feeder")
 
-	errorCtx := plush.NewContextWith(map[string]interface{}{
+	errorCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return "", fmt.Errorf("missing partial")
 		},
@@ -373,7 +373,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.ErrorContains(t, err, "line 8: missing partial")
 
-	filenameCtx := plush.NewContextWith(map[string]interface{}{
+	filenameCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>static no data</span>`, nil
 		},
@@ -386,7 +386,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Edge_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "line 9")
 	require.ErrorContains(t, err, "expected fileKey to be a string")
 
-	parseCtx := plush.NewContextWith(map[string]interface{}{
+	parseCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%=`, nil
 		},
@@ -415,7 +415,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Cached_Bytecode_Fallback_Branches(t *te
 		"edge_no_data_direct_special_binding.plush": `<%= contentType %>`,
 		"edge_no_data_direct_empty_fast_plan.plush": `<%= name %>`,
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			return partialSources[name], nil
 		},
@@ -466,7 +466,7 @@ func Test_VM_Direct_Partial_Ignores_Source_Blind_Cached_Bytecode_Before_Feeder(t
 	plush.CacheVMBytecodeForCleanFilename(filename, nil, staleBytecode)
 
 	feederCalls := 0
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			feederCalls++
 			return `<span>from feeder</span>`, nil
@@ -492,7 +492,7 @@ func Test_VM_Direct_Partial_First_Render_Does_Not_Poison_Second_Source(t *testin
 	}()
 
 	const partialName = "shared/token.plush"
-	firstCtx := plush.NewContextWith(map[string]interface{}{
+	firstCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>first</span>`, nil
 		},
@@ -505,7 +505,7 @@ func Test_VM_Direct_Partial_First_Render_Does_Not_Poison_Second_Source(t *testin
 	require.Equal(t, `<span>first</span>`, out.String())
 
 	secondFeederCalls := 0
-	secondCtx := plush.NewContextWith(map[string]interface{}{
+	secondCtx := plush.NewContextWith(map[string]any{
 		"label": "second",
 		"partialFeeder": func(string) (string, error) {
 			secondFeederCalls++
@@ -532,7 +532,7 @@ func Test_VM_Partial_Punch_Hole_Cache_Uses_Current_Source(t *testing.T) {
 	const partialName = "shared/token.plush"
 	const parentSource = `<%= partial("shared/token.plush") %>`
 
-	firstCtx := plush.NewContextWith(map[string]interface{}{
+	firstCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, partialName, name)
 			return `<%H "first" %>`, nil
@@ -545,7 +545,7 @@ func Test_VM_Partial_Punch_Hole_Cache_Uses_Current_Source(t *testing.T) {
 	require.Equal(t, "first", rendered)
 
 	secondFeederCalls := 0
-	secondCtx := plush.NewContextWith(map[string]interface{}{
+	secondCtx := plush.NewContextWith(map[string]any{
 		"label": "second",
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, partialName, name)
@@ -569,7 +569,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Uses_Current_Feeder_Source_When_Source_
 		plush.PlushCacheSetup(nil)
 	}()
 
-	firstCtx := plush.NewContextWith(map[string]interface{}{
+	firstCtx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -583,7 +583,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Uses_Current_Feeder_Source_When_Source_
 	require.Equal(t, `<span>Mido</span>`, out.String())
 
 	feederCalls := 0
-	secondCtx := plush.NewContextWith(map[string]interface{}{
+	secondCtx := plush.NewContextWith(map[string]any{
 		"name": "Fry",
 		"partialFeeder": func(string) (string, error) {
 			feederCalls++
@@ -610,7 +610,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Skips_Contextual_Helper_From_Current_Fe
 	bytecode := requireCompiledBytecode(t, `<%= filename() %>`)
 	plush.CacheVMBytecodeForCleanFilename("edge_no_data_contextual_helper.plush", nil, bytecode)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%= filename() %>`, nil
 		},
@@ -639,7 +639,7 @@ func Test_VM_Fast_Data_Partial_Direct_Uses_Current_Feeder_Source_When_Source_Is_
 	require.NotNil(t, mixed.ops[0].partial)
 	require.NotNil(t, mixed.ops[0].partialData)
 
-	firstCtx := plush.NewContextWith(map[string]interface{}{
+	firstCtx := plush.NewContextWith(map[string]any{
 		"first": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -653,7 +653,7 @@ func Test_VM_Fast_Data_Partial_Direct_Uses_Current_Feeder_Source_When_Source_Is_
 	require.Equal(t, `<span>Mido</span>`, out.String())
 
 	feederCalls := 0
-	secondCtx := plush.NewContextWith(map[string]interface{}{
+	secondCtx := plush.NewContextWith(map[string]any{
 		"first": "Fry",
 		"partialFeeder": func(string) (string, error) {
 			feederCalls++
@@ -672,7 +672,7 @@ func Test_VM_Fast_Data_Partial_Direct_Uses_Current_Feeder_Source_When_Source_Is_
 func Test_VM_Fast_No_Data_Partial_Fallback_Edge_Branches(t *testing.T) {
 	var out strings.Builder
 
-	errCtx := plush.NewContextWith(map[string]interface{}{
+	errCtx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 	})
 	handled, err := renderFastNoDataPartialInto(&out, "edge_missing_feeder.html", errCtx, 11)
@@ -680,7 +680,7 @@ func Test_VM_Fast_No_Data_Partial_Fallback_Edge_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "line 11")
 	require.ErrorContains(t, err, "could not find partial feeder")
 
-	feederErrCtx := plush.NewContextWith(map[string]interface{}{
+	feederErrCtx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return "", fmt.Errorf("fallback missing")
@@ -690,7 +690,7 @@ func Test_VM_Fast_No_Data_Partial_Fallback_Edge_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.ErrorContains(t, err, "line 12:edge_fallback_error.html: fallback missing")
 
-	metadataCtx := plush.NewContextWith(map[string]interface{}{
+	metadataCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%= ` + meta.TemplateFileKey + ` %>`, nil
 		},
@@ -701,7 +701,7 @@ func Test_VM_Fast_No_Data_Partial_Fallback_Edge_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.Contains(t, out.String(), "edge_fallback_metadata.plush")
 
-	budgetCtx := plush.NewContextWith(map[string]interface{}{
+	budgetCtx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>never</span>`, nil
 		},
@@ -721,7 +721,7 @@ func Test_VM_Fast_No_Data_Partial_Fallback_Metadata_And_Parse_Errors(t *testing.
 
 	var out strings.Builder
 
-	fastMetaErrCtx := plush.NewContextWith(map[string]interface{}{
+	fastMetaErrCtx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<span>never</span>`, nil
@@ -735,7 +735,7 @@ func Test_VM_Fast_No_Data_Partial_Fallback_Metadata_And_Parse_Errors(t *testing.
 	require.ErrorContains(t, err, "line 61")
 	require.ErrorContains(t, err, "expected fileKey to be a string")
 
-	slowMetaErrCtx := newVMFallbackContext(map[string]interface{}{
+	slowMetaErrCtx := newVMFallbackContext(map[string]any{
 		"contentType":                "application/javascript",
 		"partialFeeder":              func(string) (string, error) { return `<span>never</span>`, nil },
 		meta.TemplateBaseFileNameKey: "index",
@@ -747,7 +747,7 @@ func Test_VM_Fast_No_Data_Partial_Fallback_Metadata_And_Parse_Errors(t *testing.
 	require.ErrorContains(t, err, "line 62")
 	require.ErrorContains(t, err, "expected fileKey to be a string")
 
-	jsErrCtx := newVMFallbackContext(map[string]interface{}{
+	jsErrCtx := newVMFallbackContext(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<%=`, nil
@@ -802,7 +802,7 @@ func Test_VM_Apply_Fast_Partial_Data_Slow_Error_Edges(t *testing.T) {
 }
 
 func Test_VM_Fast_Partial_Data_Binding_Helper_Error_Edges(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"echo": func(string) string { return "go" },
 	}).WithBudget(plush.NewBudget(0))
 	parentBindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"echo"}}, ctx)
@@ -865,7 +865,7 @@ func Test_VM_Render_Linked_Partial_Cache_And_Inline_Edges(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, `<span>inline static</span>`, out.String())
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	rendered, err := renderLinkedPartial(`<span><%= name %></span>`, ctx)
 	require.NoError(t, err)
 	require.Equal(t, `<span>Mido</span>`, rendered)
@@ -878,9 +878,9 @@ func Test_VM_Render_Linked_Partial_Cache_And_Inline_Edges(t *testing.T) {
 	require.Equal(t, `<span>Leela</span>`, rendered)
 	require.Equal(t, 1, links.Len())
 
-	blockCtx := plush.NewContextWith(map[string]interface{}{
+	blockCtx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
-		"wrap": func(_ map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrap": func(_ map[string]any, help plush.HelperContext) (template.HTML, error) {
 			block, err := help.Block()
 			if err != nil {
 				return "", err

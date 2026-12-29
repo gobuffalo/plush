@@ -21,7 +21,7 @@ func Test_VM_Fast_Loop_Size_Learns_And_Predicts(t *testing.T) {
 	require.NotNil(t, loop.SizeStats)
 
 	items := []string{"aaaa", "bbbb"}
-	firstCtx := plush.NewContextWith(map[string]interface{}{"items": items})
+	firstCtx := plush.NewContextWith(map[string]any{"items": items})
 	rendered, err := tmpl.Render(firstCtx)
 	require.NoError(t, err)
 	require.Equal(t, "<li>aaaa</li><li>bbbb</li>", rendered)
@@ -45,7 +45,7 @@ func Test_VM_Fast_Loop_Size_Learns_And_Predicts(t *testing.T) {
 	for i := range manyItems {
 		manyItems[i] = "cccc"
 	}
-	secondCtx := plush.NewContextWith(map[string]interface{}{"items": manyItems})
+	secondCtx := plush.NewContextWith(map[string]any{"items": manyItems})
 	rendered, err = tmpl.Render(secondCtx)
 	require.NoError(t, err)
 	require.Len(t, rendered, len(manyItems)*len("<li>cccc</li>"))
@@ -88,7 +88,7 @@ func Test_VM_Fast_Loop_Size_Counts_Break_And_Continue_Iterations(t *testing.T) {
 	loop := tmpl.bytecode.FastRenderPlan.Segments[0].Loop
 	require.NotNil(t, loop)
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"items": []item{
 			{Name: "A"},
 			{Name: "B", Skip: true},
@@ -120,7 +120,7 @@ func Test_VM_Fast_Loop_Size_Nested_Loops_Learn_Independently(t *testing.T) {
 	}
 	require.NotNil(t, inner)
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"groups": []group{{Values: []string{"a", "b"}}, {Values: []string{"c"}}},
 	}))
 	require.NoError(t, err)
@@ -138,7 +138,7 @@ func Test_VM_Fast_Loop_Size_Does_Not_Learn_From_Failed_Render(t *testing.T) {
 	loop := tmpl.bytecode.FastRenderPlan.Segments[0].Loop
 	require.NotNil(t, loop)
 
-	_, err = tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	_, err = tmpl.Render(plush.NewContextWith(map[string]any{
 		"items": []item{{Name: "A"}},
 	}))
 	require.Error(t, err)
@@ -150,7 +150,7 @@ func Benchmark_VM_Fast_Loop_Size_Grow(b *testing.B) {
 	for i := range items {
 		items[i] = strings.Repeat("x", 64)
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{"items": items})
+	ctx := plush.NewContextWith(map[string]any{"items": items})
 	plan := &compiler.FastRenderPlan{Bindings: []string{"items"}}
 	bindings := newFastRenderBindings(plan, ctx)
 	bytesPerItem := len("<li></li>") + len(items[0])

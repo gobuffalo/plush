@@ -3,6 +3,7 @@ package plush_test
 import (
 	"fmt"
 	"html/template"
+	"maps"
 	"strings"
 	"sync"
 	"testing"
@@ -28,17 +29,15 @@ func paritySlotRecords() []paritySlotRecord {
 	}
 }
 
-func paritySlotContext(values map[string]interface{}) contextFactory {
+func paritySlotContext(values map[string]any) contextFactory {
 	return func() hctx.Context {
-		data := map[string]interface{}{
+		data := map[string]any{
 			"records": paritySlotRecords(),
 			"count": func(records []paritySlotRecord) int {
 				return len(records)
 			},
 		}
-		for name, value := range values {
-			data[name] = value
-		}
+		maps.Copy(data, values)
 		return rootplush.NewContextWith(data)
 	}
 }
@@ -83,7 +82,7 @@ func Test_Parity_Generic_VM_Disjoint_Local_Nested_Assignment_Outcomes(t *testing
 		{name: "empty target", target: "", expected: "First"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			compareGenericVMParity(t, input, paritySlotContext(map[string]interface{}{
+			compareGenericVMParity(t, input, paritySlotContext(map[string]any{
 				"enabled": true,
 				"target":  tt.target,
 			}), tt.expected)
@@ -109,7 +108,7 @@ func Test_Parity_Generic_VM_Later_Disjoint_Local_Executed_And_Skipped(t *testing
 		{name: "later block skips", laterEnabled: false, expected: "updated|"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			compareGenericVMParity(t, input, paritySlotContext(map[string]interface{}{
+			compareGenericVMParity(t, input, paritySlotContext(map[string]any{
 				"enabled":      true,
 				"laterEnabled": tt.laterEnabled,
 			}), tt.expected)
@@ -129,7 +128,7 @@ func Test_Parity_Generic_VM_Repeated_Disjoint_Name_Assigns_Independently(t *test
 		`<%= if (true) { %><% let separator = "middle" %><%= separator %><% } %>|` +
 		`<%= if (secondEnabled) { %>` + selectionBlock("third") + `<% } %>`
 
-	compareGenericVMParity(t, input, paritySlotContext(map[string]interface{}{
+	compareGenericVMParity(t, input, paritySlotContext(map[string]any{
 		"firstEnabled":  true,
 		"secondEnabled": true,
 	}), "Second|middle|Third")
@@ -144,7 +143,7 @@ func Test_Parity_Generic_VM_Many_Disjoint_Local_Names_Keep_Their_Slots(t *testin
 
 	var expected strings.Builder
 	expected.WriteString("Second|")
-	for i := 0; i < 24; i++ {
+	for i := range 24 {
 		name := fmt.Sprintf("later%02d", i)
 		value := fmt.Sprintf("L%02d", i)
 		fmt.Fprintf(&input, `<%%= if (true) { %%><%% let %s = "%s" %%><%%= %s %%><%% } %%>`, name, value, name)
@@ -174,7 +173,7 @@ func Test_Parity_Generic_VM_Active_Nested_Shadow_Restores_Outer_Local(t *testing
 		{name: "no captured assignment", suffixes: nil, expected: "outer|inner|outer"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			compareGenericVMParity(t, input, paritySlotContext(map[string]interface{}{
+			compareGenericVMParity(t, input, paritySlotContext(map[string]any{
 				"suffixes": tt.suffixes,
 			}), tt.expected)
 		})
@@ -200,7 +199,7 @@ func Test_Parity_Generic_VM_Sibling_Branch_Locals_Are_Isolated(t *testing.T) {
 		{branch: "other", expected: "C3"},
 	} {
 		t.Run(tt.branch, func(t *testing.T) {
-			compareGenericVMParity(t, input, paritySlotContext(map[string]interface{}{
+			compareGenericVMParity(t, input, paritySlotContext(map[string]any{
 				"branch": tt.branch,
 			}), tt.expected)
 		})
@@ -228,7 +227,7 @@ func Test_Parity_Generic_VM_Helper_Block_Preserves_Active_Disjoint_Local(t *test
 		{name: "helper context assignment", helperSets: true, expected: "[Third]|Third|Later"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			factory := paritySlotContext(map[string]interface{}{
+			factory := paritySlotContext(map[string]any{
 				"target":  "second",
 				"runLoop": tt.runLoop,
 				"wrap": func(help rootplush.HelperContext) (template.HTML, error) {
@@ -255,7 +254,7 @@ func Test_Parity_Generic_VM_Partial_Updates_Active_Disjoint_Local(t *testing.T) 
 		`<%= if (candidate.ID == target) { %><% selected = candidate %><% } %>` +
 		`<% } %><%= selected.Label %>`
 
-	factory := paritySlotContext(map[string]interface{}{
+	factory := paritySlotContext(map[string]any{
 		"target": "second",
 		"partialFeeder": func(name string) (string, error) {
 			if name != "selection.plush.html" {
@@ -283,7 +282,7 @@ func Test_Parity_Generic_VM_Cached_Template_Rerenders_Isolated_Locals(t *testing
 		{branch: "right", target: "second", expected: "right:Second"},
 	} {
 		t.Run(fmt.Sprintf("render_%d", i), func(t *testing.T) {
-			factory := paritySlotContext(map[string]interface{}{
+			factory := paritySlotContext(map[string]any{
 				"branch": tt.branch,
 				"target": tt.target,
 			})
@@ -319,7 +318,7 @@ func Test_Parity_Generic_VM_Concurrent_Template_Renders_Isolate_Locals(t *testin
 		{branch: "right", target: "second", expected: "right:Second"},
 	}
 	for _, testCase := range cases {
-		out, renderErr := rootplush.Render(input, paritySlotContext(map[string]interface{}{
+		out, renderErr := rootplush.Render(input, paritySlotContext(map[string]any{
 			"branch": testCase.branch,
 			"target": testCase.target,
 		})())
@@ -330,12 +329,12 @@ func Test_Parity_Generic_VM_Concurrent_Template_Renders_Isolate_Locals(t *testin
 	const workers = 32
 	errs := make(chan error, workers)
 	var wg sync.WaitGroup
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		wg.Add(1)
 		go func(index int) {
 			defer wg.Done()
 			testCase := cases[index%len(cases)]
-			ctx := paritySlotContext(map[string]interface{}{
+			ctx := paritySlotContext(map[string]any{
 				"branch": testCase.branch,
 				"target": testCase.target,
 			})()

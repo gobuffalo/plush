@@ -12,11 +12,11 @@ import (
 	"github.com/gobuffalo/plush/v5/vm/object"
 )
 
-func writeFastCallValue(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs, cacheSlot *object.InlineCacheSlot) error {
+func writeFastCallValue(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs, cacheSlot *object.InlineCacheSlot) error {
 	return writeFastCallValueWithDiagnostics(out, ctx, name, raw, args, cacheSlot, plush.CaptureRenderVMHotspotDiagnostics(ctx))
 }
 
-func writeFastCallValueWithDiagnostics(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs, cacheSlot *object.InlineCacheSlot, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) error {
+func writeFastCallValueWithDiagnostics(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs, cacheSlot *object.InlineCacheSlot, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) error {
 	if obj, ok := raw.(object.Object); ok {
 		raw = object.ToGo(obj)
 	}
@@ -31,11 +31,11 @@ func writeFastCallValueWithDiagnostics(out *strings.Builder, ctx hctx.Context, n
 	return writeFastCallValueWithEntryDiagnostics(out, ctx, name, raw, args, entry, vmHotspots)
 }
 
-func writeFastCallValueWithEntry(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs, entry *fastBuilderCallCacheEntry) error {
+func writeFastCallValueWithEntry(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs, entry *fastBuilderCallCacheEntry) error {
 	return writeFastCallValueWithEntryDiagnostics(out, ctx, name, raw, args, entry, plush.CaptureRenderVMHotspotDiagnostics(ctx))
 }
 
-func writeFastCallValueWithEntryDiagnostics(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs, entry *fastBuilderCallCacheEntry, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) error {
+func writeFastCallValueWithEntryDiagnostics(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs, entry *fastBuilderCallCacheEntry, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) error {
 	if entry == nil {
 		return fmt.Errorf("%+v (%T) is an invalid function", raw, raw)
 	}
@@ -66,11 +66,11 @@ func writeFastCallValueWithEntryDiagnostics(out *strings.Builder, ctx hctx.Conte
 	return nil
 }
 
-func fastCallValue(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context, cacheSlot *object.InlineCacheSlot) (interface{}, error) {
+func fastCallValue(name string, raw any, args *fastCallArgs, ctx hctx.Context, cacheSlot *object.InlineCacheSlot) (any, error) {
 	return fastCallValueWithDiagnostics(name, raw, args, ctx, cacheSlot, plush.CaptureRenderVMHotspotDiagnostics(ctx))
 }
 
-func fastCallValueWithDiagnostics(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context, cacheSlot *object.InlineCacheSlot, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (interface{}, error) {
+func fastCallValueWithDiagnostics(name string, raw any, args *fastCallArgs, ctx hctx.Context, cacheSlot *object.InlineCacheSlot, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (any, error) {
 	if obj, ok := raw.(object.Object); ok {
 		raw = object.ToGo(obj)
 	}
@@ -85,11 +85,11 @@ func fastCallValueWithDiagnostics(name string, raw interface{}, args *fastCallAr
 	return fastCallValueWithEntryDiagnostics(name, raw, args, ctx, entry, vmHotspots)
 }
 
-func fastCallValueWithEntry(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context, entry *fastBuilderCallCacheEntry) (interface{}, error) {
+func fastCallValueWithEntry(name string, raw any, args *fastCallArgs, ctx hctx.Context, entry *fastBuilderCallCacheEntry) (any, error) {
 	return fastCallValueWithEntryDiagnostics(name, raw, args, ctx, entry, plush.CaptureRenderVMHotspotDiagnostics(ctx))
 }
 
-func fastCallValueWithEntryDiagnostics(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context, entry *fastBuilderCallCacheEntry, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (interface{}, error) {
+func fastCallValueWithEntryDiagnostics(name string, raw any, args *fastCallArgs, ctx hctx.Context, entry *fastBuilderCallCacheEntry, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (any, error) {
 	rv := reflect.ValueOf(raw)
 	if entry == nil || entry.plan == nil {
 		return nil, fmt.Errorf("%+v (%T) is an invalid function", raw, raw)
@@ -176,7 +176,7 @@ func fastCallValueWithEntryDiagnostics(name string, raw interface{}, args *fastC
 	return res[0].Interface(), nil
 }
 
-func fastHelperContextCallValue(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, bool, error) {
+func fastHelperContextCallValue(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, bool, error) {
 	if args.Len() != 0 {
 		return nil, false, nil
 	}
@@ -203,7 +203,7 @@ func fastHelperContextCallValue(name string, raw interface{}, args *fastCallArgs
 	}
 }
 
-func cachedFastCallEntry(rt reflect.Type, raw interface{}, slot *object.InlineCacheSlot) *fastBuilderCallCacheEntry {
+func cachedFastCallEntry(rt reflect.Type, raw any, slot *object.InlineCacheSlot) *fastBuilderCallCacheEntry {
 	if slot != nil {
 		if cached, ok := slot.Load().(*fastBuilderCallCacheEntry); ok && cached != nil && cached.rt == rt {
 			return cached
@@ -317,7 +317,7 @@ func missingFixedArgsIncludeHelperArg(plan *callPlan, start int) bool {
 	return false
 }
 
-func fastReflectArgForCall(name string, pos int, raw interface{}, expected reflect.Type) (reflect.Value, error) {
+func fastReflectArgForCall(name string, pos int, raw any, expected reflect.Type) (reflect.Value, error) {
 	if obj, ok := raw.(object.Object); ok {
 		if object.IsNull(obj) {
 			return reflect.New(expected).Elem(), nil
@@ -348,7 +348,7 @@ func fastOptionalArg(kind optionalArgKind, expected reflect.Type, ctx hctx.Conte
 			return value.Convert(expected), true
 		}
 	case optionalArgMap:
-		value := reflect.ValueOf(map[string]interface{}{})
+		value := reflect.ValueOf(map[string]any{})
 		if value.Type().AssignableTo(expected) {
 			return value, true
 		}
@@ -358,7 +358,7 @@ func fastOptionalArg(kind optionalArgKind, expected reflect.Type, ctx hctx.Conte
 
 func isNilReflectValue(value reflect.Value) bool {
 	switch value.Kind() {
-	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return value.IsNil()
 	default:
 		return false
@@ -437,7 +437,7 @@ func cachedCallPlanForSlot(rt reflect.Type, slot *object.InlineCacheSlot) *callP
 	return plan
 }
 
-func cachedCallEntryForSlot(rt reflect.Type, raw interface{}, slot *object.InlineCacheSlot) *callCacheEntry {
+func cachedCallEntryForSlot(rt reflect.Type, raw any, slot *object.InlineCacheSlot) *callCacheEntry {
 	if slot != nil {
 		switch cached := slot.Load().(type) {
 		case *callCacheEntry:
@@ -463,7 +463,7 @@ func cachedCallEntryForSlot(rt reflect.Type, raw interface{}, slot *object.Inlin
 	return entry
 }
 
-func newCallCacheEntry(plan *callPlan, raw interface{}) *callCacheEntry {
+func newCallCacheEntry(plan *callPlan, raw any) *callCacheEntry {
 	entry := &callCacheEntry{rt: plan.rt, plan: plan}
 	if raw != nil {
 		entry.invoker = writeFastInvokerForRaw(raw)
@@ -569,7 +569,7 @@ func fastReflectArg(obj object.Object, expected reflect.Type) (reflect.Value, bo
 	return reflect.Value{}, false
 }
 
-func fastConvertibleValue(value interface{}, expected reflect.Type) (reflect.Value, bool) {
+func fastConvertibleValue(value any, expected reflect.Type) (reflect.Value, bool) {
 	arg := reflect.ValueOf(value)
 	if !arg.IsValid() {
 		return reflect.New(expected).Elem(), true
@@ -580,7 +580,7 @@ func fastConvertibleValue(value interface{}, expected reflect.Type) (reflect.Val
 	if arg.Type().ConvertibleTo(expected) {
 		return arg.Convert(expected), true
 	}
-	if expected.Kind() == reflect.Ptr {
+	if expected.Kind() == reflect.Pointer {
 		elem := expected.Elem()
 		if arg.Type().AssignableTo(elem) {
 			ptr := reflect.New(elem)
@@ -633,7 +633,7 @@ func (vm *VM) optionalArgForCall(kind optionalArgKind, expected reflect.Type, bl
 			return value.Convert(expected), true
 		}
 	case optionalArgMap:
-		value := reflect.ValueOf(map[string]interface{}{})
+		value := reflect.ValueOf(map[string]any{})
 		if value.Type().AssignableTo(expected) {
 			return value, true
 		}
@@ -787,10 +787,7 @@ func (vm *VM) resetChild(cl *object.Closure, args []object.Object, ctx hctx.Cont
 	vm.lastIP = 0
 	vm.halted = false
 	copy(vm.stack, args)
-	vm.sp = cl.Fn.NumLocals
-	if vm.sp < len(args) {
-		vm.sp = len(args)
-	}
+	vm.sp = max(cl.Fn.NumLocals, len(args))
 	vm.markStack()
 }
 
@@ -818,7 +815,7 @@ func (vm *VM) pushClosure(constIndex, numFree int) error {
 	}
 
 	free := make([]object.Object, numFree)
-	for i := 0; i < numFree; i++ {
+	for i := range numFree {
 		free[i] = vm.stack[vm.sp-numFree+i]
 	}
 	vm.sp = vm.sp - numFree
@@ -842,7 +839,7 @@ func (vm *VM) closureFromStack(constIndex, numFree int) (*object.Closure, error)
 	}
 
 	free := make([]object.Object, numFree)
-	for i := 0; i < numFree; i++ {
+	for i := range numFree {
 		free[i] = vm.stack[vm.sp-numFree+i]
 	}
 	vm.sp -= numFree

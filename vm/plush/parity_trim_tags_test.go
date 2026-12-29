@@ -48,7 +48,7 @@ func Test_Parity_Phase_8_Trim_Tags(t *testing.T) {
 			name:     "inside for",
 			input:    "<%= for (i,v) in items { %>\n<%- v %>\n<% } %>",
 			expected: "ab",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"items": []string{"a", "b"},
 			}),
 		},
@@ -56,7 +56,7 @@ func Test_Parity_Phase_8_Trim_Tags(t *testing.T) {
 			name:     "inside helper block",
 			input:    "<%= wrap() { %>\n<%- \"x\" %>\n<% } %>",
 			expected: "<span>x</span>",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"wrap": func(help rootplush.HelperContext) (template.HTML, error) {
 					body, err := help.Block()
 					return template.HTML("<span>" + body + "</span>"), err
@@ -67,7 +67,7 @@ func Test_Parity_Phase_8_Trim_Tags(t *testing.T) {
 			name:     "inside partial",
 			input:    `<%= partial("row.plush") %>`,
 			expected: "<span>x</span>",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"partialFeeder": func(string) (string, error) {
 					return "<span>\n<%- \"x\" %>\n</span>", nil
 				},

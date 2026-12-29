@@ -3,6 +3,7 @@ package compiler
 import (
 	"fmt"
 	"html/template"
+	"slices"
 	"sort"
 	"strings"
 
@@ -3179,10 +3180,8 @@ func appendFastLoopOuterName(names []string, name string) []string {
 	if name == "" || name == "_" {
 		return names
 	}
-	for _, existing := range names {
-		if existing == name {
-			return names
-		}
+	if slices.Contains(names, name) {
+		return names
 	}
 	return append(names, name)
 }
@@ -3191,12 +3190,7 @@ func fastLoopHasOuterName(loop *FastLoopPlan, name string) bool {
 	if loop == nil || name == "" {
 		return false
 	}
-	for _, outer := range loop.OuterNames {
-		if outer == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(loop.OuterNames, name)
 }
 
 func fastLoopExpressionRootName(expr ast.Expression) (string, bool) {

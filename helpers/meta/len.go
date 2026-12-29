@@ -5,12 +5,12 @@ import (
 )
 
 // Len returns the length of v
-func Len(v interface{}) int {
+func Len(v any) int {
 	if v == nil {
 		return 0
 	}
 	rv := reflect.ValueOf(v)
-	for rv.Kind() == reflect.Ptr {
+	for rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return 0
 		}

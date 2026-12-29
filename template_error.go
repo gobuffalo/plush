@@ -50,8 +50,7 @@ func WrapPartialRenderError(parentFile string, parentLine int, childFile string,
 		return nil
 	}
 	parent := TemplateErrorFrame{File: parentFile, Line: parentLine}
-	var trace *TemplateTraceError
-	if errors.As(err, &trace) {
+	if trace, ok := errors.AsType[*TemplateTraceError](err); ok {
 		frames := append([]TemplateErrorFrame{}, parent)
 		frames = append(frames, trace.Frames...)
 		return &TemplateTraceError{Frames: compactTemplateErrorFrames(frames), Message: trace.Message}

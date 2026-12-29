@@ -23,7 +23,7 @@ func newWriteNameCallTestVM(ctx *plush.Context, names ...string) *VM {
 }
 
 func Test_VM_Execute_Write_Name_Call_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"raw": func() string {
 			return "<raw>"
 		},
@@ -88,7 +88,7 @@ func Test_VM_Execute_Write_Name_Call_Branches(t *testing.T) {
 	require.ErrorContains(t, machine.executeWriteNameCall(5, 0, nil), `"missing": unknown identifier`)
 	require.ErrorContains(t, machine.executeWriteNameCall(6, 0, nil), "invalid function")
 
-	budgetCtx := plush.NewContextWith(map[string]interface{}{"raw": func() string { return "raw" }}).WithBudget(plush.NewBudget(0))
+	budgetCtx := plush.NewContextWith(map[string]any{"raw": func() string { return "raw" }}).WithBudget(plush.NewBudget(0))
 	budgetMachine := newWriteNameCallTestVM(budgetCtx, "raw")
 	require.ErrorContains(t, budgetMachine.executeWriteNameCall(0, 0, nil), "budget")
 }
@@ -120,7 +120,7 @@ func Test_VM_Execute_Write_Call_Branches(t *testing.T) {
 }
 
 func Test_VM_Execute_Write_Name_Call_Direct_Literal_Partial(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partial": vmPartialHelper,
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "row.plush", name)
@@ -137,7 +137,7 @@ func Test_VM_Execute_Write_Name_Call_Direct_Literal_Partial(t *testing.T) {
 }
 
 func Test_VM_Execute_Write_Name_Call_Direct_Literal_Partial_Respects_Custom_Helper(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partial": func(string) template.HTML {
 			return template.HTML("<custom>")
 		},
@@ -156,7 +156,7 @@ func Test_VM_Execute_Write_Name_Call_Direct_Literal_Partial_Respects_Custom_Help
 }
 
 func Test_VM_Execute_Write_Name_Call_Direct_Literal_Partial_Synchronizes_Frame_Locals(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partial": vmPartialHelper,
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "local.plush", name)

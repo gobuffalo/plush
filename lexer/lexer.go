@@ -55,6 +55,12 @@ func (l *Lexer) nextInsideToken() token.Token {
 	var tok token.Token
 
 	l.skipWhitespace()
+	for l.ch == '#' {
+		for l.ch != 0 && l.ch != '\n' && l.ch != '\r' {
+			l.readChar()
+		}
+		l.skipWhitespace()
+	}
 
 	switch l.ch {
 	case '=':
@@ -179,14 +185,6 @@ func (l *Lexer) nextInsideToken() token.Token {
 	case '`':
 		tok.Type = token.B_STRING
 		tok.Literal = l.readBString()
-	case '#':
-		for l.ch != 0 {
-			l.readChar()
-			if l.ch == '\n' || l.ch == '\r' {
-				break
-			}
-		}
-		tok = l.nextInsideToken()
 	case '[':
 		tok = l.newToken(token.LBRACKET)
 	case ']':

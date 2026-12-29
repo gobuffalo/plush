@@ -6,7 +6,6 @@ require (
 	github.com/gobuffalo/flect v1.0.2
 	github.com/gobuffalo/tags/v3 v3.1.4
 	github.com/stretchr/testify v1.9.0
-	golang.org/x/sync v0.8.0
 )
 
 require (

@@ -21,14 +21,17 @@ func Test_Context_Set(t *testing.T) {
 func Test_Context_Set_Concurrency(t *testing.T) {
 	c := plush.NewContext()
 
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 	for i := 0; i < 3; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			<-start
 			c.Set("a", "b")
 		}()
 	}
+	close(start)
 	wg.Wait()
 }
 
@@ -152,6 +155,7 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 	keys := []string{"name", "items", "local", "__plush_internal_render_diagnostics_test__"}
 
 	const workers = 64
+	start := make(chan struct{})
 	errs := make(chan error, workers)
 	var wg sync.WaitGroup
 	for i := 0; i < workers; i++ {
@@ -159,6 +163,7 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			<-start
 			name := fmt.Sprintf("name-%d", i)
 			ctx := plush.NewContextWith(map[string]interface{}{
 				"name":  name,
@@ -184,6 +189,7 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 		}()
 	}
 
+	close(start)
 	wg.Wait()
 	close(errs)
 	for err := range errs {

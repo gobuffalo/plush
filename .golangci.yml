@@ -1,0 +1,22 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - staticcheck
+  settings:
+    govet:
+      disable:
+        - inline
+    staticcheck:
+      checks:
+        - "SA*"
+  exclusions:
+    rules:
+      # Legacy exported signature Data() sync.Map in v5 test helper package.
+      - path: helpers/helptest/context\.go
+        linters:
+          - govet
+        text: "return copies lock value: sync.Map"

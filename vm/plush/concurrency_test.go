@@ -195,6 +195,7 @@ func Test_Concurrent_Buffalo_Renderer_Copy_Back_VM_Mode(t *testing.T) {
 func runConcurrentChecks(t *testing.T, count int, fn func(int) error) {
 	t.Helper()
 
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 	errs := make(chan error, count)
 	for i := 0; i < count; i++ {
@@ -202,9 +203,11 @@ func runConcurrentChecks(t *testing.T, count int, fn func(int) error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			<-start
 			errs <- fn(i)
 		}()
 	}
+	close(start)
 	wg.Wait()
 	close(errs)
 

@@ -13,12 +13,13 @@ var _ hctx.HelperContext = NewContext()
 func NewContext() *HelperContext {
 	return &HelperContext{
 		Context: context.Background(),
+		data:    &sync.Map{},
 	}
 }
 
 type HelperContext struct {
 	context.Context
-	data           sync.Map
+	data           *sync.Map
 	BlockFn        func() (string, error)
 	BlockContextFn func(hctx.Context) (string, error)
 	RenderFn       func(string) (string, error)
@@ -27,10 +28,12 @@ type HelperContext struct {
 func (f HelperContext) New() hctx.Context {
 	fhc := NewContext()
 	fhc.Context = f.Context
-	f.data.Range(func(k, v interface{}) bool {
-		fhc.data.Store(k, v)
-		return true
-	})
+	if f.data != nil {
+		f.data.Range(func(k, v interface{}) bool {
+			fhc.data.Store(k, v)
+			return true
+		})
+	}
 	fhc.BlockFn = f.BlockFn
 	fhc.BlockContextFn = f.BlockContextFn
 	fhc.RenderFn = f.RenderFn
@@ -39,18 +42,22 @@ func (f HelperContext) New() hctx.Context {
 
 func (f HelperContext) Data() sync.Map {
 	var m sync.Map
-	f.data.Range(func(k, v interface{}) bool {
-		m.Store(k, v)
-		return true
-	})
+	if f.data != nil {
+		f.data.Range(func(k, v interface{}) bool {
+			m.Store(k, v)
+			return true
+		})
+	}
 
 	return m
 }
 
 func (f HelperContext) Value(key interface{}) interface{} {
-	v, ok := f.data.Load(key)
-	if ok {
-		return v
+	if f.data != nil {
+		v, ok := f.data.Load(key)
+		if ok {
+			return v
+		}
 	}
 	return f.Context.Value(key)
 }
@@ -58,6 +65,9 @@ func (f *HelperContext) Update(key string, value interface{}) (returnData bool) 
 	return
 }
 func (f *HelperContext) Set(key string, value interface{}) {
+	if f.data == nil {
+		f.data = &sync.Map{}
+	}
 	f.data.Store(key, value)
 }
 

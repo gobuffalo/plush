@@ -250,7 +250,6 @@ func writeFastStructLoopCallPartWithLoop(out *strings.Builder, ctx hctx.Context,
 		if err := evalFastStructLoopCallPlanArgs(plan, ctx, bindings, loopKey, item, &args); err != nil {
 			return err
 		}
-		argsReady = true
 	}
 	if err := writeFastCallValueWithEntryDiagnostics(out, fastStructLoopHelperContext(ctx, callCtx, resolved.entry, len(plan.args)), call.Name, resolved.raw, fastCallArgsOrNil(&args, len(plan.args)), resolved.entry, bindings.vmHotspots); err != nil {
 		return fastLineError(call.Line, err)

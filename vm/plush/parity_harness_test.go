@@ -49,18 +49,6 @@ func comparePlannedRender(t *testing.T, input string, factory contextFactory, ex
 	require.Empty(t, diagnostics.FastReject)
 }
 
-func compareRenderError(t *testing.T, input string, factory contextFactory) {
-	t.Helper()
-
-	interpreterOut, interpreterErr := renderInterpreter(input, factory)
-	vmOut, vmErr := renderVM(t, input, factory)
-
-	require.Error(t, interpreterErr, "expected interpreter error, got output %q", interpreterOut)
-	require.Error(t, vmErr, "expected VM error, got output %q", vmOut)
-	require.Equalf(t, interpreterOut, vmOut, "error output mismatch\ninterpreter: %q\nvm:          %q", interpreterOut, vmOut)
-	require.Equalf(t, interpreterErr.Error(), vmErr.Error(), "error mismatch\ninterpreter: %q\nvm:          %q", interpreterErr.Error(), vmErr.Error())
-}
-
 func compareBothRenderError(t *testing.T, input string, factory contextFactory) {
 	t.Helper()
 

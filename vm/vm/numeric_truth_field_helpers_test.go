@@ -35,7 +35,7 @@ type vmFieldKinds struct {
 	Uint     uint32
 	Float    float32
 	Struct   struct{}
-	hidden   string
+	hidden   string //nolint:unused // intentionally unexported for reflection tests
 }
 
 func Test_VM_Numeric_Comparison_Helper_Edges(t *testing.T) {

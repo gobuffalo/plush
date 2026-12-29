@@ -1960,25 +1960,6 @@ func observeCachedPartialOutput(filename, rendered string, ctx hctx.Context) {
 	observePartialOutput(link.bytecode, filename, ctx, len(rendered), observation)
 }
 
-func cachedPartialBytecodeCanDirectInline(filename string) (bool, bool) {
-	if filename == "" {
-		return false, false
-	}
-	cached, ok := plush.CachedVMBytecodeForCleanFilename(filename)
-	if !ok {
-		return false, false
-	}
-	bytecode, ok := cached.(*compiler.Bytecode)
-	if !ok {
-		return false, false
-	}
-	return partialBytecodeCanDirectInline(bytecode), true
-}
-
-func partialBytecodeCanDirectInline(bytecode *compiler.Bytecode) bool {
-	return directPartialBytecodeLinkCanRender(bytecode)
-}
-
 func renderGenericPartialInline(out *strings.Builder, input string, ctx hctx.Context, filename string, bytecode *compiler.Bytecode) (bool, error) {
 	if out == nil || !shouldFallbackPartialBytecode(bytecode) {
 		return false, nil

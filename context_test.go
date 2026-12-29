@@ -3,9 +3,8 @@ package plush_test
 import (
 	"fmt"
 	"html/template"
+	"sync"
 	"testing"
-
-	"golang.org/x/sync/errgroup"
 
 	"github.com/gobuffalo/plush/v5"
 	"github.com/stretchr/testify/require"
@@ -20,19 +19,17 @@ func Test_Context_Set(t *testing.T) {
 }
 
 func Test_Context_Set_Concurrency(t *testing.T) {
-	r := require.New(t)
 	c := plush.NewContext()
 
-	wg := errgroup.Group{}
-	f := func() error {
-		c.Set("a", "b")
-		return nil
+	var wg sync.WaitGroup
+	for i := 0; i < 3; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			c.Set("a", "b")
+		}()
 	}
-	wg.Go(f)
-	wg.Go(f)
-	wg.Go(f)
-	err := wg.Wait()
-	r.NoError(err)
+	wg.Wait()
 }
 
 func Test_Context_Get(t *testing.T) {
@@ -154,10 +151,14 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 	r := require.New(t)
 	keys := []string{"name", "items", "local", "__plush_internal_render_diagnostics_test__"}
 
-	wg := errgroup.Group{}
-	for i := 0; i < 64; i++ {
+	const workers = 64
+	errs := make(chan error, workers)
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
 		i := i
-		wg.Go(func() error {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			name := fmt.Sprintf("name-%d", i)
 			ctx := plush.NewContextWith(map[string]interface{}{
 				"name":  name,
@@ -169,20 +170,25 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 				ctx.InternIDs(keys, ids)
 				for keyIndex, key := range keys {
 					if ids[keyIndex] != ctx.InternID(key) {
-						return fmt.Errorf("intern id mismatch for %s", key)
+						errs <- fmt.Errorf("intern id mismatch for %s", key)
+						return
 					}
 				}
 				value, ok := ctx.LookupID(ids[0])
 				if !ok || value != name {
-					return fmt.Errorf("lookup id mismatch: %v %v", value, ok)
+					errs <- fmt.Errorf("lookup id mismatch: %v %v", value, ok)
+					return
 				}
 				_ = ctx.Value(keys[3])
 			}
-			return nil
-		})
+		}()
 	}
 
-	r.NoError(wg.Wait())
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		r.NoError(err)
+	}
 }
 
 func Test_Context_Shared_Helpers_Do_Not_Leak_Overrides(t *testing.T) {

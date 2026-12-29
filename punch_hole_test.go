@@ -41,24 +41,24 @@ func Test_Render_Hole_Punching_Concurrency_Limit(t *testing.T) {
 		holes[i] = plush.NewHoleMarker(plush.PunchHoleMarkerName(i), "hole", -1, -1)
 	}
 
-	var active int64
-	var maxActive int64
+	var active atomic.Int64
+	var maxActive atomic.Int64
 	renderer := func(input string, ctx hctx.Context) (string, error) {
-		current := atomic.AddInt64(&active, 1)
+		current := active.Add(1)
 		for {
-			maximum := atomic.LoadInt64(&maxActive)
-			if current <= maximum || atomic.CompareAndSwapInt64(&maxActive, maximum, current) {
+			maximum := maxActive.Load()
+			if current <= maximum || maxActive.CompareAndSwap(maximum, current) {
 				break
 			}
 		}
 		time.Sleep(5 * time.Millisecond)
-		atomic.AddInt64(&active, -1)
+		active.Add(-1)
 		return input, nil
 	}
 
 	rendered := plush.RenderPunchHolesConcurrentlyWith(holes, plush.NewContext(), renderer)
 	require.Len(t, rendered, len(holes))
-	require.LessOrEqual(t, atomic.LoadInt64(&maxActive), int64(2))
+	require.LessOrEqual(t, maxActive.Load(), int64(2))
 }
 
 func Test_Render_Hole_Punching_Error_In_Hole(t *testing.T) {
@@ -207,7 +207,7 @@ func Test_Render_Hole_Punching_Many_Holes(t *testing.T) {
 	ctx.Set(meta.TemplateFileKey, cacheFileName)
 	input := ""
 	expected := ""
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		input += `<%H "x" %>`
 		expected += "x"
 	}

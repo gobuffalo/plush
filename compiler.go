@@ -339,7 +339,7 @@ func (c *compiler) isTruthy(i interface{}) bool {
 	case template.HTML:
 		return t != ""
 	default:
-		if reflect.ValueOf(i).Kind() == reflect.Ptr && reflect.ValueOf(i).IsNil() {
+		if reflect.ValueOf(i).Kind() == reflect.Pointer && reflect.ValueOf(i).IsNil() {
 			return false
 		}
 
@@ -492,7 +492,7 @@ func (c *compiler) evalIdentifier(node *ast.Identifier) (interface{}, error) {
 			return nil, nil
 		}
 
-		if rv.Kind() == reflect.Ptr {
+		if rv.Kind() == reflect.Pointer {
 			rv = rv.Elem()
 		}
 
@@ -501,7 +501,7 @@ func (c *compiler) evalIdentifier(node *ast.Identifier) (interface{}, error) {
 		}
 
 		f := rv.FieldByName(node.Value)
-		if f.Kind() == reflect.Ptr {
+		if f.Kind() == reflect.Pointer {
 			if f.IsNil() {
 				return nil, nil
 			}
@@ -769,7 +769,7 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 		}
 
 		rv = rc.MethodByName(mname)
-		if !rv.IsValid() && rc.Type().Kind() != reflect.Ptr {
+		if !rv.IsValid() && rc.Type().Kind() != reflect.Pointer {
 			ptr := reflect.New(reflect.TypeOf(c))
 			ptr.Elem().Set(rc)
 			rv = ptr.MethodByName(mname)
@@ -801,7 +801,7 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 		rv = reflect.ValueOf(f)
 	}
 
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		rv = rv.Elem()
 	}
 
@@ -838,8 +838,8 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 		}
 
 		hc := func(arg reflect.Type) {
-			hhc := reflect.TypeOf((*hctx.HelperContext)(nil)).Elem()
-			if arg.ConvertibleTo(reflect.TypeOf(HelperContext{})) || arg.Implements(hhc) {
+			hhc := reflect.TypeFor[hctx.HelperContext]()
+			if arg.ConvertibleTo(reflect.TypeFor[HelperContext]()) || arg.Implements(hhc) {
 				hargs := HelperContext{
 					Context:  c.ctx,
 					compiler: c,
@@ -966,7 +966,7 @@ func reflectValueForCallArgument(value interface{}, expected reflect.Type) (refl
 	if arg.Type().ConvertibleTo(expected) {
 		return arg.Convert(expected), true
 	}
-	if expected.Kind() == reflect.Ptr {
+	if expected.Kind() == reflect.Pointer {
 		elem := expected.Elem()
 		if arg.Type().AssignableTo(elem) {
 			ptr := reflect.New(elem)
@@ -995,7 +995,7 @@ func (c *compiler) evalForExpression(node *ast.ForExpression) (interface{}, erro
 	}
 
 	riter := reflect.ValueOf(iter)
-	if riter.Kind() == reflect.Ptr {
+	if riter.Kind() == reflect.Pointer {
 		riter = riter.Elem()
 	}
 
@@ -1003,7 +1003,7 @@ func (c *compiler) evalForExpression(node *ast.ForExpression) (interface{}, erro
 	switch riter.Kind() {
 	case reflect.Map:
 		keys := riter.MapKeys()
-		for i := 0; i < len(keys); i++ {
+		for i := range keys {
 			if err := c.budget().SpendLoop(); err != nil {
 				return nil, err
 			}

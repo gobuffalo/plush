@@ -23,16 +23,16 @@ func Test_VM_Clone_Fast_Top_Level_Access_Cache_Branches(t *testing.T) {
 	fieldPlan := &fastFieldChainPlan{}
 	chainPlan := &fastAccessChainPlan{}
 	head := &fastTopLevelAccessCacheEntry{
-		typ:        reflect.TypeOf(""),
+		typ:        reflect.TypeFor[string](),
 		kind:       fastTopLevelAccessMethodCall,
 		method:     methodPlan,
 		fieldChain: fieldPlan,
 		chain:      chainPlan,
 		next: &fastTopLevelAccessCacheEntry{
-			typ:  reflect.TypeOf(1),
+			typ:  reflect.TypeFor[int](),
 			kind: fastTopLevelAccessFieldChain,
 			next: &fastTopLevelAccessCacheEntry{
-				typ:  reflect.TypeOf(uint32(1)),
+				typ:  reflect.TypeFor[uint32](),
 				kind: fastTopLevelAccessChain,
 			},
 		},
@@ -49,28 +49,28 @@ func Test_VM_Clone_Fast_Top_Level_Access_Cache_Branches(t *testing.T) {
 
 	require.NotNil(t, clone.next)
 	require.NotSame(t, head.next, clone.next)
-	require.Equal(t, reflect.TypeOf(1), clone.next.typ)
+	require.Equal(t, reflect.TypeFor[int](), clone.next.typ)
 	require.Nil(t, clone.next.next)
 }
 
 func Test_VM_Fast_Top_Level_Access_Cache_Entry_For_Branches(t *testing.T) {
 	value := &compiler.FastValuePlan{Kind: compiler.FastValueName, Value: "name"}
 
-	entry := fastTopLevelAccessCacheEntryFor(nil, value, reflect.TypeOf(""))
+	entry := fastTopLevelAccessCacheEntryFor(nil, value, reflect.TypeFor[string]())
 	require.NotNil(t, entry)
-	require.Equal(t, reflect.TypeOf(""), entry.typ)
+	require.Equal(t, reflect.TypeFor[string](), entry.typ)
 	require.Equal(t, fastTopLevelAccessUnsupported, entry.kind)
 
 	var slot object.InlineCacheSlot
-	cachedString := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeOf(""))
+	cachedString := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeFor[string]())
 	require.NotNil(t, cachedString)
-	require.Equal(t, reflect.TypeOf(""), cachedString.typ)
+	require.Equal(t, reflect.TypeFor[string](), cachedString.typ)
 
-	cachedInt := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeOf(1))
+	cachedInt := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeFor[int]())
 	require.NotNil(t, cachedInt)
-	require.Equal(t, reflect.TypeOf(1), cachedInt.typ)
+	require.Equal(t, reflect.TypeFor[int](), cachedInt.typ)
 	require.NotNil(t, cachedInt.next)
-	require.Equal(t, reflect.TypeOf(""), cachedInt.next.typ)
+	require.Equal(t, reflect.TypeFor[string](), cachedInt.next.typ)
 }
 
 func Test_VM_Partial_Bytecode_Link_Cache_Edges(t *testing.T) {
@@ -536,7 +536,7 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 
 	extra := borrowPartialOverlayContext(nil)
 	defer releasePartialOverlayContext(extra)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		extra.Set(string(rune('a'+i)), i)
 	}
 	value, ok = extra.Lookup("j")

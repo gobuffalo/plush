@@ -1,6 +1,7 @@
 package helpers
 
 import (
+	"maps"
 	"sync"
 	"sync/atomic"
 )
@@ -10,7 +11,7 @@ type HelperMap struct {
 	helpers map[string]interface{}
 	moot    *sync.Mutex
 	version uint64
-	latest  uint64
+	latest  atomic.Uint64
 }
 
 // NewHelperMap containing all of the "default" helpers from "plush.Helpers".
@@ -35,7 +36,7 @@ func (h *HelperMap) Add(key string, helper interface{}) error {
 
 	h.helpers[key] = helper
 	h.version++
-	atomic.StoreUint64(&h.latest, h.version)
+	h.latest.Store(h.version)
 
 	return nil
 }
@@ -62,7 +63,7 @@ func (h HelperMap) All() map[string]interface{} {
 }
 
 func (h *HelperMap) Version() uint64 {
-	return atomic.LoadUint64(&h.latest)
+	return h.latest.Load()
 }
 
 func (h *HelperMap) Snapshot() (map[string]interface{}, uint64) {
@@ -70,8 +71,6 @@ func (h *HelperMap) Snapshot() (map[string]interface{}, uint64) {
 	defer h.moot.Unlock()
 
 	out := make(map[string]interface{}, len(h.helpers))
-	for k, v := range h.helpers {
-		out[k] = v
-	}
+	maps.Copy(out, h.helpers)
 	return out, h.version
 }

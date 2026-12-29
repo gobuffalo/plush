@@ -450,7 +450,7 @@ func Test_VM_Property_Inline_Cache_Reuses_Instruction_Slot(t *testing.T) {
 	for _, pos := range positions {
 		entry, ok := bytecode.PropertyCaches[pos].Load().(*propertyInlineCacheEntry)
 		require.True(t, ok)
-		require.Equal(t, reflect.TypeOf(vmInlineCacheUser{}), entry.typ)
+		require.Equal(t, reflect.TypeFor[vmInlineCacheUser](), entry.typ)
 		require.Equal(t, propertyLookupField, entry.lookup.kind)
 		firstEntries = append(firstEntries, entry)
 	}
@@ -493,9 +493,9 @@ func Test_VM_Property_Inline_Cache_Keeps_Polymorphic_Receivers(t *testing.T) {
 
 	head, ok := slot.Load().(*propertyInlineCacheEntry)
 	require.True(t, ok)
-	require.Equal(t, reflect.TypeOf(vmInlineCacheOtherUser{}), head.typ)
+	require.Equal(t, reflect.TypeFor[vmInlineCacheOtherUser](), head.typ)
 	require.NotNil(t, head.next)
-	require.Equal(t, reflect.TypeOf(vmInlineCacheUser{}), head.next.typ)
+	require.Equal(t, reflect.TypeFor[vmInlineCacheUser](), head.next.typ)
 }
 
 func Test_VM_Regex_Cache_Is_Local_To_Match_Instruction(t *testing.T) {
@@ -1521,7 +1521,7 @@ func Test_VM_Indexed_Property_Chain_Render_Fast_Plan(t *testing.T) {
 	entry, ok := mixed.ops[0].accessCache.Load().(*fastTopLevelAccessCacheEntry)
 	require.True(t, ok)
 	require.Equal(t, fastTopLevelAccessMethodCall, entry.kind)
-	require.Equal(t, reflect.TypeOf([]vmAccessRobot{}), entry.typ)
+	require.Equal(t, reflect.TypeFor[[]vmAccessRobot](), entry.typ)
 	require.NotNil(t, entry.method)
 }
 
@@ -2177,7 +2177,7 @@ func Test_VM_Partial_Overlay_Pool_Clears_Values(t *testing.T) {
 
 	ctx := borrowPartialOverlayContext(parent)
 	ctx.Set("name", "child")
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		ctx.Set(fmt.Sprintf("extra%d", i), i)
 	}
 	value, ok := ctx.Lookup("name")
@@ -2191,7 +2191,7 @@ func Test_VM_Partial_Overlay_Pool_Clears_Values(t *testing.T) {
 	value, ok = reused.Lookup("name")
 	require.True(t, ok)
 	require.Equal(t, "parent", value)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		_, ok := reused.localValue(fmt.Sprintf("extra%d", i))
 		require.False(t, ok)
 	}
@@ -2345,7 +2345,7 @@ func Test_VM_Fast_Struct_Field_Chain_Plan_Writes_Output(t *testing.T) {
 	entry, ok := mixed.ops[0].accessCache.Load().(*fastTopLevelAccessCacheEntry)
 	require.True(t, ok)
 	require.Equal(t, fastTopLevelAccessFieldChain, entry.kind)
-	require.Equal(t, reflect.TypeOf(user{}), entry.typ)
+	require.Equal(t, reflect.TypeFor[user](), entry.typ)
 	require.Len(t, entry.fieldChain.steps, 2)
 }
 
@@ -2381,7 +2381,7 @@ func Test_VM_Fast_Indexed_Access_Chain_Plan_Writes_Slice_Output(t *testing.T) {
 	require.Len(t, mixed.ops, 2)
 	require.Equal(t, fastMixedOpAccessChain, mixed.ops[0].kind)
 
-	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf([]robot{}))
+	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeFor[[]robot]())
 	require.True(t, ok)
 	require.Len(t, chain.steps, 2)
 	require.Equal(t, fastAccessStepIndex, chain.steps[0].kind)
@@ -2399,7 +2399,7 @@ func Test_VM_Fast_Indexed_Access_Chain_Plan_Writes_Slice_Output(t *testing.T) {
 	entry, ok := mixed.ops[0].accessCache.Load().(*fastTopLevelAccessCacheEntry)
 	require.True(t, ok)
 	require.Equal(t, fastTopLevelAccessChain, entry.kind)
-	require.Equal(t, reflect.TypeOf([]robot{}), entry.typ)
+	require.Equal(t, reflect.TypeFor[[]robot](), entry.typ)
 }
 
 func Test_VM_Fast_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.T) {
@@ -2414,7 +2414,7 @@ func Test_VM_Fast_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.T) {
 	require.NotNil(t, mixed)
 	require.Len(t, mixed.ops, 1)
 
-	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf(map[int]robot{}))
+	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeFor[map[int]robot]())
 	require.True(t, ok)
 	require.Len(t, chain.steps, 2)
 	require.Equal(t, fastAccessStepIndex, chain.steps[0].kind)
@@ -2440,7 +2440,7 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.
 		require.Equal(t, fastMixedOpAccessChain, mixed.ops[i].kind)
 	}
 
-	labelChain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf(map[string]string{}))
+	labelChain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeFor[map[string]string]())
 	require.True(t, ok)
 	require.Len(t, labelChain.steps, 1)
 	require.Equal(t, fastAccessStepIndex, labelChain.steps[0].kind)
@@ -2453,7 +2453,7 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.
 	require.True(t, handled)
 	require.Equal(t, "&lt;ok&gt;", directOut.String())
 
-	countChain, ok := fastAccessChainPlanFor(&mixed.ops[1].valuePlan, reflect.TypeOf(map[string]uint32{}))
+	countChain, ok := fastAccessChainPlanFor(&mixed.ops[1].valuePlan, reflect.TypeFor[map[string]uint32]())
 	require.True(t, ok)
 	require.Len(t, countChain.steps, 1)
 	require.Equal(t, fastAccessStepIndex, countChain.steps[0].kind)
@@ -2466,7 +2466,7 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.
 	require.True(t, handled)
 	require.Equal(t, "7", directOut.String())
 
-	intChain, ok := fastAccessChainPlanFor(&mixed.ops[2].valuePlan, reflect.TypeOf(map[string]int{}))
+	intChain, ok := fastAccessChainPlanFor(&mixed.ops[2].valuePlan, reflect.TypeFor[map[string]int]())
 	require.True(t, ok)
 	require.Len(t, intChain.steps, 1)
 	require.Equal(t, fastMapDirectStringInt, intChain.steps[0].mapDirect)
@@ -2509,7 +2509,7 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Writes_Nested_Map_Struct_Outp
 	require.Len(t, mixed.ops, 1)
 	require.Equal(t, fastMixedOpAccessChain, mixed.ops[0].kind)
 
-	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf(map[string]robot{}))
+	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeFor[map[string]robot]())
 	require.True(t, ok)
 	require.Len(t, chain.steps, 2)
 	require.Equal(t, fastAccessStepIndex, chain.steps[0].kind)
@@ -2544,7 +2544,7 @@ func Test_VM_Fast_Property_Access_Chain_Plan_Writes_Map_Output(t *testing.T) {
 			{Kind: compiler.FastPathStepProperty, Value: "Name"},
 		},
 	}
-	schemaChain, ok := fastAccessChainPlanFor(schemaPlan, reflect.TypeOf(map[string]schema{}))
+	schemaChain, ok := fastAccessChainPlanFor(schemaPlan, reflect.TypeFor[map[string]schema]())
 	require.True(t, ok)
 	require.Len(t, schemaChain.steps, 2)
 	require.Equal(t, fastAccessStepIndex, schemaChain.steps[0].kind)
@@ -2614,7 +2614,7 @@ func Test_VM_Fast_Top_Level_Access_Chain_Plan_Handles_Method_Chain(t *testing.T)
 	require.Len(t, mixed.ops, 1)
 	require.Equal(t, fastMixedOpAccessChain, mixed.ops[0].kind)
 
-	_, ok := fastFieldChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf(vmAccessRobot{}))
+	_, ok := fastFieldChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeFor[vmAccessRobot]())
 	require.False(t, ok)
 
 	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
@@ -2626,7 +2626,7 @@ func Test_VM_Fast_Top_Level_Access_Chain_Plan_Handles_Method_Chain(t *testing.T)
 	entry, ok := mixed.ops[0].accessCache.Load().(*fastTopLevelAccessCacheEntry)
 	require.True(t, ok)
 	require.Equal(t, fastTopLevelAccessMethodCall, entry.kind)
-	require.Equal(t, reflect.TypeOf(vmAccessRobot{}), entry.typ)
+	require.Equal(t, reflect.TypeFor[vmAccessRobot](), entry.typ)
 	require.NotNil(t, entry.method)
 }
 
@@ -2704,7 +2704,7 @@ func Test_VM_Fast_Loop_Helper_Call_Part(t *testing.T) {
 	require.NotNil(t, entry.invoker)
 
 	argPlan := &segment.Loop.Parts[0].Call.Args[0]
-	chain, ok := fastFieldChainPlanFor(argPlan, reflect.TypeOf(record{}))
+	chain, ok := fastFieldChainPlanFor(argPlan, reflect.TypeFor[record]())
 	require.True(t, ok)
 	require.Len(t, chain.steps, 1)
 	require.Equal(t, "Name", chain.steps[0].name)
@@ -2722,7 +2722,7 @@ func Test_VM_Fast_Struct_Loop_Specializes_Helper_Call_Part_Automatically(t *test
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
 	require.True(t, ok)
@@ -2768,7 +2768,7 @@ func Test_VM_Fast_Struct_Loop_Helper_Call_Learns_Reflect_Arg_Plan(t *testing.T) 
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
 	require.True(t, ok)
@@ -2975,7 +2975,7 @@ func Test_VM_Fast_Struct_Loop_Specializes_Conditional_Part_Automatically(t *test
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
 	require.True(t, ok)
@@ -3029,7 +3029,7 @@ func Test_VM_Fast_Struct_Loop_Specializes_Logical_Infix_Conditional_Part(t *test
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
 	require.True(t, ok)
@@ -3198,9 +3198,9 @@ func Test_VM_Fast_Struct_Slice_Loop_Specialization(t *testing.T) {
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
-	require.Equal(t, reflect.TypeOf(record{}), elemType)
+	require.Equal(t, reflect.TypeFor[record](), elemType)
 	require.True(t, fastStructFieldLoopParts(segment.Loop, elemType))
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
 	require.True(t, ok)
@@ -3241,9 +3241,9 @@ func Test_VM_Fast_Struct_Pointer_Slice_Loop_Specialization(t *testing.T) {
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]*record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]*record]())
 	require.True(t, ok)
-	require.Equal(t, reflect.TypeOf(record{}), elemType)
+	require.Equal(t, reflect.TypeFor[record](), elemType)
 	require.True(t, fastStructFieldLoopParts(segment.Loop, elemType))
 
 	records := []*record{{Name: "Bender"}, nil, {Name: "<Fry>"}}
@@ -3276,7 +3276,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specializes_Nested_Value_Path(t *testing.T) 
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
 	require.True(t, fastStructFieldLoopParts(segment.Loop, elemType))
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
@@ -3319,7 +3319,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specializes_Indexed_Value_Path(t *testing.T)
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]record{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]record]())
 	require.True(t, ok)
 	require.True(t, fastStructFieldLoopParts(segment.Loop, elemType))
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)
@@ -3358,7 +3358,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specializes_Method_Value_Path(t *testing.T) 
 	require.Equal(t, compiler.FastRenderSegmentLoop, segment.Kind)
 	require.NotNil(t, segment.Loop)
 
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]vmAccessRobot{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]vmAccessRobot]())
 	require.True(t, ok)
 	require.True(t, fastStructFieldLoopParts(segment.Loop, elemType))
 	writerPlan, ok := fastStructLoopWriterPlanFor(segment.Loop, elemType)

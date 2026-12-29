@@ -221,18 +221,18 @@ func Test_VM_Fast_Condition_Comparisons(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Element_Type_Branches(t *testing.T) {
-	elemType, ok := fastStructLoopElementType(reflect.TypeOf([]vmFastPropertyUser{}))
+	elemType, ok := fastStructLoopElementType(reflect.TypeFor[[]vmFastPropertyUser]())
 	require.True(t, ok)
-	require.Equal(t, reflect.TypeOf(vmFastPropertyUser{}), elemType)
+	require.Equal(t, reflect.TypeFor[vmFastPropertyUser](), elemType)
 
-	elemType, ok = fastStructLoopElementType(reflect.TypeOf([]*vmFastPropertyUser{}))
+	elemType, ok = fastStructLoopElementType(reflect.TypeFor[[]*vmFastPropertyUser]())
 	require.True(t, ok)
-	require.Equal(t, reflect.TypeOf(vmFastPropertyUser{}), elemType)
+	require.Equal(t, reflect.TypeFor[vmFastPropertyUser](), elemType)
 
-	_, ok = fastStructLoopElementType(reflect.TypeOf([]string{}))
+	_, ok = fastStructLoopElementType(reflect.TypeFor[[]string]())
 	require.False(t, ok)
 
-	_, ok = fastStructLoopElementType(reflect.TypeOf(map[string]vmFastPropertyUser{}))
+	_, ok = fastStructLoopElementType(reflect.TypeFor[map[string]vmFastPropertyUser]())
 	require.False(t, ok)
 }
 

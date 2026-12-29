@@ -23,7 +23,7 @@ var (
 
 func init() {
 	// Initialize character lookup table once at startup
-	for i := 0; i < 256; i++ {
+	for i := range 256 {
 		char := byte(i)
 		if (char >= 'a' && char <= 'z') ||
 			(char >= 'A' && char <= 'Z') ||

@@ -289,7 +289,7 @@ func Test_VM_Partial_Fallback_Diagnostics_Classify_Generic_Bytecode(t *testing.T
 func Test_VM_Partial_Fallback_Diagnostics_Bound_Dynamic_Names(t *testing.T) {
 	ctx := plush.NewContext()
 	plush.EnableRenderPartialFallbackDiagnostics(ctx)
-	for index := 0; index < 20; index++ {
+	for index := range 20 {
 		plush.AddRenderDiagnosticPartialFallback(ctx, fmt.Sprintf("partial-%d.plush", index), plush.RenderPartialFallbackGenericBytecode)
 	}
 	plush.AddRenderDiagnosticPartialFallback(ctx, "partial-0.plush", plush.RenderPartialFallbackGenericBytecode)

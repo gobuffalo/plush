@@ -45,7 +45,7 @@ func Test_Fast_Primitive_Loop_Types(t *testing.T) {
 			for _, items := range []interface{}{tt.items, array.Interface(), array.Addr().Interface()} {
 				var out strings.Builder
 				values := reflect.ValueOf(items)
-				if values.Kind() == reflect.Ptr {
+				if values.Kind() == reflect.Pointer {
 					values = values.Elem()
 				}
 				var handled bool

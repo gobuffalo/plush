@@ -218,7 +218,7 @@ func renderFastLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderB
 	}
 
 	rv := reflect.ValueOf(iter)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return true, nil
 		}

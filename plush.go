@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"maps"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -102,12 +103,8 @@ func BuffaloRendererFromTrustedBytecodeCache(cacheFilename string, data map[stri
 
 func newBuffaloRenderContext(data map[string]interface{}, helpers map[string]interface{}, configure func(*Context)) *Context {
 	renderData := make(map[string]interface{}, len(data)+len(helpers))
-	for k, v := range data {
-		renderData[k] = v
-	}
-	for k, v := range helpers {
-		renderData[k] = v
-	}
+	maps.Copy(renderData, data)
+	maps.Copy(renderData, helpers)
 	ctx := NewContextWith(renderData)
 	ctx.Set(buffaloRenderPassKey, BuffaloRenderPass{
 		ID:               buffaloRenderPassCounter.Add(1),

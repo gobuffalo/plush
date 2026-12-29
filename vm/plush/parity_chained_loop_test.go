@@ -184,7 +184,7 @@ func Test_Concurrent_Compiled_Chained_Loop(t *testing.T) {
 				runConcurrentChecks(t, workers, func(worker int) error {
 					ready.Done()
 					ready.Wait()
-					for iteration := 0; iteration < 32; iteration++ {
+					for iteration := range 32 {
 						if err := render(worker, iteration); err != nil {
 							return err
 						}

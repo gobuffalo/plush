@@ -28,7 +28,6 @@ func Benchmark_StringsBuilder_OutputSizePlanning(b *testing.B) {
 		{name: "natural_growth"},
 		{name: "planned_grow", grow: true},
 	} {
-		mode := mode
 		b.Run(mode.name, func(b *testing.B) {
 			b.ReportAllocs()
 			b.SetBytes(int64(outputSize))
@@ -70,7 +69,6 @@ func Benchmark_VM_Output_Size_Estimator(b *testing.B) {
 	}
 
 	for _, workload := range workloads {
-		workload := workload
 		b.Run(workload.name, func(b *testing.B) {
 			for _, mode := range []struct {
 				name        string
@@ -82,7 +80,6 @@ func Benchmark_VM_Output_Size_Estimator(b *testing.B) {
 				{name: "enabled_diagnostics_summary", enabled: true, diagnostics: plush.OutputSizeEstimatorDiagnosticsSummary},
 				{name: "enabled_diagnostics_detailed", enabled: true, diagnostics: plush.OutputSizeEstimatorDiagnosticsDetailed},
 			} {
-				mode := mode
 				b.Run(mode.name, func(b *testing.B) {
 					previous := plush.SetOutputSizeEstimatorEnabled(mode.enabled)
 					defer plush.SetOutputSizeEstimatorEnabled(previous)
@@ -192,7 +189,7 @@ func outputSizeBuilderBenchmarkChunks(count, contentSize int) ([]string, int) {
 	content := strings.Repeat("x", contentSize)
 	chunks := make([]string, 0, 2+count*7)
 	chunks = append(chunks, "<main>")
-	for i := 0; i < count; i++ {
+	for i := range count {
 		id := strconv.Itoa(i)
 		chunks = append(
 			chunks,

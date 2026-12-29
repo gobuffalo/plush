@@ -1294,17 +1294,17 @@ func Test_VM_Fast_Render_Binding_Metadata_Budget_Fallback_Matches_Interpreter(t 
 	const depth = 64
 
 	var source strings.Builder
-	for index := 0; index < depth; index++ {
+	for index := range depth {
 		source.WriteString(`<% let value`)
 		source.WriteString(strconv.Itoa(index))
 		source.WriteString(` = "" %>`)
 	}
-	for index := 0; index < depth; index++ {
+	for index := range depth {
 		source.WriteString(`<%= if (true) { %><% value`)
 		source.WriteString(strconv.Itoa(index))
 		source.WriteString(` = "updated" %>`)
 	}
-	for index := 0; index < depth; index++ {
+	for range depth {
 		source.WriteString(`<% } %>`)
 	}
 	source.WriteString(`<%= value63 %>`)

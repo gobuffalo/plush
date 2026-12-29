@@ -23,13 +23,11 @@ func Test_Context_Set_Concurrency(t *testing.T) {
 
 	start := make(chan struct{})
 	var wg sync.WaitGroup
-	for i := 0; i < 3; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 3 {
+		wg.Go(func() {
 			<-start
 			c.Set("a", "b")
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()
@@ -158,11 +156,9 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 	start := make(chan struct{})
 	errs := make(chan error, workers)
 	var wg sync.WaitGroup
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		i := i
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			<-start
 			name := fmt.Sprintf("name-%d", i)
 			ctx := plush.NewContextWith(map[string]interface{}{
@@ -171,7 +167,7 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 			})
 			ids := make([]int, len(keys))
 
-			for j := 0; j < 32; j++ {
+			for range 32 {
 				ctx.InternIDs(keys, ids)
 				for keyIndex, key := range keys {
 					if ids[keyIndex] != ctx.InternID(key) {
@@ -186,7 +182,7 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 				}
 				_ = ctx.Value(keys[3])
 			}
-		}()
+		})
 	}
 
 	close(start)

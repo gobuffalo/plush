@@ -93,7 +93,7 @@ func Test_Render_Struct_Pointer_Method_Is_Nil(t *testing.T) {
 	first := &mylist{N: 0}
 	last := first
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		last.Next = &mylist{N: i + 1}
 		last = last.Next
 	}

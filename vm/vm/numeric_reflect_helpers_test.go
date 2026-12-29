@@ -297,7 +297,7 @@ func Test_VM_Fast_Reflect_Arg_Value_For_Call_Branches(t *testing.T) {
 	require.Equal(t, "", value.Interface())
 
 	var nilPtr *vmFastPropertyUser
-	value, err = fastReflectArgValueForCall("helper", 0, reflect.ValueOf(nilPtr), reflect.TypeOf(&vmFastPropertyUser{}))
+	value, err = fastReflectArgValueForCall("helper", 0, reflect.ValueOf(nilPtr), reflect.TypeFor[*vmFastPropertyUser]())
 	require.NoError(t, err)
 	require.True(t, value.IsNil())
 
@@ -305,12 +305,12 @@ func Test_VM_Fast_Reflect_Arg_Value_For_Call_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "name", value.Interface())
 
-	value, err = fastReflectArgValueForCall("helper", 1, reflect.ValueOf(int32(7)), reflect.TypeOf(int64(0)))
+	value, err = fastReflectArgValueForCall("helper", 1, reflect.ValueOf(int32(7)), reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(7), value.Interface())
 
 	var iface interface{} = int32(8)
-	value, err = fastReflectArgValueForCall("helper", 1, reflect.ValueOf(&iface).Elem(), reflect.TypeOf(int64(0)))
+	value, err = fastReflectArgValueForCall("helper", 1, reflect.ValueOf(&iface).Elem(), reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(8), value.Interface())
 
@@ -318,7 +318,7 @@ func Test_VM_Fast_Reflect_Arg_Value_For_Call_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "invalid argument")
 
 	privateField := reflect.ValueOf(vmReflectPrivate{hidden: "secret"}).FieldByName("hidden")
-	_, err = fastReflectArgValueForCall("helper", 3, privateField, reflect.TypeOf(0))
+	_, err = fastReflectArgValueForCall("helper", 3, privateField, reflect.TypeFor[int]())
 	require.ErrorContains(t, err, "invalid argument")
 }
 

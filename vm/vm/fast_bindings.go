@@ -318,8 +318,8 @@ func promoteFastWrappedLineError(err error) (error, bool) {
 			continue
 		}
 		message := detail
-		if strings.HasSuffix(outerMessage, causeMessage) {
-			message = strings.TrimSpace(strings.TrimSuffix(outerMessage, causeMessage) + detail)
+		if before, ok0 := strings.CutSuffix(outerMessage, causeMessage); ok0 {
+			message = strings.TrimSpace(before + detail)
 		}
 		return &fastPromotedLineError{line: line, message: message, cause: err}, true
 	}

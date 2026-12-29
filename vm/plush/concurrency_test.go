@@ -80,7 +80,7 @@ func Test_Phase_15_Repeated_Compiled_Template_Does_Not_Leak_Globals_Or_Locals(t 
 	tmpl, err := vmplush.Compile(`<% let global = name %><% let make = fn(value) { let local = value + suffix; return local } %><%= global %>|<%= make(name) %>`)
 	require.NoError(t, err)
 
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		name := fmt.Sprintf("n%d", i)
 		suffix := fmt.Sprintf("-s%d", i)
 		out, err := tmpl.Render(rootplush.NewContextWith(map[string]interface{}{
@@ -157,7 +157,7 @@ func Test_Concurrent_Buffalo_Renderer_Copy_Back_VM_Mode(t *testing.T) {
 	defer rootplush.SetRenderMode(previous)
 
 	runConcurrentChecks(t, 32, func(i int) error {
-		for j := 0; j < 64; j++ {
+		for j := range 64 {
 			marker := fmt.Sprintf("buffalo_vm_marker_%d_%d", i, j)
 			helper := fmt.Sprintf("buffalo_vm_helper_%d_%d", i, j)
 			data := map[string]interface{}{
@@ -198,14 +198,12 @@ func runConcurrentChecks(t *testing.T, count int, fn func(int) error) {
 	start := make(chan struct{})
 	var wg sync.WaitGroup
 	errs := make(chan error, count)
-	for i := 0; i < count; i++ {
+	for i := range count {
 		i := i
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			<-start
 			errs <- fn(i)
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()

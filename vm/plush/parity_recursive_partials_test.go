@@ -169,7 +169,7 @@ func Test_Parity_Partials_Cached_Recursive_Renders_Isolate_Concurrent_Contexts(t
 	const renders = 16
 	results := make(chan result, renders)
 	var wg sync.WaitGroup
-	for index := 0; index < renders; index++ {
+	for index := range renders {
 		wg.Add(1)
 		go func(index int) {
 			defer wg.Done()

@@ -459,7 +459,7 @@ func Test_Parity_Root_Struct_Edge_Cases(t *testing.T) {
 	input := `Current number is <%= p.N %>.<%= if (p.Next) { %>  Next up is <%= p.Next.N %>.<% } %>`
 	first := &list{N: 0}
 	last := first
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		last.Next = &list{N: i + 1}
 		last = last.Next
 	}

@@ -80,7 +80,7 @@ func Test_VM_Runtime_And_Property_Remaining_Edge_Branches(t *testing.T) {
 	require.False(t, rv.IsValid())
 	require.Nil(t, rawValue)
 
-	pointerLookup := cachedPropertyLookup(reflect.TypeOf(vmCoveragePointerMethod{}), "Echo")
+	pointerLookup := cachedPropertyLookup(reflect.TypeFor[vmCoveragePointerMethod](), "Echo")
 	pointerEntry := &propertyInlineCacheEntry{lookup: pointerLookup}
 	addressable := reflect.ValueOf(raw).Elem()
 	value, err = fastPropertyValueFromReflect(addressable, raw, "Echo", object.PropertyAccess{Method: true}, pointerEntry)
@@ -290,10 +290,10 @@ func Test_VM_Native_Call_Remaining_Edge_Branches(t *testing.T) {
 	machine.writeNativeReturnValue(&frame, reflect.ValueOf("raw-object-fallback"), &callPlan{returnKind: callReturnObject})
 	require.Equal(t, "raw-object-fallback", frame.output.String())
 
-	_, ok := fastOptionalArg(optionalArgMap, reflect.TypeOf(namedVMCoverageMap{}), plush.NewContext())
+	_, ok := fastOptionalArg(optionalArgMap, reflect.TypeFor[namedVMCoverageMap](), plush.NewContext())
 	require.True(t, ok)
 
-	_, ok = machine.optionalArg(optionalArgMap, reflect.TypeOf(namedVMCoverageMap{}), nil)
+	_, ok = machine.optionalArg(optionalArgMap, reflect.TypeFor[namedVMCoverageMap](), nil)
 	require.True(t, ok)
 
 	arg, err := fastReflectArgForCall("nilarg", 0, nil, stringType)
@@ -386,7 +386,7 @@ func Test_VM_Fast_Render_And_Value_Remaining_Edge_Branches(t *testing.T) {
 			Line:  69,
 		}},
 	}
-	emptyChainKey := fastFieldChainPlanKey{plan: emptyChainPlan, typ: reflect.TypeOf(vmStructLoopRecord{})}
+	emptyChainKey := fastFieldChainPlanKey{plan: emptyChainPlan, typ: reflect.TypeFor[vmStructLoopRecord]()}
 	runtimePlans := &fastRuntimePlanCache{}
 	runtimePlans.storeFieldChainPlan(emptyChainKey, &fastFieldChainPlan{})
 	rawRecord := vmStructLoopRecord{Name: "cached"}
@@ -527,7 +527,7 @@ func Test_VM_Fast_Call_And_Loop_Call_Remaining_Error_Branches(t *testing.T) {
 func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "bot"})
 
-	floatArg := buildFastStructLoopCallArgPlan(&compiler.FastValuePlan{Kind: compiler.FastValueFloat, FloatValue: 1.25, Line: 70}, reflect.TypeOf(vmStructLoopRecord{}))
+	floatArg := buildFastStructLoopCallArgPlan(&compiler.FastValuePlan{Kind: compiler.FastValueFloat, FloatValue: 1.25, Line: 70}, reflect.TypeFor[vmStructLoopRecord]())
 	require.Equal(t, fastStructLoopCallArgFloat, floatArg.kind)
 	require.Equal(t, 1.25, floatArg.floatVal)
 
@@ -620,7 +620,7 @@ func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 			Full:     "user.child",
 			Line:     78,
 		}},
-	}, reflect.TypeOf(vmFastValueHiddenChild{}))
+	}, reflect.TypeFor[vmFastValueHiddenChild]())
 	require.True(t, ok)
 	err = evalFastStructLoopCallPlanArgs(&fastStructLoopCallPlan{
 		args: []fastStructLoopCallArgPlan{{
@@ -763,7 +763,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Writer_And_String_Arg_Remaining_Branches(t 
 			Full:     "user.Child",
 			Line:     87,
 		}},
-	}, reflect.TypeOf(vmFastPropertyUser{}))
+	}, reflect.TypeFor[vmFastPropertyUser]())
 	require.True(t, ok)
 
 	arg, ok, err := evalFastStructLoopCallArgString(
@@ -787,7 +787,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Writer_And_String_Arg_Remaining_Branches(t 
 			Full:     "user.Name",
 			Line:     88,
 		}},
-	}, reflect.TypeOf(vmFastPropertyChild{}))
+	}, reflect.TypeFor[vmFastPropertyChild]())
 	require.True(t, ok)
 	arg, ok, err = evalFastStructLoopCallArgString(
 		&fastStructLoopCallArgPlan{kind: fastStructLoopCallArgAccessChain, accessPlan: nameOnlyPlan},
@@ -810,7 +810,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Writer_And_String_Arg_Remaining_Branches(t 
 			Full:     "user.child",
 			Line:     89,
 		}},
-	}, reflect.TypeOf(vmFastValueHiddenChild{}))
+	}, reflect.TypeFor[vmFastValueHiddenChild]())
 	require.True(t, ok)
 	arg, _, err = evalFastStructLoopCallArgString(
 		&fastStructLoopCallArgPlan{kind: fastStructLoopCallArgAccessChain, accessPlan: hiddenPlan},

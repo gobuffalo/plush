@@ -17,14 +17,12 @@ func Test_Template_Exec_Concurrency(t *testing.T) {
 	start := make(chan struct{})
 	errs := make(chan error, workers)
 	var wg sync.WaitGroup
-	for i := 0; i < workers; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			<-start
 			_, _, e := tmpl.Exec(plush.NewContext())
 			errs <- e
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()

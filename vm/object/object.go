@@ -349,7 +349,7 @@ func wrapReflect(v interface{}) Object {
 	if !rv.IsValid() {
 		return NullObject
 	}
-	if rv.Kind() == reflect.Ptr && rv.IsNil() {
+	if rv.Kind() == reflect.Pointer && rv.IsNil() {
 		return NullObject
 	}
 

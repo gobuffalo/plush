@@ -27,7 +27,7 @@ func Test_Compiled_Template_Render_Reuses_Bytecode_With_Fresh_Contexts(t *testin
 	tmpl, err := vmplush.Compile(`<%= for (i, item) in items { %><%= prefix %>-<%= i %>:<%= item %>;<% } %>`)
 	require.NoError(t, err)
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		out, err := tmpl.Render(rootplush.NewContextWith(map[string]interface{}{
 			"prefix": fmt.Sprintf("run%d", i),
 			"items":  []string{"a", "b"},

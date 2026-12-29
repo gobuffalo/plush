@@ -3,6 +3,8 @@ package compiler
 import (
 	"fmt"
 	"html/template"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -298,12 +300,7 @@ func blockHasLoopControl(block *ast.BlockStatement) bool {
 	if block == nil {
 		return false
 	}
-	for _, stmt := range block.Statements {
-		if statementHasLoopControl(stmt) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(block.Statements, statementHasLoopControl)
 }
 
 func statementHasLoopControl(stmt ast.Statement) bool {
@@ -792,7 +789,7 @@ func identifierParts(id *ast.Identifier) []string {
 		return nil
 	}
 	parts := identifierParts(id.Callee)
-	for _, part := range strings.Split(id.Value, ".") {
+	for part := range strings.SplitSeq(id.Value, ".") {
 		if part != "" {
 			parts = append(parts, part)
 		}
@@ -832,7 +829,7 @@ func trimReceiverParts(parts []string, base string) []string {
 
 func splitChainBase(base string) []string {
 	parts := []string{}
-	for _, part := range strings.Split(base, ".") {
+	for part := range strings.SplitSeq(base, ".") {
 		part = strings.Trim(part, "()")
 		if i := strings.Index(part, "["); i >= 0 {
 			part = part[:i]
@@ -1164,9 +1161,7 @@ func (c *Compiler) compileOutputBlockConstant(block *ast.BlockStatement, params 
 
 func (c *Compiler) Bytecode() *Bytecode {
 	names := map[int]string{}
-	for k, v := range c.globalNames {
-		names[k] = v
-	}
+	maps.Copy(names, c.globalNames)
 	instructions, callNames, lineNumbers, properties := optimizeScope(
 		c.currentInstructions(),
 		c.currentCallNames(),

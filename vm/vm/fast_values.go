@@ -421,7 +421,7 @@ func fastNativeSliceAppend(left, right interface{}) (interface{}, bool, error) {
 		return nil, false, nil
 	}
 	rv := reflect.ValueOf(left)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, false, nil
 		}
@@ -943,7 +943,7 @@ func evalFastFieldChainValue(value *compiler.FastValuePlan, raw interface{}, ctx
 			}
 			return result, true, nil
 		}
-		if field.Kind() == reflect.Ptr {
+		if field.Kind() == reflect.Pointer {
 			if field.IsNil() {
 				return nil, true, nil
 			}
@@ -1004,7 +1004,7 @@ func writeFastFieldChainPlanOutput(out *strings.Builder, ctx hctx.Context, chain
 			writeFastGoValue(out, ctx, value)
 			return nil
 		}
-		if field.Kind() == reflect.Ptr {
+		if field.Kind() == reflect.Pointer {
 			if field.IsNil() {
 				return nil
 			}
@@ -1040,7 +1040,7 @@ func fastFieldChainRootValue(raw interface{}) (reflect.Value, bool, bool) {
 }
 
 func unwrapFastFieldChainValue(rv reflect.Value) reflect.Value {
-	for rv.IsValid() && rv.Kind() == reflect.Ptr {
+	for rv.IsValid() && rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return reflect.Value{}
 		}
@@ -1279,9 +1279,9 @@ func fastMapDirectKindFor(mapType reflect.Type, step *compiler.FastPathStep) fas
 	switch mapType.Elem() {
 	case stringType:
 		return fastMapDirectStringString
-	case reflect.TypeOf(int(0)):
+	case reflect.TypeFor[int]():
 		return fastMapDirectStringInt
-	case reflect.TypeOf(uint32(0)):
+	case reflect.TypeFor[uint32]():
 		return fastMapDirectStringUint32
 	case emptyInterfaceType:
 		return fastMapDirectStringInterface
@@ -1658,7 +1658,7 @@ func writeFastReflectValue(out *strings.Builder, ctx hctx.Context, value reflect
 }
 
 func unwrapReflectType(rt reflect.Type) reflect.Type {
-	for rt.Kind() == reflect.Ptr {
+	for rt.Kind() == reflect.Pointer {
 		rt = rt.Elem()
 	}
 	return rt
@@ -1795,7 +1795,7 @@ func fastIndexValue(left interface{}, index int) (interface{}, error) {
 		return nil, nil
 	}
 	rv := reflect.ValueOf(left)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, nil
 		}
@@ -1843,7 +1843,7 @@ func fastStringIndexValue(left interface{}, index string) (interface{}, error) {
 		return nil, nil
 	}
 	rv := reflect.ValueOf(left)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, nil
 		}

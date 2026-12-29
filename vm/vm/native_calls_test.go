@@ -355,15 +355,15 @@ func Test_VM_Fast_Reflect_Arg_For_Call_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "", value.Interface())
 
-	value, err = fastReflectArgForCall("helper", 0, nil, reflect.TypeOf(0))
+	value, err = fastReflectArgForCall("helper", 0, nil, reflect.TypeFor[int]())
 	require.NoError(t, err)
 	require.Equal(t, 0, value.Interface())
 
-	value, err = fastReflectArgForCall("helper", 0, &object.Native{Value: int32(3)}, reflect.TypeOf(int64(0)))
+	value, err = fastReflectArgForCall("helper", 0, &object.Native{Value: int32(3)}, reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(3), value.Interface())
 
-	value, err = fastReflectArgForCall("helper", 0, int32(4), reflect.TypeOf(int64(0)))
+	value, err = fastReflectArgForCall("helper", 0, int32(4), reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(4), value.Interface())
 
@@ -376,15 +376,15 @@ func Test_VM_Fast_Reflect_Arg_For_Call_Branches(t *testing.T) {
 	require.Equal(t, []interface{}{"x"}, value.Interface())
 
 	section := vmPointerArgSection{Name: "hero"}
-	value, err = fastReflectArgForCall("helper", 0, section, reflect.TypeOf(&vmPointerArgSection{}))
+	value, err = fastReflectArgForCall("helper", 0, section, reflect.TypeFor[*vmPointerArgSection]())
 	require.NoError(t, err)
 	require.Equal(t, "hero", value.Interface().(*vmPointerArgSection).Name)
 
-	value, err = fastReflectArgForCall("helper", 0, &object.Native{Value: section}, reflect.TypeOf(&vmPointerArgSection{}))
+	value, err = fastReflectArgForCall("helper", 0, &object.Native{Value: section}, reflect.TypeFor[*vmPointerArgSection]())
 	require.NoError(t, err)
 	require.Equal(t, "hero", value.Interface().(*vmPointerArgSection).Name)
 
-	_, err = fastReflectArgForCall("helper", 1, "bad", reflect.TypeOf(0))
+	_, err = fastReflectArgForCall("helper", 1, "bad", reflect.TypeFor[int]())
 	require.ErrorContains(t, err, "invalid argument")
 }
 
@@ -395,11 +395,11 @@ func Test_VM_Reflect_Arg_And_Convertible_Value_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "", value.Interface())
 
-	value, err = machine.reflectArg("helper", 1, &object.Native{Value: nil}, reflect.TypeOf(0))
+	value, err = machine.reflectArg("helper", 1, &object.Native{Value: nil}, reflect.TypeFor[int]())
 	require.NoError(t, err)
 	require.Equal(t, 0, value.Interface())
 
-	value, err = machine.reflectArg("helper", 2, &object.Native{Value: int32(7)}, reflect.TypeOf(int64(0)))
+	value, err = machine.reflectArg("helper", 2, &object.Native{Value: int32(7)}, reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(7), value.Interface())
 
@@ -407,11 +407,11 @@ func Test_VM_Reflect_Arg_And_Convertible_Value_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []interface{}{"x"}, value.Interface())
 
-	value, err = machine.reflectArg("helper", 4, vmNativeIntObject(9), reflect.TypeOf(int64(0)))
+	value, err = machine.reflectArg("helper", 4, vmNativeIntObject(9), reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(9), value.Interface())
 
-	value, err = machine.reflectArg("helper", 5, &object.Native{Value: vmPointerArgSection{Name: "hero"}}, reflect.TypeOf(&vmPointerArgSection{}))
+	value, err = machine.reflectArg("helper", 5, &object.Native{Value: vmPointerArgSection{Name: "hero"}}, reflect.TypeFor[*vmPointerArgSection]())
 	require.NoError(t, err)
 	require.Equal(t, "hero", value.Interface().(*vmPointerArgSection).Name)
 
@@ -430,11 +430,11 @@ func Test_VM_Reflect_Arg_And_Convertible_Value_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, true, value.Interface())
 
-	value, ok = fastReflectArg(&object.Integer{Value: 5}, reflect.TypeOf(int64(0)))
+	value, ok = fastReflectArg(&object.Integer{Value: 5}, reflect.TypeFor[int64]())
 	require.True(t, ok)
 	require.Equal(t, int64(5), value.Interface())
 
-	value, ok = fastReflectArg(&object.Float{Value: 1.5}, reflect.TypeOf(float64(0)))
+	value, ok = fastReflectArg(&object.Float{Value: 1.5}, reflect.TypeFor[float64]())
 	require.True(t, ok)
 	require.Equal(t, 1.5, value.Interface())
 
@@ -445,11 +445,11 @@ func Test_VM_Reflect_Arg_And_Convertible_Value_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "", value.Interface())
 
-	value, ok = fastConvertibleValue(vmFastOutputStringer("value"), reflect.TypeOf((*fmt.Stringer)(nil)).Elem())
+	value, ok = fastConvertibleValue(vmFastOutputStringer("value"), reflect.TypeFor[fmt.Stringer]())
 	require.True(t, ok)
 	require.Equal(t, "stringer:value", value.Interface().(fmt.Stringer).String())
 
-	value, ok = fastConvertibleValue(vmPointerArgSection{Name: "copy"}, reflect.TypeOf(&vmPointerArgSection{}))
+	value, ok = fastConvertibleValue(vmPointerArgSection{Name: "copy"}, reflect.TypeFor[*vmPointerArgSection]())
 	require.True(t, ok)
 	require.Equal(t, "copy", value.Interface().(*vmPointerArgSection).Name)
 
@@ -484,15 +484,15 @@ func Test_VM_Optional_Arg_Branches(t *testing.T) {
 	ctx := plush.NewContext()
 	machine := newRuntimeHelperTestVM(ctx)
 
-	value, ok := fastOptionalArg(optionalArgHelperContext, reflect.TypeOf(plush.HelperContext{}), ctx)
+	value, ok := fastOptionalArg(optionalArgHelperContext, reflect.TypeFor[plush.HelperContext](), ctx)
 	require.True(t, ok)
 	require.IsType(t, plush.HelperContext{}, value.Interface())
 
-	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeOf(vmOptionalHelperContext{}), ctx)
+	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeFor[vmOptionalHelperContext](), ctx)
 	require.True(t, ok)
 	require.IsType(t, vmOptionalHelperContext{}, value.Interface())
 
-	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeOf((*hctx.HelperContext)(nil)).Elem(), ctx)
+	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeFor[hctx.HelperContext](), ctx)
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 
@@ -500,7 +500,7 @@ func Test_VM_Optional_Arg_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, map[string]interface{}{}, value.Interface())
 
-	value, ok = fastOptionalArg(optionalArgMap, reflect.TypeOf(vmOptionalMap{}), ctx)
+	value, ok = fastOptionalArg(optionalArgMap, reflect.TypeFor[vmOptionalMap](), ctx)
 	require.True(t, ok)
 	require.Equal(t, map[string]interface{}{}, value.Interface())
 
@@ -510,15 +510,15 @@ func Test_VM_Optional_Arg_Branches(t *testing.T) {
 	_, ok = fastOptionalArg(optionalArgMap, stringType, ctx)
 	require.False(t, ok)
 
-	value, ok = machine.optionalArg(optionalArgHelperContext, reflect.TypeOf(plush.HelperContext{}), nil)
+	value, ok = machine.optionalArg(optionalArgHelperContext, reflect.TypeFor[plush.HelperContext](), nil)
 	require.True(t, ok)
 	require.IsType(t, plush.HelperContext{}, value.Interface())
 
-	value, ok = machine.optionalArg(optionalArgHelperContext, reflect.TypeOf(vmOptionalHelperContext{}), nil)
+	value, ok = machine.optionalArg(optionalArgHelperContext, reflect.TypeFor[vmOptionalHelperContext](), nil)
 	require.True(t, ok)
 	require.IsType(t, vmOptionalHelperContext{}, value.Interface())
 
-	value, ok = machine.optionalArg(optionalArgHelperContext, reflect.TypeOf((*hctx.HelperContext)(nil)).Elem(), nil)
+	value, ok = machine.optionalArg(optionalArgHelperContext, reflect.TypeFor[hctx.HelperContext](), nil)
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 
@@ -526,7 +526,7 @@ func Test_VM_Optional_Arg_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, map[string]interface{}{}, value.Interface())
 
-	value, ok = machine.optionalArg(optionalArgMap, reflect.TypeOf(vmOptionalMap{}), nil)
+	value, ok = machine.optionalArg(optionalArgMap, reflect.TypeFor[vmOptionalMap](), nil)
 	require.True(t, ok)
 	require.Equal(t, map[string]interface{}{}, value.Interface())
 
@@ -644,7 +644,7 @@ func Benchmark_VM_Context_With_Frame_Locals_Partial_Overlay(b *testing.B) {
 			machine := newRuntimeHelperTestVM(parent)
 			frame := machine.currentFrame()
 			frame.cl.Fn.LocalNames = make(map[int]string, localCount)
-			for index := 0; index < localCount; index++ {
+			for index := range localCount {
 				name := fmt.Sprintf("local%d", index)
 				frame.cl.Fn.LocalNames[index] = name
 				machine.stack[index] = &object.String{Value: name + "-value"}
@@ -668,7 +668,7 @@ func Benchmark_VM_Scoped_Context_With_Frame_Locals_Partial_Overlay(b *testing.B)
 			machine := newRuntimeHelperTestVM(parent)
 			frame := machine.currentFrame()
 			frame.cl.Fn.LocalNames = make(map[int]string, localCount)
-			for index := 0; index < localCount; index++ {
+			for index := range localCount {
 				name := fmt.Sprintf("local%d", index)
 				frame.cl.Fn.LocalNames[index] = name
 				machine.stack[index] = &object.String{Value: name + "-value"}
@@ -690,7 +690,7 @@ func Benchmark_VM_Scoped_Context_With_Frame_Locals_Partial_Overlay(b *testing.B)
 
 func Test_VM_Optional_Arg_With_Helper_Context_Interface(t *testing.T) {
 	machine := newRuntimeHelperTestVM(plush.NewContext())
-	value, ok := machine.optionalArg(optionalArgHelperContext, reflect.TypeOf((*hctx.HelperContext)(nil)).Elem(), nil)
+	value, ok := machine.optionalArg(optionalArgHelperContext, reflect.TypeFor[hctx.HelperContext](), nil)
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 

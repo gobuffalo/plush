@@ -94,7 +94,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Plan_Isolates_Parent_Template_Iden
 func Test_VM_Fast_Writer_Write_Source_Partial_Plan_Cache_Is_Bounded(t *testing.T) {
 	cache := newPartialBytecodeLinkCache()
 	link := &partialBytecodeLink{bytecode: &compiler.Bytecode{Static: true}}
-	for i := 0; i < maxSourcePartialPlans; i++ {
+	for i := range maxSourcePartialPlans {
 		key := sourcePartialPlanKey{name: "runtime/" + strconv.Itoa(i)}
 		require.True(t, cache.setSourcePartialPlan(key, &sourcePartialPlan{sourceHash: uint64(i), link: link}))
 	}

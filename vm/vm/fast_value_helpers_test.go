@@ -49,7 +49,7 @@ func Benchmark_VM_Registered_Fast_Value_Helper_With_Frame_Locals(b *testing.B) {
 			machine := newRuntimeHelperTestVM(ctx)
 			frame := machine.currentFrame()
 			frame.cl.Fn.LocalNames = make(map[int]string, localCount)
-			for index := 0; index < localCount; index++ {
+			for index := range localCount {
 				name := fmt.Sprintf("local%d", index)
 				frame.cl.Fn.LocalNames[index] = name
 				machine.stack[index] = &object.String{Value: name + "-value"}
@@ -428,7 +428,7 @@ func Test_VM_Fast_Value_Field_And_Access_Edge_Branches(t *testing.T) {
 			{Kind: compiler.FastPathStepProperty, Value: "Name"},
 			{Kind: compiler.FastPathStepProperty, Value: "Missing"},
 		},
-	}, reflect.TypeOf(vmStructLoopRecord{}))
+	}, reflect.TypeFor[vmStructLoopRecord]())
 	require.False(t, ok)
 	require.Nil(t, chain)
 
@@ -437,17 +437,17 @@ func Test_VM_Fast_Value_Field_And_Access_Edge_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.Nil(t, value)
 
-	chainPlan, next, ok := buildFastAccessChainPlanForSteps([]compiler.FastPathStep{{Kind: compiler.FastPathStepKind(255)}}, reflect.TypeOf(vmStructLoopRecord{}))
+	chainPlan, next, ok := buildFastAccessChainPlanForSteps([]compiler.FastPathStep{{Kind: compiler.FastPathStepKind(255)}}, reflect.TypeFor[vmStructLoopRecord]())
 	require.False(t, ok)
 	require.Nil(t, chainPlan)
 	require.Nil(t, next)
 
-	indexStep, next, ok := buildFastIndexAccessStep(reflect.TypeOf([2]string{}), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 1, Line: 23})
+	indexStep, next, ok := buildFastIndexAccessStep(reflect.TypeFor[[2]string](), &compiler.FastPathStep{Kind: compiler.FastPathStepIndexInteger, Index: 1, Line: 23})
 	require.True(t, ok)
 	require.Equal(t, fastAccessStepIndex, indexStep.kind)
 	require.Equal(t, stringType, next)
 
-	key, keyOK := fastAccessMapKeyValue(reflect.TypeOf(""), &compiler.FastPathStep{Kind: compiler.FastPathStepKind(255)})
+	key, keyOK := fastAccessMapKeyValue(reflect.TypeFor[string](), &compiler.FastPathStep{Kind: compiler.FastPathStepKind(255)})
 	require.False(t, keyOK)
 	require.False(t, key.IsValid())
 
@@ -457,8 +457,8 @@ func Test_VM_Fast_Value_Field_And_Access_Edge_Branches(t *testing.T) {
 		receiver:  "user",
 		full:      "user.Child",
 		line:      24,
-		fieldType: reflect.TypeOf((*vmFastPropertyChild)(nil)),
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmFastPropertyUser{}), "Child"),
+		fieldType: reflect.TypeFor[*vmFastPropertyChild](),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmFastPropertyUser](), "Child"),
 	}, {
 		kind:      fastAccessStepField,
 		name:      "Name",
@@ -466,7 +466,7 @@ func Test_VM_Fast_Value_Field_And_Access_Edge_Branches(t *testing.T) {
 		full:      "user.Child.Name",
 		line:      24,
 		fieldType: stringType,
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmFastPropertyChild{}), "Name"),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmFastPropertyChild](), "Name"),
 	}}}, reflect.ValueOf(vmFastPropertyUser{}), ctx)
 	require.NoError(t, err)
 	require.True(t, ok)
@@ -479,8 +479,8 @@ func Test_VM_Fast_Value_Field_And_Access_Edge_Branches(t *testing.T) {
 		receiver:  "user",
 		full:      "user.Child",
 		line:      25,
-		fieldType: reflect.TypeOf((*vmFastPropertyChild)(nil)),
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmFastPropertyUser{}), "Child"),
+		fieldType: reflect.TypeFor[*vmFastPropertyChild](),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmFastPropertyUser](), "Child"),
 	}, {
 		kind:      fastAccessStepField,
 		name:      "Name",
@@ -488,7 +488,7 @@ func Test_VM_Fast_Value_Field_And_Access_Edge_Branches(t *testing.T) {
 		full:      "user.Child.Name",
 		line:      25,
 		fieldType: stringType,
-		lookup:    cachedPropertyLookup(reflect.TypeOf(vmFastPropertyChild{}), "Name"),
+		lookup:    cachedPropertyLookup(reflect.TypeFor[vmFastPropertyChild](), "Name"),
 	}}}, reflect.ValueOf(vmFastPropertyUser{}))
 	require.NoError(t, err)
 	require.True(t, handledOut)
@@ -954,7 +954,7 @@ func Test_VM_Fast_Runtime_Map_Key_Value_Branches(t *testing.T) {
 	require.Equal(t, "name", key.Interface())
 
 	step = &fastAccessChainStep{index: 3}
-	key, ok = fastRuntimeMapKeyValue(reflect.TypeOf(int64(0)), step)
+	key, ok = fastRuntimeMapKeyValue(reflect.TypeFor[int64](), step)
 	require.True(t, ok)
 	require.Equal(t, int64(3), key.Interface())
 

@@ -1096,7 +1096,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 		if cap(reflectArgs) < rt.NumIn() {
 			reflectArgs = make([]reflect.Value, 0, rt.NumIn())
 		}
-		for pos := 0; pos < requiredArgs; pos++ {
+		for pos := range requiredArgs {
 			arg, err := fastReflectArgForCall(name, pos, args.Raw(pos), rt.In(pos))
 			if err != nil {
 				return nil, errFastWriteUnsupported

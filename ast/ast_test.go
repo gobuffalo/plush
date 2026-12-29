@@ -50,7 +50,7 @@ func Test_Infix_Expression_Regex_Cache_Is_Concurrent(t *testing.T) {
 			defer wg.Done()
 			value := fmt.Sprintf("category-%d", i)
 			pattern := fmt.Sprintf(`^category-%d$`, i)
-			for iteration := 0; iteration < 100; iteration++ {
+			for range 100 {
 				re, err := expression.CachedRegex(pattern)
 				if err != nil {
 					errs <- err

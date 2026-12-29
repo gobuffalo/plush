@@ -153,7 +153,7 @@ func Benchmark_VM_Partial_Overlay_InternID(b *testing.B) {
 
 func benchmarkDynamicContextSyncInstructions() code.Instructions {
 	var ins code.Instructions
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		ins = append(ins, code.Make(code.OpWriteHTML, 6)...)
 		ins = append(ins, code.Make(code.OpWriteName, 0)...)
 		ins = append(ins, code.Make(code.OpGetNameOrNull, 1)...)

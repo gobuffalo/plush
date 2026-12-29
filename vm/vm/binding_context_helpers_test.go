@@ -244,7 +244,7 @@ func Test_VM_Push_Name_And_Context_Name_I_D_Cache_Branches(t *testing.T) {
 	}
 	machine.constants = nameConstants
 	machine.clearNameIDCache()
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		require.Equal(t, ctx.InternID(fmt.Sprintf("cache_%d", i)), machine.contextNameID(ctx, i))
 	}
 	require.Equal(t, 8, machine.nameIDCacheLen)

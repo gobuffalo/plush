@@ -175,7 +175,7 @@ func Test_Buffalo_Render_Pass_File_Output_Refines_Unstable_Band(t *testing.T) {
 		return diagnostics.OutputSize
 	}
 
-	for i := 0; i < 32; i++ {
+	for i := range 32 {
 		bodySize, chromeSize := 20<<10, 8<<10
 		if i%2 == 1 {
 			bodySize, chromeSize = 28<<10, 64<<10
@@ -195,7 +195,7 @@ func Test_Buffalo_Render_Pass_File_Output_Refines_Unstable_Band(t *testing.T) {
 	require.True(t, firstChild.AccuracyValid)
 	require.Equal(t, firstChild.Actual, firstChild.GrowHint)
 
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		renderRequest(20<<10, 8<<10)
 	}
 	warmedChild := renderRequest(20<<10, 8<<10)
@@ -375,7 +375,7 @@ func Test_Buffalo_Render_Pass_Root_Layout_Overhead_Stats_Are_Concurrent(t *testi
 	errCh := make(chan error, len(pages)*rendersPerRoot)
 	var wg sync.WaitGroup
 	for _, page := range pages {
-		for i := 0; i < rendersPerRoot; i++ {
+		for range rendersPerRoot {
 			wg.Add(1)
 			go func(filename, body, chrome string) {
 				defer wg.Done()

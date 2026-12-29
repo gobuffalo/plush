@@ -48,7 +48,7 @@ func writeFastPropertyReflectOutput(out *strings.Builder, ctx hctx.Context, rv r
 	if !rv.IsValid() {
 		return nil
 	}
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil
 		}
@@ -114,7 +114,7 @@ func fastPropertyReflectValue(base interface{}) (reflect.Value, interface{}, boo
 	}
 
 	rv := reflect.ValueOf(base)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return reflect.Value{}, nil, false, nil
 		}
@@ -176,7 +176,7 @@ func fastPropertyValueFromReflect(rv reflect.Value, raw interface{}, name string
 }
 
 func fastFieldValue(field reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
-	if field.Kind() == reflect.Ptr {
+	if field.Kind() == reflect.Pointer {
 		if field.IsNil() {
 			return nil, nil
 		}

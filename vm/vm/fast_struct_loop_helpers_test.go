@@ -43,7 +43,7 @@ func structLoopCallPlan(t *testing.T, args ...compiler.FastValuePlan) *fastStruc
 		NameIndex: 0,
 		Args:      args,
 		Line:      1,
-	}, reflect.TypeOf(vmStructLoopRecord{}))
+	}, reflect.TypeFor[vmStructLoopRecord]())
 	require.True(t, ok)
 	require.NotNil(t, plan)
 	return plan
@@ -145,14 +145,14 @@ func Test_VM_Fast_Struct_Loop_Call_Arg_Values(t *testing.T) {
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "bot"})
 	accessPlan := structLoopCallPlan(t, structLoopNameArg()).args[0].accessPlan
 
-	callPlan, ok := buildFastStructLoopCallPlan(nil, reflect.TypeOf(vmStructLoopRecord{}))
+	callPlan, ok := buildFastStructLoopCallPlan(nil, reflect.TypeFor[vmStructLoopRecord]())
 	require.False(t, ok)
 	require.Nil(t, callPlan)
 
-	nilArgPlan := buildFastStructLoopCallArgPlan(nil, reflect.TypeOf(vmStructLoopRecord{}))
+	nilArgPlan := buildFastStructLoopCallArgPlan(nil, reflect.TypeFor[vmStructLoopRecord]())
 	require.Equal(t, fastStructLoopCallArgNil, nilArgPlan.kind)
 
-	nameNilPlan := buildFastStructLoopCallArgPlan(&compiler.FastValuePlan{Kind: compiler.FastValueName, Value: "nil"}, reflect.TypeOf(vmStructLoopRecord{}))
+	nameNilPlan := buildFastStructLoopCallArgPlan(&compiler.FastValuePlan{Kind: compiler.FastValueName, Value: "nil"}, reflect.TypeFor[vmStructLoopRecord]())
 	require.Equal(t, fastStructLoopCallArgNil, nameNilPlan.kind)
 
 	genericPathPlan := buildFastStructLoopCallArgPlan(&compiler.FastValuePlan{
@@ -161,7 +161,7 @@ func Test_VM_Fast_Struct_Loop_Call_Arg_Values(t *testing.T) {
 		Path: []compiler.FastPathStep{
 			{Kind: compiler.FastPathStepProperty, Value: "Missing"},
 		},
-	}, reflect.TypeOf(vmStructLoopRecord{}))
+	}, reflect.TypeFor[vmStructLoopRecord]())
 	require.Equal(t, fastStructLoopCallArgGeneric, genericPathPlan.kind)
 
 	tests := []struct {
@@ -607,7 +607,7 @@ func Test_VM_Fast_Struct_Loop_Value_And_Condition_Edges(t *testing.T) {
 		},
 		Line: 1,
 	}
-	childArgPlan := buildFastStructLoopCallArgPlan(&childValuePlan, reflect.TypeOf(vmFastPropertyUser{}))
+	childArgPlan := buildFastStructLoopCallArgPlan(&childValuePlan, reflect.TypeFor[vmFastPropertyUser]())
 	arg, ok, err = evalFastStructLoopCallArgString(&childArgPlan, ctx, bindings, nil, reflect.ValueOf(vmFastPropertyUser{}))
 	require.NoError(t, err)
 	require.False(t, ok)
@@ -621,7 +621,7 @@ func Test_VM_Fast_Struct_Loop_Value_And_Condition_Edges(t *testing.T) {
 		},
 		Line: 1,
 	}
-	stringerArgPlan := buildFastStructLoopCallArgPlan(&stringerValuePlan, reflect.TypeOf(vmStructLoopStringerRecord{}))
+	stringerArgPlan := buildFastStructLoopCallArgPlan(&stringerValuePlan, reflect.TypeFor[vmStructLoopStringerRecord]())
 	arg, ok, err = evalFastStructLoopCallArgString(&stringerArgPlan, ctx, bindings, nil, reflect.ValueOf(vmStructLoopStringerRecord{Title: vmStructLoopStringer{value: "title"}}))
 	require.NoError(t, err)
 	require.True(t, ok)
@@ -661,7 +661,7 @@ func Test_VM_Fast_Struct_Loop_Writer_Op_Edges(t *testing.T) {
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "<bot>"})
-	nameLookup := cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "Name")
+	nameLookup := cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "Name")
 	callPlan := structLoopCallPlan(t, structLoopNameArg())
 	nameAccessPlan := callPlan.args[0].accessPlan
 
@@ -688,7 +688,7 @@ func Test_VM_Fast_Struct_Loop_Writer_Op_Edges(t *testing.T) {
 			methodPlan: &fastLoopMethodCallPlan{
 				method: compiler.FastPathStep{Value: "Echo", Receiver: "record", Full: "record.Echo", Line: 3},
 				call:   compiler.FastPathStep{Value: "Echo", Line: 3},
-				lookup: cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "Echo"),
+				lookup: cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "Echo"),
 			},
 		},
 	}
@@ -706,7 +706,7 @@ func Test_VM_Fast_Struct_Loop_Writer_Op_Edges(t *testing.T) {
 	err = renderFastStructLoopWriterOps(&strings.Builder{}, plush.NewContext().WithBudget(plush.NewBudget(0)), bindings, &fastStructLoopRenderState{}, nil, []fastStructLoopWriterOp{ops[3]}, 0, item)
 	require.ErrorContains(t, err, "line 2")
 
-	profileLookup := cachedPropertyLookup(reflect.TypeOf(vmAccessWrapper{}), "Profile")
+	profileLookup := cachedPropertyLookup(reflect.TypeFor[vmAccessWrapper](), "Profile")
 	out.Reset()
 	err = renderFastStructLoopWriterOps(&out, ctx, bindings, &fastStructLoopRenderState{}, nil, []fastStructLoopWriterOp{{
 		kind:       fastStructLoopWriterField,
@@ -715,12 +715,12 @@ func Test_VM_Fast_Struct_Loop_Writer_Op_Edges(t *testing.T) {
 		full:       "wrapper.Profile",
 		line:       6,
 		fieldIndex: profileLookup.fieldIndex,
-		fieldType:  reflect.TypeOf(vmAccessProfile{}),
+		fieldType:  reflect.TypeFor[vmAccessProfile](),
 	}}, 0, reflect.ValueOf(vmAccessWrapper{Profile: vmAccessProfile{Name: "profile"}}))
 	require.NoError(t, err)
 	require.Empty(t, out.String())
 
-	hiddenLookup := cachedPropertyLookup(reflect.TypeOf(vmFastPropertyUser{}), "hidden")
+	hiddenLookup := cachedPropertyLookup(reflect.TypeFor[vmFastPropertyUser](), "hidden")
 	err = renderFastStructLoopWriterOps(&strings.Builder{}, ctx, bindings, &fastStructLoopRenderState{}, nil, []fastStructLoopWriterOp{{
 		kind:       fastStructLoopWriterField,
 		name:       "hidden",
@@ -818,14 +818,14 @@ func Test_VM_Fast_Struct_Loop_Method_Call_And_Reflect_Edges(t *testing.T) {
 	require.NoError(t, writeFastLoopMethodCall(&strings.Builder{}, ctx, &fastLoopMethodCallPlan{
 		method: compiler.FastPathStep{Value: "Echo", Receiver: "record", Full: "record.Echo", Line: 3},
 		call:   compiler.FastPathStep{Value: "Echo", Line: 3},
-		lookup: cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "Echo"),
+		lookup: cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "Echo"),
 	}, reflect.Value{}))
 
 	var out strings.Builder
 	valueMethod := &fastLoopMethodCallPlan{
 		method: compiler.FastPathStep{Value: "Echo", Receiver: "record", Full: "record.Echo", Line: 4},
 		call:   compiler.FastPathStep{Value: "Echo", Line: 4},
-		lookup: cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "Echo"),
+		lookup: cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "Echo"),
 	}
 	require.NoError(t, writeFastLoopMethodCall(&out, ctx, valueMethod, item))
 	require.Equal(t, "&lt;bot&gt;!", out.String())
@@ -834,19 +834,19 @@ func Test_VM_Fast_Struct_Loop_Method_Call_And_Reflect_Edges(t *testing.T) {
 	pointerMethod := &fastLoopMethodCallPlan{
 		method: compiler.FastPathStep{Value: "PointerEcho", Receiver: "record", Full: "record.PointerEcho", Line: 5},
 		call:   compiler.FastPathStep{Value: "PointerEcho", Line: 5},
-		lookup: cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "PointerEcho"),
+		lookup: cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "PointerEcho"),
 	}
 	require.NoError(t, writeFastLoopMethodCall(&out, ctx, pointerMethod, item))
 	require.Equal(t, "&lt;bot&gt;?", out.String())
 
 	addressable := reflect.ValueOf(&vmStructLoopRecord{Name: "addr"}).Elem()
-	method, ok := fastBoundMethodValue(addressable, cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "PointerEcho"))
+	method, ok := fastBoundMethodValue(addressable, cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "PointerEcho"))
 	require.True(t, ok)
 	results := method.Call(nil)
 	require.Len(t, results, 1)
 	require.Equal(t, "addr?", results[0].Interface())
 
-	_, ok = fastBoundMethodValue(reflect.Value{}, cachedPropertyLookup(reflect.TypeOf(vmStructLoopRecord{}), "Echo"))
+	_, ok = fastBoundMethodValue(reflect.Value{}, cachedPropertyLookup(reflect.TypeFor[vmStructLoopRecord](), "Echo"))
 	require.False(t, ok)
 	_, ok = fastBoundMethodValue(item, propertyLookup{kind: propertyLookupMissing})
 	require.False(t, ok)
@@ -886,7 +886,7 @@ func Test_VM_Fast_Struct_Loop_Method_Call_And_Reflect_Edges(t *testing.T) {
 		Path: []compiler.FastPathStep{
 			{Kind: compiler.FastPathStepProperty, Value: "Child", Receiver: "user", Full: "user.Child", Line: 9},
 		},
-	}, reflect.TypeOf(vmFastPropertyUser{}))
+	}, reflect.TypeFor[vmFastPropertyUser]())
 	require.True(t, ok)
 	value, ok, err := evalFastAccessChainReflectValue(fieldChain, reflect.ValueOf(vmFastPropertyUser{}), ctx)
 	require.NoError(t, err)
@@ -899,7 +899,7 @@ func Test_VM_Fast_Struct_Loop_Method_Call_And_Reflect_Edges(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Builder_Edge_Branches(t *testing.T) {
-	elemType := reflect.TypeOf(vmStructLoopRecord{})
+	elemType := reflect.TypeFor[vmStructLoopRecord]()
 
 	writerPlan, ok := buildFastStructLoopWriterPlan(nil, elemType)
 	require.False(t, ok)
@@ -1053,7 +1053,7 @@ func Test_VM_Fast_Struct_Field_Loop_Render_And_Cache_Branches(t *testing.T) {
 	ctx := plush.NewContext()
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{}, ctx)
 	iter := reflect.ValueOf([]vmStructLoopRecord{{Name: "<bot>"}, {Name: "fry"}})
-	elemType := reflect.TypeOf(vmStructLoopRecord{})
+	elemType := reflect.TypeFor[vmStructLoopRecord]()
 	var out strings.Builder
 
 	handled, err := renderFastStructFieldLoop(&out, ctx, bindings, nil, iter)

@@ -225,7 +225,7 @@ func Benchmark_VM_Fast_Nested_Binding_Scopes(b *testing.B) {
 
 func fastNestedBindingScopeBenchmarkSource(bindingCount int) string {
 	var source strings.Builder
-	for i := 0; i < bindingCount; i++ {
+	for i := range bindingCount {
 		source.WriteString(`<% let binding`)
 		source.WriteString(strconv.Itoa(i))
 		source.WriteString(` = "value" %>`)

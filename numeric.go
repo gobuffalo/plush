@@ -49,7 +49,7 @@ func numericValueFromGo(value interface{}) (numericValue, bool) {
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
 		return numericValue{kind: numericUnsigned, u: rv.Uint()}, true
 	case reflect.Float32, reflect.Float64:
-		return numericValue{kind: numericFloat, f: rv.Convert(reflect.TypeOf(float64(0))).Float()}, true
+		return numericValue{kind: numericFloat, f: rv.Convert(reflect.TypeFor[float64]()).Float()}, true
 	default:
 		return numericValue{}, false
 	}

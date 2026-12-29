@@ -3,6 +3,7 @@ package plush_test
 import (
 	"fmt"
 	"html/template"
+	"maps"
 	"strings"
 	"sync"
 	"testing"
@@ -36,9 +37,7 @@ func paritySlotContext(values map[string]interface{}) contextFactory {
 				return len(records)
 			},
 		}
-		for name, value := range values {
-			data[name] = value
-		}
+		maps.Copy(data, values)
 		return rootplush.NewContextWith(data)
 	}
 }
@@ -144,7 +143,7 @@ func Test_Parity_Generic_VM_Many_Disjoint_Local_Names_Keep_Their_Slots(t *testin
 
 	var expected strings.Builder
 	expected.WriteString("Second|")
-	for i := 0; i < 24; i++ {
+	for i := range 24 {
 		name := fmt.Sprintf("later%02d", i)
 		value := fmt.Sprintf("L%02d", i)
 		fmt.Fprintf(&input, `<%%= if (true) { %%><%% let %s = "%s" %%><%%= %s %%><%% } %%>`, name, value, name)
@@ -330,7 +329,7 @@ func Test_Parity_Generic_VM_Concurrent_Template_Renders_Isolate_Locals(t *testin
 	const workers = 32
 	errs := make(chan error, workers)
 	var wg sync.WaitGroup
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		wg.Add(1)
 		go func(index int) {
 			defer wg.Done()

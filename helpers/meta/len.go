@@ -10,7 +10,7 @@ func Len(v interface{}) int {
 		return 0
 	}
 	rv := reflect.ValueOf(v)
-	for rv.Kind() == reflect.Ptr {
+	for rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return 0
 		}

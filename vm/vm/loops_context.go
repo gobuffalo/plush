@@ -114,7 +114,7 @@ func (vm *VM) executeFor(iterable object.Object, block *object.Closure, keyName,
 	}
 
 	rv := reflect.ValueOf(iter)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return &object.Array{Elements: ret}, nil
 		}
@@ -763,7 +763,7 @@ func (vm *VM) getProperty(obj object.Object, name string, access object.Property
 	}
 
 	rv := reflect.ValueOf(raw)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return vm.push(Null)
 		}
@@ -838,7 +838,7 @@ func (vm *VM) propertyValue(base interface{}, name string, access object.Propert
 	}
 
 	rv := reflect.ValueOf(base)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil, nil
 		}
@@ -1028,7 +1028,7 @@ func fieldByIndex(rt reflect.Type, index []int) (reflect.StructField, bool) {
 	field := reflect.StructField{}
 	current := rt
 	for _, i := range index {
-		if current.Kind() == reflect.Ptr {
+		if current.Kind() == reflect.Pointer {
 			current = current.Elem()
 		}
 		if current.Kind() != reflect.Struct || i < 0 || i >= current.NumField() {
@@ -1041,7 +1041,7 @@ func fieldByIndex(rt reflect.Type, index []int) (reflect.StructField, bool) {
 }
 
 func writeFastField(out *strings.Builder, ctx hctx.Context, field reflect.Value, access object.PropertyAccess, name string, fieldType reflect.Type) (bool, error) {
-	if field.Kind() == reflect.Ptr {
+	if field.Kind() == reflect.Pointer {
 		if field.IsNil() {
 			return true, nil
 		}
@@ -1120,7 +1120,7 @@ func (vm *VM) pushField(field reflect.Value, access object.PropertyAccess, name 
 }
 
 func (vm *VM) fieldValue(field reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
-	if field.Kind() == reflect.Ptr {
+	if field.Kind() == reflect.Pointer {
 		if field.IsNil() {
 			return nil, nil
 		}

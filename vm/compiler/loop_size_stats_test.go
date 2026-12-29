@@ -36,11 +36,11 @@ func Test_LoopSizeStats_ConcurrentObserve(t *testing.T) {
 	const observations = 128
 	start := make(chan struct{})
 	wg.Add(workers)
-	for worker := 0; worker < workers; worker++ {
+	for worker := range workers {
 		go func(offset int) {
 			defer wg.Done()
 			<-start
-			for i := 0; i < observations; i++ {
+			for i := range observations {
 				stats.Observe(80 + offset + i%8)
 			}
 		}(worker)

@@ -358,7 +358,7 @@ func fastOptionalArg(kind optionalArgKind, expected reflect.Type, ctx hctx.Conte
 
 func isNilReflectValue(value reflect.Value) bool {
 	switch value.Kind() {
-	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return value.IsNil()
 	default:
 		return false
@@ -580,7 +580,7 @@ func fastConvertibleValue(value interface{}, expected reflect.Type) (reflect.Val
 	if arg.Type().ConvertibleTo(expected) {
 		return arg.Convert(expected), true
 	}
-	if expected.Kind() == reflect.Ptr {
+	if expected.Kind() == reflect.Pointer {
 		elem := expected.Elem()
 		if arg.Type().AssignableTo(elem) {
 			ptr := reflect.New(elem)
@@ -787,10 +787,7 @@ func (vm *VM) resetChild(cl *object.Closure, args []object.Object, ctx hctx.Cont
 	vm.lastIP = 0
 	vm.halted = false
 	copy(vm.stack, args)
-	vm.sp = cl.Fn.NumLocals
-	if vm.sp < len(args) {
-		vm.sp = len(args)
-	}
+	vm.sp = max(cl.Fn.NumLocals, len(args))
 	vm.markStack()
 }
 
@@ -818,7 +815,7 @@ func (vm *VM) pushClosure(constIndex, numFree int) error {
 	}
 
 	free := make([]object.Object, numFree)
-	for i := 0; i < numFree; i++ {
+	for i := range numFree {
 		free[i] = vm.stack[vm.sp-numFree+i]
 	}
 	vm.sp = vm.sp - numFree
@@ -842,7 +839,7 @@ func (vm *VM) closureFromStack(constIndex, numFree int) (*object.Closure, error)
 	}
 
 	free := make([]object.Object, numFree)
-	for i := 0; i < numFree; i++ {
+	for i := range numFree {
 		free[i] = vm.stack[vm.sp-numFree+i]
 	}
 	vm.sp -= numFree

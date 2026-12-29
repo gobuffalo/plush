@@ -318,8 +318,8 @@ func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
 	budgetMachine.constants = machine.constants
 	require.ErrorContains(t, budgetMachine.assignName(0, &object.String{Value: "blocked"}), "budget")
 
-	head := &propertyInlineCacheEntry{typ: reflect.TypeOf(vmHelperStruct{})}
-	head.next = &propertyInlineCacheEntry{typ: reflect.TypeOf(vmHelperInt32(0))}
+	head := &propertyInlineCacheEntry{typ: reflect.TypeFor[vmHelperStruct]()}
+	head.next = &propertyInlineCacheEntry{typ: reflect.TypeFor[vmHelperInt32]()}
 	require.Nil(t, clonePropertyInlineCache(head, 0))
 	clone := clonePropertyInlineCache(head, 2)
 	require.NotNil(t, clone)
@@ -330,27 +330,27 @@ func Test_VM_Loop_Context_Property_Assignment_And_Cache_Edges(t *testing.T) {
 	require.Nil(t, clone.next.next)
 
 	slot := object.NewInlineCacheSlots(1)
-	lookup := inlinePropertyLookup(&slot[0], reflect.TypeOf(vmHelperStruct{}), "Prop")
+	lookup := inlinePropertyLookup(&slot[0], reflect.TypeFor[vmHelperStruct](), "Prop")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	lookup = inlinePropertyLookup(&slot[0], reflect.TypeOf(vmHelperStruct{}), "Prop")
+	lookup = inlinePropertyLookup(&slot[0], reflect.TypeFor[vmHelperStruct](), "Prop")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	lookup = inlinePropertyLookup(&slot[0], reflect.TypeOf(vmHelperNestedStruct{}), "Child")
+	lookup = inlinePropertyLookup(&slot[0], reflect.TypeFor[vmHelperNestedStruct](), "Child")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	lookup = inlinePropertyLookup(nil, reflect.TypeOf(vmHelperStruct{}), "Prop")
+	lookup = inlinePropertyLookup(nil, reflect.TypeFor[vmHelperStruct](), "Prop")
 	require.Equal(t, propertyLookupField, lookup.kind)
-	require.Nil(t, buildFastPropertyWriter(reflect.TypeOf(vmHelperStruct{}), propertyLookup{kind: propertyLookupField, fieldIndex: []int{99}}))
+	require.Nil(t, buildFastPropertyWriter(reflect.TypeFor[vmHelperStruct](), propertyLookup{kind: propertyLookupField, fieldIndex: []int{99}}))
 
-	field, ok := fieldByIndex(reflect.TypeOf(vmHelperStruct{}), []int{0})
+	field, ok := fieldByIndex(reflect.TypeFor[vmHelperStruct](), []int{0})
 	require.True(t, ok)
 	require.Equal(t, "Prop", field.Name)
-	field, ok = fieldByIndex(reflect.TypeOf(vmHelperNestedStruct{}), []int{0, 0})
+	field, ok = fieldByIndex(reflect.TypeFor[vmHelperNestedStruct](), []int{0, 0})
 	require.True(t, ok)
 	require.Equal(t, "Prop", field.Name)
-	_, ok = fieldByIndex(reflect.TypeOf(1), []int{0})
+	_, ok = fieldByIndex(reflect.TypeFor[int](), []int{0})
 	require.False(t, ok)
-	_, ok = fieldByIndex(reflect.TypeOf(vmHelperStruct{}), nil)
+	_, ok = fieldByIndex(reflect.TypeFor[vmHelperStruct](), nil)
 	require.False(t, ok)
-	_, ok = fieldByIndex(reflect.TypeOf(vmHelperStruct{}), []int{2})
+	_, ok = fieldByIndex(reflect.TypeFor[vmHelperStruct](), []int{2})
 	require.False(t, ok)
 
 	machine = newRuntimeHelperTestVM(plush.NewContext())
@@ -666,7 +666,7 @@ func Test_VM_Fast_Object_And_Optional_Arg_Helpers(t *testing.T) {
 	require.True(t, ok)
 	require.IsType(t, plush.HelperContext{}, value.Interface())
 
-	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeOf((*hctx.HelperContext)(nil)).Elem(), plush.NewContext())
+	value, ok = fastOptionalArg(optionalArgHelperContext, reflect.TypeFor[hctx.HelperContext](), plush.NewContext())
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 

@@ -238,7 +238,7 @@ func isTruthy(obj object.Object) bool {
 			return false
 		}
 		rv := reflect.ValueOf(obj.Value)
-		if rv.Kind() == reflect.Ptr && rv.IsNil() {
+		if rv.Kind() == reflect.Pointer && rv.IsNil() {
 			return false
 		}
 		return true
@@ -259,7 +259,7 @@ func isTruthyFastValue(value interface{}) bool {
 		return value != ""
 	default:
 		rv := reflect.ValueOf(value)
-		if rv.IsValid() && rv.Kind() == reflect.Ptr && rv.IsNil() {
+		if rv.IsValid() && rv.Kind() == reflect.Pointer && rv.IsNil() {
 			return false
 		}
 		return true

@@ -65,7 +65,7 @@ func Test_Parity_Holes_Positions_And_Counts(t *testing.T) {
 
 func Test_Parity_Holes_Many(t *testing.T) {
 	input := ""
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		input += `<%H "x" %>`
 	}
 	compareRender(t, input, holeContext(nil))

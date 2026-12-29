@@ -379,7 +379,7 @@ func Test_VM_Fast_Call_Args_Reset_And_String_Arg_Branches(t *testing.T) {
 	require.Nil(t, nilArgs.Objects())
 
 	args := &fastCallArgs{}
-	for i := 0; i < len(args.inline)+2; i++ {
+	for i := range len(args.inline) + 2 {
 		args.Append(i)
 	}
 	require.Equal(t, len(args.inline)+2, args.Len())

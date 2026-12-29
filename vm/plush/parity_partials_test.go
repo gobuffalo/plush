@@ -107,7 +107,7 @@ func Test_Parity_Partials_Three_Level_Chain_Inherits_Shadowed_Local(t *testing.T
 	require.NoError(t, interpreterErr)
 	require.Equal(t, expected, interpreterOut)
 
-	for render := 0; render < 2; render++ {
+	for range 2 {
 		vmOut, vmErr := renderVMContext(t, input, newContext())
 		require.NoError(t, vmErr)
 		require.Equal(t, expected, vmOut)

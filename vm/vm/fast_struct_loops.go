@@ -843,7 +843,7 @@ func isTruthyFastReflectValue(value reflect.Value) bool {
 		return value.Bool()
 	case reflect.String:
 		return value.Len() != 0
-	case reflect.Ptr:
+	case reflect.Pointer:
 		return !value.IsNil()
 	default:
 		return true
@@ -1210,7 +1210,7 @@ func fastStructLoopElementType(iterType reflect.Type) (reflect.Type, bool) {
 		return nil, false
 	}
 	elemType := iterType.Elem()
-	if elemType.Kind() == reflect.Ptr {
+	if elemType.Kind() == reflect.Pointer {
 		elemType = elemType.Elem()
 	}
 	if elemType.Kind() != reflect.Struct {

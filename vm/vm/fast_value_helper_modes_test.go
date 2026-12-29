@@ -151,7 +151,7 @@ func Test_VM_No_Context_And_Read_Only_Value_Helpers_Write_Bytecode_Output(t *tes
 }
 
 func Test_VM_Fast_Read_Only_Context_Has_No_Binding_Mutation_Methods(t *testing.T) {
-	readOnlyType := reflect.TypeOf((*FastReadOnlyContext)(nil)).Elem()
+	readOnlyType := reflect.TypeFor[FastReadOnlyContext]()
 	for _, method := range []string{"Set", "Update", "New"} {
 		_, ok := readOnlyType.MethodByName(method)
 		require.Falsef(t, ok, "FastReadOnlyContext unexpectedly exposes %s", method)
@@ -191,7 +191,7 @@ func fastValueHelperModeAllocs(t *testing.T, mode fastValueHelperMode) float64 {
 	machine := newRuntimeHelperTestVM(ctx)
 	frame := machine.currentFrame()
 	frame.cl.Fn.LocalNames = make(map[int]string, 12)
-	for index := 0; index < 12; index++ {
+	for index := range 12 {
 		name := "local" + string(rune('a'+index))
 		frame.cl.Fn.LocalNames[index] = name
 		machine.stack[index] = &object.String{Value: name + "-value"}
@@ -272,7 +272,7 @@ func Benchmark_VM_Registered_Fast_Value_Helper_Context_Modes(b *testing.B) {
 			machine := newRuntimeHelperTestVM(ctx)
 			frame := machine.currentFrame()
 			frame.cl.Fn.LocalNames = make(map[int]string, 12)
-			for index := 0; index < 12; index++ {
+			for index := range 12 {
 				name := "local" + string(rune('a'+index))
 				frame.cl.Fn.LocalNames[index] = name
 				machine.stack[index] = &object.String{Value: name + "-value"}

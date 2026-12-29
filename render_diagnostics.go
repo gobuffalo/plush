@@ -2,6 +2,7 @@ package plush
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -667,8 +668,8 @@ func partialOutputHeaderName(name string) string {
 	name = strings.ReplaceAll(name, "\\", "/")
 	pathParts := strings.Split(name, "/")
 	trimmed := false
-	for i := len(pathParts) - 1; i >= 0; i-- {
-		if pathParts[i] == "templates" {
+	for i, pathPart := range slices.Backward(pathParts) {
+		if pathPart == "templates" {
 			name = ".../" + strings.Join(pathParts[i:], "/")
 			trimmed = true
 			break
@@ -705,10 +706,7 @@ func (d RenderDiagnostics) VMHelperCallPathsHeader() string {
 	if stats.HelperCalls == 0 {
 		return ""
 	}
-	unclassified := stats.HelperCalls - stats.HelperDirectCalls - stats.HelperReflectionCalls
-	if unclassified < 0 {
-		unclassified = 0
-	}
+	unclassified := max(stats.HelperCalls-stats.HelperDirectCalls-stats.HelperReflectionCalls, 0)
 	return fmt.Sprintf(
 		"direct-calls=%d;reflection-calls=%d;unclassified-calls=%d;reflection-percent=%.2f;direct-time-ms=%.3f;reflection-time-ms=%.3f;direct-details-dropped=%d;reflection-details-dropped=%d",
 		stats.HelperDirectCalls,

@@ -248,13 +248,11 @@ func Test_Buffalo_Renderer_Copy_Back_Concurrent_Context_Keys(t *testing.T) {
 	errs := make(chan error, workers)
 	start := make(chan struct{})
 
-	for worker := 0; worker < workers; worker++ {
+	for worker := range workers {
 		worker := worker
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			<-start
-			for i := 0; i < iterations; i++ {
+			for i := range iterations {
 				marker := fmt.Sprintf("buffalo_concurrent_marker_%d_%d", worker, i)
 				helper := fmt.Sprintf("buffalo_concurrent_helper_%d_%d", worker, i)
 				data := map[string]interface{}{
@@ -290,7 +288,7 @@ func Test_Buffalo_Renderer_Copy_Back_Concurrent_Context_Keys(t *testing.T) {
 					return
 				}
 			}
-		}()
+		})
 	}
 
 	close(start)
@@ -346,7 +344,7 @@ func Test_Render_Diagnostics_VM_Helper_Call_Path_Details_Are_Bounded(t *testing.
 	ctx := plush.NewContext()
 	plush.EnableRenderVMHotspotDiagnostics(ctx)
 
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		name := fmt.Sprintf("direct-%d", i)
 		plush.AddRenderDiagnosticVMHelperCall(ctx, name, "func() string", plush.RenderVMHelperCallDirect, time.Microsecond)
 		name = fmt.Sprintf("reflection-%d", i)
@@ -603,15 +601,13 @@ func Test_Render_Diagnostics_VM_Hotspots_Concurrent_Update(t *testing.T) {
 	plush.EnableRenderVMHotspotDiagnostics(ctx)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 8; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 50; j++ {
+	for range 8 {
+		wg.Go(func() {
+			for range 50 {
 				plush.AddRenderDiagnosticVMHelperTiming(ctx, "helper", time.Microsecond)
 				plush.AddRenderDiagnosticVMPartialTiming(ctx, "partial", time.Microsecond)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 

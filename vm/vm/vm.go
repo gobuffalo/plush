@@ -139,14 +139,14 @@ var partialOverlayContextPool = sync.Pool{
 var globalsPools sync.Map
 
 var (
-	errorType                  = reflect.TypeOf((*error)(nil)).Elem()
-	stringType                 = reflect.TypeOf("")
-	templateHTMLType           = reflect.TypeOf(template.HTML(""))
+	errorType                  = reflect.TypeFor[error]()
+	stringType                 = reflect.TypeFor[string]()
+	templateHTMLType           = reflect.TypeFor[template.HTML]()
 	boolType                   = reflect.TypeOf(false)
 	emptyInterfaceType         = reflect.TypeOf((*interface{})(nil)).Elem()
-	objectInterfaceType        = reflect.TypeOf((*object.Object)(nil)).Elem()
-	plushHelperContextType     = reflect.TypeOf(plush.HelperContext{})
-	hctxHelperContextInterface = reflect.TypeOf((*hctx.HelperContext)(nil)).Elem()
+	objectInterfaceType        = reflect.TypeFor[object.Object]()
+	plushHelperContextType     = reflect.TypeFor[plush.HelperContext]()
+	hctxHelperContextInterface = reflect.TypeFor[hctx.HelperContext]()
 	emptyMapType               = reflect.TypeOf(map[string]interface{}{})
 	callPlanCache              sync.Map
 	propertyLookupCache        sync.Map

@@ -128,13 +128,13 @@ func Test_Prepare_Fast_Binding_Sync_Plan_Identifies_Outer_Assignment_Shadowed_La
 }
 
 func Test_Fast_Binding_Sync_Classifies_Every_Segment_Kind(t *testing.T) {
-	for kind := FastRenderSegmentStatic; kind < fastRenderSegmentKindCount; kind++ {
+	for kind := range fastRenderSegmentKindCount {
 		require.NotEqualf(t, fastBindingEffectUnknown, fastRenderSegmentBindingEffect(kind), "segment kind %d is not classified", kind)
 	}
 }
 
 func Test_Fast_Binding_Sync_Classifies_Every_Loop_Part_Kind(t *testing.T) {
-	for kind := FastLoopPartStatic; kind < fastLoopPartKindCount; kind++ {
+	for kind := range fastLoopPartKindCount {
 		require.NotEqualf(t, fastBindingEffectUnknown, fastLoopPartBindingEffect(kind), "loop-part kind %d is not classified", kind)
 	}
 }
@@ -172,7 +172,7 @@ func Test_Fast_Binding_Sync_Metadata_Is_Bounded_For_Deeply_Nested_Plans(t *testi
 	const depth = 64
 
 	var nested *FastLoopPlan
-	for index := 0; index < depth; index++ {
+	for index := range depth {
 		parts := []FastLoopPart{{
 			Kind:      FastLoopPartAssign,
 			NameIndex: index,

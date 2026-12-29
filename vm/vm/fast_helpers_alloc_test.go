@@ -134,7 +134,6 @@ func TestFastArgsTypedAccessorsMatchLegacyConversions(t *testing.T) {
 	}
 
 	for index, raw := range values {
-		index, raw := index, raw
 		t.Run(fmt.Sprintf("%02d_%T", index, raw), func(t *testing.T) {
 			args := newFastArgsForTest(raw)
 

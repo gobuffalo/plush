@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -703,24 +704,14 @@ func fastPartialDataCanDirect(plan *fastPartialDataBindingPlan) bool {
 	if plan == nil {
 		return false
 	}
-	for _, key := range plan.keys {
-		if fastPartialSpecialBindingName(key) {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(plan.keys, fastPartialSpecialBindingName)
 }
 
 func fastPartialRenderPlanCanDirect(plan *compiler.FastRenderPlan) bool {
 	if plan == nil {
 		return false
 	}
-	for _, name := range plan.Bindings {
-		if fastPartialSpecialBindingName(name) {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(plan.Bindings, fastPartialSpecialBindingName)
 }
 
 func fastPartialSpecialBindingName(name string) bool {

@@ -43,13 +43,13 @@ const partialFormDocumentSource = `<%= if (document) { %>
 <% } else { %>empty<% } %>`
 
 func newPartialFormDocumentContext(partialName, source, formName string) *plush.Context {
-	values := map[string]interface{}{
+	values := map[string]any{
 		"document": &partialFormDocument{Rows: []partialFormRow{
 			{ID: "first", Icon: "/first.png", Name: "First", Tags: []string{"Alpha", "Beta"}, Rank: 1, Mode: "first-mode", Enabled: true},
 			{ID: "second", Name: "Second", Tags: []string{"Gamma"}, Rank: 2, Mode: "second-mode", Enabled: true},
 		}},
 		"documentPath": func() string { return "/document" },
-		"rowPath": func(data map[string]interface{}) string {
+		"rowPath": func(data map[string]any) string {
 			return "/rows/" + fmt.Sprint(data["id"])
 		},
 		"iconTag": func(source string) template.HTML {
@@ -127,8 +127,8 @@ func Test_VM_Partial_Fallback_Diagnostics_Classify_Block_And_Inherited_Partials(
 	previousFallback := plush.SetVMGenericFallback(true)
 	defer plush.SetVMGenericFallback(previousFallback)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"wrap": func(_ map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+	ctx := plush.NewContextWith(map[string]any{
+		"wrap": func(_ map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			return template.HTML(body), err
 		},
@@ -217,7 +217,7 @@ func Test_VM_Form_Partial_Error_Uses_Inner_Block_Line(t *testing.T) {
 		Name    string
 		Enabled bool
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"rows": []row{{Name: "First", Enabled: true}},
 		"form": func(_ tags.Options, help hctx.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
@@ -265,7 +265,7 @@ func Test_VM_Partial_Fallback_Diagnostics_Classify_Generic_Bytecode(t *testing.T
 
 	previousFallback := plush.SetVMGenericFallback(true)
 	defer plush.SetVMGenericFallback(previousFallback)
-	disabledCtx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	disabledCtx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	disabledOut, err := renderInterpreterPartial(`<%= name %>`, disabledCtx, "disabled.plush", tmpl.bytecode)
 	require.NoError(t, err)
 	require.Equal(t, "Mido", disabledOut)
@@ -273,7 +273,7 @@ func Test_VM_Partial_Fallback_Diagnostics_Classify_Generic_Bytecode(t *testing.T
 	require.True(t, ok)
 	require.Zero(t, disabledDiagnostics.PartialFallbacks.Calls)
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	plush.EnableRenderPartialFallbackDiagnostics(ctx)
 
 	out, err := renderInterpreterPartial(`<%= name %>`, ctx, "legacy.plush", tmpl.bytecode)

@@ -18,50 +18,50 @@ import (
 func Test_Parity_Root_Plush_Render_Cases(t *testing.T) {
 	compareRender(t, `<p>Hi</p>`, emptyContext)
 	compareRender(t, `<p><%= "mark" %></p>`, emptyContext)
-	compareRender(t, `<p><%= name %></p>`, contextWith(map[string]interface{}{"name": "Mark"}))
+	compareRender(t, `<p><%= name %></p>`, contextWith(map[string]any{"name": "Mark"}))
 	compareBothRenderError(t, `<p><%= name %></p>`, emptyContext)
 	compareRender(t, `<% let add = fn(x) { return x + 2; }; %><%= add(2) %>`, emptyContext)
 }
 
 func Test_Parity_Root_Variadic_Helper_Cases(t *testing.T) {
-	compareRender(t, `<%= foo(1, 2, 3) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= foo(1, 2, 3) %>`, contextWith(map[string]any{
 		"foo": func(args ...int) int { return len(args) },
 	}))
-	compareRender(t, `<%= foo("hello") %>`, contextWith(map[string]interface{}{
-		"foo": func(s string, args ...interface{}) string { return s },
+	compareRender(t, `<%= foo("hello") %>`, contextWith(map[string]any{
+		"foo": func(s string, args ...any) string { return s },
 	}))
-	compareRender(t, `<%= foo() %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= foo() %>`, contextWith(map[string]any{
 		"foo": func(args ...int) int { return len(args) },
 	}))
-	compareRender(t, `<%= foo(1) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= foo(1) %>`, contextWith(map[string]any{
 		"foo": func(a int, args ...int) int { return a + len(args) },
 	}))
-	compareExactRenderError(t, `<%= foo(1, 2, "test") %>`, contextWith(map[string]interface{}{
+	compareExactRenderError(t, `<%= foo(1, 2, "test") %>`, contextWith(map[string]any{
 		"foo": func(args ...int) int { return len(args) },
 	}))
 }
 
 func Test_Parity_Root_Hash_Index_Cases(t *testing.T) {
-	compareRender(t, `<%= m["first"]%>`, contextWith(map[string]interface{}{
-		"m": map[interface{}]bool{"first": true},
+	compareRender(t, `<%= m["first"]%>`, contextWith(map[string]any{
+		"m": map[any]bool{"first": true},
 	}))
-	compareExactRenderError(t, `<%= m["first"]%>`, contextWith(map[string]interface{}{
+	compareExactRenderError(t, `<%= m["first"]%>`, contextWith(map[string]any{
 		"m": map[int]bool{0: true},
 	}))
-	compareRender(t, `<%= m["first"] + " " + m["last"] %>|<%= a[0+1] %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= m["first"] + " " + m["last"] %>|<%= a[0+1] %>`, contextWith(map[string]any{
 		"m": map[string]string{"first": "Mark", "last": "Bates"},
 		"a": []string{"john", "paul"},
 	}))
-	compareRender(t, `<%= m["a"] %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= m["a"] %>`, contextWith(map[string]any{
 		"m": map[string]string{"a": "A"},
 	}))
-	compareRender(t, `<%= m.MyMap[key] %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= m.MyMap[key] %>`, contextWith(map[string]any{
 		"m": struct {
 			MyMap map[string]string
 		}{MyMap: map[string]string{"a": "A"}},
 		"key": "a",
 	}))
-	compareRender(t, `<%= debug(m.MyMap[key]) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= debug(m.MyMap[key]) %>`, contextWith(map[string]any{
 		"m": struct {
 			MyMap map[string]string
 		}{MyMap: map[string]string{"a": "A"}},
@@ -119,7 +119,7 @@ func Test_Parity_Root_If_Condition_Table(t *testing.T) {
 
 func Test_Parity_Root_Condition_Only_Table(t *testing.T) {
 	ctxEmpty := emptyContext
-	ctxWithPaths := contextWith(map[string]interface{}{"paths": "route"})
+	ctxWithPaths := contextWith(map[string]any{"paths": "route"})
 
 	tests := []struct {
 		name    string
@@ -159,17 +159,17 @@ func Test_Parity_Root_If_Scope_And_Else_If_Cases(t *testing.T) {
 	input := `<p><%= if (state == "foo") { %>hi foo<% } else if (state == "bar") { %>hi bar<% } else if (state == "fizz") { %>hi fizz<% } else { %>hi buzz<% } %></p>`
 	for _, state := range []string{"foo", "bar", "fizz", "buzz"} {
 		t.Run("state_"+state, func(t *testing.T) {
-			compareRender(t, input, contextWith(map[string]interface{}{"state": state}))
+			compareRender(t, input, contextWith(map[string]any{"state": state}))
 		})
 	}
 
 	stringTruthy := `<p><%= if (username && username != "") { return "hi" } else { return "bye" } %></p>`
-	compareRender(t, stringTruthy, contextWith(map[string]interface{}{"username": ""}))
-	compareRender(t, stringTruthy, contextWith(map[string]interface{}{"username": "foo"}))
+	compareRender(t, stringTruthy, contextWith(map[string]any{"username": ""}))
+	compareRender(t, stringTruthy, contextWith(map[string]any{"username": "foo"}))
 
 	updateInput := `<p><%= if (username && username != "") { username = "hi" } else { username= "bye" } %><%= username %></p>`
-	compareRender(t, updateInput, contextWith(map[string]interface{}{"username": ""}))
-	compareRender(t, updateInput, contextWith(map[string]interface{}{"username": "foo"}))
+	compareRender(t, updateInput, contextWith(map[string]any{"username": ""}))
+	compareRender(t, updateInput, contextWith(map[string]any{"username": "foo"}))
 	compareExactRenderError(t, updateInput, emptyContext)
 
 	compareRender(t, `<p><% let username = "Hello World" %><%= if (username && username != "") {
@@ -201,7 +201,7 @@ func Test_Parity_Root_If_Scope_And_Else_If_Cases(t *testing.T) {
 		username = "1"
 	 }%><%= username %></p>`, emptyContext)
 
-	compareRender(t, `<%= if ( paths == "route" || (page && page.PageTitle != "cafe") || paths == "route") { %>hi<%} %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= if ( paths == "route" || (page && page.PageTitle != "cafe") || paths == "route") { %>hi<%} %>`, contextWith(map[string]any{
 		"path":  "route",
 		"paths": "route",
 	}))
@@ -215,7 +215,7 @@ func Test_Parity_Root_Variable_Assignment_Index_And_Append_Cases(t *testing.T) {
       <% foo = "baz" %>
     <% } %>
   <% } %>
-<% } %>`, contextWith(map[string]interface{}{
+<% } %>`, contextWith(map[string]any{
 		"myArray": []string{"a", "b"},
 	}))
 
@@ -250,68 +250,68 @@ func Test_Parity_Root_Variable_Assignment_Index_And_Append_Cases(t *testing.T) {
 	type item struct {
 		P string
 	}
-	compareBothRenderError(t, `<p><% let a = myArray %></p><% a[0] = "HELLO WORLD" %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<p><% let a = myArray %></p><% a[0] = "HELLO WORLD" %>`, contextWith(map[string]any{
 		"myArray": []item{{P: "t"}},
 	}))
-	compareRender(t, `<p><% let a = myArray %></p><% a[0] = "HELLO WORLD" %>`, contextWith(map[string]interface{}{
-		"myArray": []interface{}{item{P: "t"}, item{P: "g"}},
+	compareRender(t, `<p><% let a = myArray %></p><% a[0] = "HELLO WORLD" %>`, contextWith(map[string]any{
+		"myArray": []any{item{P: "t"}, item{P: "g"}},
 	}))
-	compareBothRenderError(t, `<% let a = myArray %><% a = a + 1 %><%= a %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<% let a = myArray %><% a = a + 1 %><%= a %>`, contextWith(map[string]any{
 		"myArray": []string{"a", "b"},
 	}))
-	compareRender(t, `<% let a = myArray %><% a = a + 1 %><%= a %>`, contextWith(map[string]interface{}{
-		"myArray": []interface{}{"a", "b"},
+	compareRender(t, `<% let a = myArray %><% a = a + 1 %><%= a %>`, contextWith(map[string]any{
+		"myArray": []any{"a", "b"},
 	}))
 }
 
 func Test_Parity_Root_Function_Call_And_Block_Cases(t *testing.T) {
-	compareRender(t, `<p><%= f() %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p><%= f() %></p>`, contextWith(map[string]any{
 		"f": func() string { return "hi!" },
 	}))
-	compareRender(t, `<p><%= f("mark") %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p><%= f("mark") %></p>`, contextWith(map[string]any{
 		"f": func(s string) string { return fmt.Sprintf("hi %s!", s) },
 	}))
-	compareRender(t, `<p><%= f(name) %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p><%= f(name) %></p>`, contextWith(map[string]any{
 		"f":    func(s string) string { return fmt.Sprintf("hi %s!", s) },
 		"name": "mark",
 	}))
-	compareRender(t, `<p><%= f({name: name}) %></p>`, contextWith(map[string]interface{}{
-		"f":    func(m map[string]interface{}) string { return fmt.Sprintf("hi %s!", m["name"]) },
+	compareRender(t, `<p><%= f({name: name}) %></p>`, contextWith(map[string]any{
+		"f":    func(m map[string]any) string { return fmt.Sprintf("hi %s!", m["name"]) },
 		"name": "mark",
 	}))
-	compareBothRenderError(t, `<p><%= f({name: name) %></p>`, contextWith(map[string]interface{}{
-		"f":    func(m map[string]interface{}) string { return fmt.Sprintf("hi %s!", m["name"]) },
+	compareBothRenderError(t, `<p><%= f({name: name) %></p>`, contextWith(map[string]any{
+		"f":    func(m map[string]any) string { return fmt.Sprintf("hi %s!", m["name"]) },
 		"name": "mark",
 	}))
-	compareExactRenderError(t, `<p><%= f() %></p>`, contextWith(map[string]interface{}{
+	compareExactRenderError(t, `<p><%= f() %></p>`, contextWith(map[string]any{
 		"f": func() (string, error) { return "hi!", errors.New("oops") },
 	}))
-	compareRender(t, `<p><%= f() { %>hello<% } %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p><%= f() { %>hello<% } %></p>`, contextWith(map[string]any{
 		"f": func(h rootplush.HelperContext) string {
 			s, _ := h.Block()
 			return s
 		},
 	}))
-	compareRender(t, `<p><% let i = "hello-world" %><%= f() { i = "bye" } %><%= i %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p><% let i = "hello-world" %><%= f() { i = "bye" } %><%= i %></p>`, contextWith(map[string]any{
 		"f": func(h rootplush.HelperContext) string {
 			s, _ := h.Block()
 			return s
 		},
 	}))
-	compareBothRenderError(t, `<p><%= f() { let i = "hello-world" } %><%= i %></p>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<p><%= f() { let i = "hello-world" } %><%= i %></p>`, contextWith(map[string]any{
 		"f": func(h rootplush.HelperContext) string {
 			s, _ := h.Block()
 			return s
 		},
 	}))
-	compareRender(t, `<%= foo() %>|<%= bar({a: "A"}) %>`, contextWith(map[string]interface{}{
-		"foo": func(opts map[string]interface{}, help rootplush.HelperContext) string { return "foo" },
-		"bar": func(opts map[string]interface{}) string { return opts["a"].(string) },
+	compareRender(t, `<%= foo() %>|<%= bar({a: "A"}) %>`, contextWith(map[string]any{
+		"foo": func(opts map[string]any, help rootplush.HelperContext) string { return "foo" },
+		"bar": func(opts map[string]any) string { return opts["a"].(string) },
 	}))
 }
 
 func Test_Parity_Root_Helper_Block_With_Data_Cases(t *testing.T) {
-	type data map[string]interface{}
+	type data map[string]any
 	tests := []struct {
 		name string
 		in   string
@@ -323,7 +323,7 @@ func Test_Parity_Root_Helper_Block_With_Data_Cases(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			factory := contextWith(map[string]interface{}{
+			factory := contextWith(map[string]any{
 				"name": "unknown",
 				"bar":  "BAR",
 				"foo": func(d data, help rootplush.HelperContext) (string, error) {
@@ -354,8 +354,8 @@ func Test_Parity_Root_For_Cases(t *testing.T) {
 	}{
 		{input: `<% for (i,v) in ["a", "b", "c"] {return v} %>`, factory: emptyContext},
 		{input: `<% let varTest = "" %><% for (i,v) in ["a", "b", "c"] {varTest =  v} %><%= varTest %>`, factory: emptyContext},
-		{input: `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %> <%= k %>`, factory: contextWith(map[string]interface{}{"myMap": map[string]string{"a": "A"}}), wantError: true},
-		{input: `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %> <%= v %>`, factory: contextWith(map[string]interface{}{"myMap": map[string]string{"a": "A"}}), wantError: true},
+		{input: `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %> <%= k %>`, factory: contextWith(map[string]any{"myMap": map[string]string{"a": "A"}}), wantError: true},
+		{input: `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %> <%= v %>`, factory: contextWith(map[string]any{"myMap": map[string]string{"a": "A"}}), wantError: true},
 		{input: `<%= for (i,v) in ["a", "b", "c"] {return v} %>`, factory: emptyContext},
 		{input: `<%= for (i,v) in [1, 2, 3,4,5,6,7,8,9,10] {
 		continue
@@ -386,7 +386,7 @@ func Test_Parity_Root_For_Cases(t *testing.T) {
 	}
 
 	mapLoop := `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %>`
-	factory := contextWith(map[string]interface{}{
+	factory := contextWith(map[string]any{
 		"myMap": map[string]string{"a": "A", "b": "B"},
 	})
 	interpreterOut, interpreterErr := renderInterpreter(mapLoop, factory)
@@ -466,7 +466,7 @@ func Test_Parity_Root_Struct_Edge_Cases(t *testing.T) {
 	for p := first; p != nil; p = p.Next {
 		p := p
 		t.Run(fmt.Sprintf("list_%d", p.N), func(t *testing.T) {
-			compareRender(t, input, contextWith(map[string]interface{}{"p": p}))
+			compareRender(t, input, contextWith(map[string]any{"p": p}))
 		})
 	}
 
@@ -474,11 +474,11 @@ func Test_Parity_Root_Struct_Edge_Cases(t *testing.T) {
 		Name  string
 		Image *string
 	}
-	compareRender(t, `<%= user.Name %>: <%= user.Image %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= user.Name %>: <%= user.Image %>`, contextWith(map[string]any{
 		"user": imageUser{Name: "Garn Clapstick"},
 	}))
 	image := "bicep.png"
-	compareRender(t, `<%= user.Name %>: <%= user.Image %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= user.Name %>: <%= user.Image %>`, contextWith(map[string]any{
 		"user": imageUser{Name: "Scrinch Archipeligo", Image: &image},
 	}))
 
@@ -486,7 +486,7 @@ func Test_Parity_Root_Struct_Edge_Cases(t *testing.T) {
 		born time.Time
 	}
 	funcPerson := bornPerson{born: time.Date(1993, time.January, 11, 0, 0, 0, 0, time.UTC)}
-	compareRender(t, `<%= nour.GetBorn().Format("Jan 2, 2006") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= nour.GetBorn().Format("Jan 2, 2006") %>`, contextWith(map[string]any{
 		"nour": rootParityBornPerson(funcPerson),
 	}))
 }
@@ -506,14 +506,14 @@ func Test_Parity_Root_Quote_And_Error_Type_Cases(t *testing.T) {
 		`<%= title("Running Migrations) %>(default "./migrations")`,
 	} {
 		t.Run(input, func(t *testing.T) {
-			compareBothRenderError(t, input, contextWith(map[string]interface{}{
+			compareBothRenderError(t, input, contextWith(map[string]any{
 				"foo":   func(string) {},
 				"title": func(string) string { return "" },
 			}))
 		})
 	}
 
-	ctxFactory := contextWith(map[string]interface{}{
+	ctxFactory := contextWith(map[string]any{
 		"sqlError": func() error {
 			return sql.ErrNoRows
 		},
@@ -546,16 +546,16 @@ x(fn() {
 })`
 
 	rootBuffer := &bytes.Buffer{}
-	rootCtx := rootplush.NewContextWith(map[string]interface{}{
-		"out": func(i interface{}) {
+	rootCtx := rootplush.NewContextWith(map[string]any{
+		"out": func(i any) {
 			rootBuffer.WriteString(fmt.Sprint(i))
 		},
 	})
 	require.NoError(t, rootplush.RunScript(script, rootCtx))
 
 	vmBuffer := &bytes.Buffer{}
-	vmCtx := rootplush.NewContextWith(map[string]interface{}{
-		"out": func(i interface{}) {
+	vmCtx := rootplush.NewContextWith(map[string]any{
+		"out": func(i any) {
 			vmBuffer.WriteString(fmt.Sprint(i))
 		},
 	})
@@ -584,7 +584,7 @@ func Test_Parity_Root_Backtick_And_Quote_Helper_Case(t *testing.T) {
 	 WHERE (papers.doc_status = ANY (ARRAY[1, 3])) AND papers.status = 1
    WITH DATA` + "`) %>"
 
-	compareRender(t, input, contextWith(map[string]interface{}{
+	compareRender(t, input, contextWith(map[string]any{
 		"raw": func(arg string) template.HTML {
 			return template.HTML(arg)
 		},

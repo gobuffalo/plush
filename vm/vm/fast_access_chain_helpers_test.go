@@ -329,7 +329,7 @@ func Test_VM_Fast_Access_Chain_Plan_Value_And_Output_Edges(t *testing.T) {
 }
 
 func Test_VM_Fast_Top_Level_Access_Chain_Output_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": vmAccessUser{
 			Profile: &vmAccessProfile{Name: "<mido>"},
 			Friends: []vmAccessProfile{{Name: "<amy>"}},

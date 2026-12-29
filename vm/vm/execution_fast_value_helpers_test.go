@@ -95,10 +95,10 @@ func Test_VM_Execute_Arithmetic_And_Native_Slice_Edge_Branches(t *testing.T) {
 	require.Equal(t, []string{"a", ""}, object.ToGo(machine.pop()))
 
 	machine = newRuntimeHelperTestVM(plush.NewContext())
-	handled, err = machine.executeNativeSliceAppend(&object.Native{Value: []interface{}{"a"}}, object.NullObject)
+	handled, err = machine.executeNativeSliceAppend(&object.Native{Value: []any{"a"}}, object.NullObject)
 	require.NoError(t, err)
 	require.True(t, handled)
-	require.Equal(t, []interface{}{"a", nil}, object.ToGo(machine.pop()))
+	require.Equal(t, []any{"a", nil}, object.ToGo(machine.pop()))
 
 	machine = newRuntimeHelperTestVM(plush.NewContext())
 	handled, err = machine.executeNativeSliceAppend(&object.Native{Value: []string{}}, &object.Integer{Value: 1})
@@ -131,7 +131,7 @@ func Test_VM_Execute_Arithmetic_And_Native_Slice_Edge_Branches(t *testing.T) {
 }
 
 func Test_VM_Write_Fast_Value_Plan_Output_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": vmFastPropertyUser{Name: "<mido>"},
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"user"}}, ctx)

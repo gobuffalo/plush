@@ -6,13 +6,13 @@ import (
 )
 
 func Test_Parity_Basic_HTML_And_Interpolation(t *testing.T) {
-	compareRender(t, `<p>Hello <%= name %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p>Hello <%= name %></p>`, contextWith(map[string]any{
 		"name": "mark",
 	}))
 }
 
 func Test_Parity_Basic_Spacing_And_Show_No_Show(t *testing.T) {
-	compareRender(t, `<%= greet %> <%= name %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= greet %> <%= name %>`, contextWith(map[string]any{
 		"greet": "hi",
 		"name":  "mark",
 	}))
@@ -20,13 +20,13 @@ func Test_Parity_Basic_Spacing_And_Show_No_Show(t *testing.T) {
 }
 
 func Test_Parity_Basic_Escaping(t *testing.T) {
-	compareRender(t, `<%= html %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= html %>`, contextWith(map[string]any{
 		"html": `<strong>safe?</strong>`,
 	}))
 }
 
 func Test_Parity_Basic_HTML_Escape_Helpers(t *testing.T) {
-	compareRender(t, `<%= escapedHTML() %>|<%= unescapedHTML() %>|<%= raw("<b>unsafe</b>") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= escapedHTML() %>|<%= unescapedHTML() %>|<%= raw("<b>unsafe</b>") %>`, contextWith(map[string]any{
 		"escapedHTML": func() string {
 			return "<b>unsafe</b>"
 		},

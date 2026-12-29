@@ -5,7 +5,7 @@ import (
 )
 
 // Len returns the length of v
-func Len(v interface{}) int {
+func Len(v any) int {
 	if v == nil {
 		return 0
 	}

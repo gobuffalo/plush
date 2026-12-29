@@ -19,11 +19,11 @@ var ErrFastUnsupported = errors.New("fast write unsupported")
 
 var errFastWriteUnsupported = ErrFastUnsupported
 
-type writeFastInvoker func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error
-type writeFastBuilderInvoker func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error
-type valueFastInvoker func(name string, raw interface{}, args *fastCallArgs) (interface{}, error)
-type contextualValueFastInvoker func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error)
-type fastStructLoopDirectCallWriter func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error)
+type writeFastInvoker func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error
+type writeFastBuilderInvoker func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error
+type valueFastInvoker func(name string, raw any, args *fastCallArgs) (any, error)
+type contextualValueFastInvoker func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error)
+type fastStructLoopDirectCallWriter func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error)
 type FastHelperFunc func(FastWriter, FastArgs) error
 
 // FastNoContextValueHelperFunc is a fast value helper that cannot access the
@@ -33,7 +33,7 @@ type FastHelperFunc func(FastWriter, FastArgs) error
 // Unlike FastValueHelperFunc, the VM does not create a scoped helper context,
 // copy frame locals into that context, or synchronize bindings after the call.
 // The normal helper must still be registered for ErrFastUnsupported fallback.
-type FastNoContextValueHelperFunc func(FastArgs) (interface{}, error)
+type FastNoContextValueHelperFunc func(FastArgs) (any, error)
 
 // FastReadOnlyContext exposes binding lookup without Set, Update, or New.
 // It is valid only for the duration of a FastReadOnlyValueHelperFunc call and
@@ -58,13 +58,13 @@ type FastReadOnlyContext interface {
 // This is shallow read-only access. The helper must not mutate maps, slices,
 // pointers, arrays containing references, or objects obtained from the context;
 // see FastReadOnlyContext.
-type FastReadOnlyValueHelperFunc func(FastReadOnlyContext, FastArgs) (interface{}, error)
+type FastReadOnlyValueHelperFunc func(FastReadOnlyContext, FastArgs) (any, error)
 
 // FastValueHelperFunc receives a context that is valid only for the duration
 // of the helper call. Helpers must not retain the context after returning. It
 // is the existing full read/write mode: binding changes are synchronized back
 // into the VM after a successful helper call.
-type FastValueHelperFunc func(hctx.Context, FastArgs) (interface{}, error)
+type FastValueHelperFunc func(hctx.Context, FastArgs) (any, error)
 
 type fastValueHelperMode uint8
 
@@ -181,7 +181,7 @@ func fastHelperRegistryForContext(ctx hctx.Context, create bool) *fastHelperRegi
 	if ctx == nil {
 		return nil
 	}
-	var value interface{}
+	var value any
 	if lookup, ok := ctx.(contextLookup); ok {
 		value, _ = lookup.Lookup(vmFastHelpersKey)
 	} else {
@@ -257,14 +257,14 @@ func writeRegisteredFastHelperNamed(out *strings.Builder, ctx hctx.Context, name
 	return handled, err
 }
 
-func callRegisteredFastValueHelper(ctx hctx.Context, name string, helper FastValueHelperFunc, args *fastCallArgs, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (interface{}, bool, error) {
+func callRegisteredFastValueHelper(ctx hctx.Context, name string, helper FastValueHelperFunc, args *fastCallArgs, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (any, bool, error) {
 	return callRegisteredFastValueHelperRegistration(ctx, name, fastValueHelperRegistration{
 		mode:      fastValueHelperReadWrite,
 		readWrite: helper,
 	}, args, vmHotspots)
 }
 
-func callRegisteredFastValueHelperRegistration(ctx hctx.Context, name string, registration fastValueHelperRegistration, args *fastCallArgs, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (interface{}, bool, error) {
+func callRegisteredFastValueHelperRegistration(ctx hctx.Context, name string, registration fastValueHelperRegistration, args *fastCallArgs, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (any, bool, error) {
 	switch registration.mode {
 	case fastValueHelperReadWrite:
 		if registration.readWrite == nil {
@@ -286,7 +286,7 @@ func callRegisteredFastValueHelperRegistration(ctx hctx.Context, name string, re
 		start = time.Now()
 	}
 	fastArgs := FastArgs{args: args}
-	var value interface{}
+	var value any
 	var err error
 	switch registration.mode {
 	case fastValueHelperNoContext:
@@ -341,7 +341,7 @@ func (c fastReadOnlyContext) Err() error {
 	return c.ctx.Err()
 }
 
-func (c fastReadOnlyContext) Value(key interface{}) interface{} {
+func (c fastReadOnlyContext) Value(key any) any {
 	if c.ctx == nil {
 		return nil
 	}
@@ -374,7 +374,7 @@ func (w FastWriter) WriteHTMLString(value string) {
 	}
 }
 
-func (w FastWriter) WriteGoValue(value interface{}) bool {
+func (w FastWriter) WriteGoValue(value any) bool {
 	if w.out == nil {
 		return false
 	}
@@ -388,14 +388,14 @@ func (a FastArgs) Len() int {
 	return a.args.Len()
 }
 
-func (a FastArgs) raw(index int) (interface{}, bool) {
+func (a FastArgs) raw(index int) (any, bool) {
 	if a.args == nil || index < 0 || index >= a.args.Len() {
 		return nil, false
 	}
 	return a.args.Raw(index), true
 }
 
-func (a FastArgs) Raw(index int) (interface{}, bool) {
+func (a FastArgs) Raw(index int) (any, bool) {
 	value, ok := a.raw(index)
 	if !ok {
 		return nil, false
@@ -460,7 +460,7 @@ func (a FastArgs) Object(index int) (object.Object, bool) {
 	return obj, ok
 }
 
-func fastArgGoValue(value interface{}) interface{} {
+func fastArgGoValue(value any) any {
 	if obj, ok := value.(object.Object); ok {
 		if object.IsNull(obj) {
 			return nil
@@ -470,7 +470,7 @@ func fastArgGoValue(value interface{}) interface{} {
 	return value
 }
 
-func fastArgInt64(value interface{}) (int64, bool) {
+func fastArgInt64(value any) (int64, bool) {
 	switch value := value.(type) {
 	case *object.Integer:
 		return int64(int(value.Value)), true
@@ -483,7 +483,7 @@ func fastArgInt64(value interface{}) (int64, bool) {
 	return fastArgInt64Native(value)
 }
 
-func fastArgInt64Native(value interface{}) (int64, bool) {
+func fastArgInt64Native(value any) (int64, bool) {
 	switch value := value.(type) {
 	case int:
 		return int64(value), true
@@ -541,7 +541,7 @@ func fastArgInt64Native(value interface{}) (int64, bool) {
 	}
 }
 
-func fastArgUint64(value interface{}) (uint64, bool) {
+func fastArgUint64(value any) (uint64, bool) {
 	switch value := value.(type) {
 	case *object.Integer:
 		return fastArgUint64Native(int(value.Value))
@@ -554,7 +554,7 @@ func fastArgUint64(value interface{}) (uint64, bool) {
 	return fastArgUint64Native(value)
 }
 
-func fastArgUint64Native(value interface{}) (uint64, bool) {
+func fastArgUint64Native(value any) (uint64, bool) {
 	switch value := value.(type) {
 	case int:
 		if value < 0 {
@@ -628,7 +628,7 @@ func fastArgUint64Native(value interface{}) (uint64, bool) {
 	}
 }
 
-func fastArgFloat64(value interface{}) (float64, bool) {
+func fastArgFloat64(value any) (float64, bool) {
 	switch value := value.(type) {
 	case *object.Integer:
 		return float64(int(value.Value)), true
@@ -641,7 +641,7 @@ func fastArgFloat64(value interface{}) (float64, bool) {
 	return fastArgFloat64Native(value)
 }
 
-func fastArgFloat64Native(value interface{}) (float64, bool) {
+func fastArgFloat64Native(value any) (float64, bool) {
 	switch value := value.(type) {
 	case int:
 		return float64(value), true

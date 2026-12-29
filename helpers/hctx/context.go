@@ -8,8 +8,8 @@ type Context interface {
 	context.Context
 	New() Context
 	Has(key string) bool
-	Update(key string, value interface{}) bool
-	Set(key string, value interface{})
+	Update(key string, value any) bool
+	Set(key string, value any)
 }
 
 type HelperContext interface {

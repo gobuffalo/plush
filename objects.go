@@ -6,15 +6,15 @@ type exitBlockStatment interface {
 
 type returnObject struct {
 	exitBlockStatment
-	Value []interface{}
+	Value []any
 }
 
 type continueObject struct {
 	exitBlockStatment
-	Value []interface{}
+	Value []any
 }
 
 type breakObject struct {
 	exitBlockStatment
-	Value []interface{}
+	Value []any
 }

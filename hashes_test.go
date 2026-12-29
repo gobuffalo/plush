@@ -11,9 +11,9 @@ func Test_Render_Hash_Key_Interface(t *testing.T) {
 	r := require.New(t)
 
 	input := `<%= m["first"]%>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 
-		"m": map[interface{}]bool{"first": true},
+		"m": map[any]bool{"first": true},
 	}))
 	r.NoError(err)
 	r.Equal("true", s)
@@ -23,7 +23,7 @@ func Test_Render_Hash_Key_Int_With_String_Index(t *testing.T) {
 	r := require.New(t)
 
 	input := `<%= m["first"]%>`
-	_, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	_, err := plush.Render(input, plush.NewContextWith(map[string]any{
 
 		"m": map[int]bool{0: true},
 	}))
@@ -38,7 +38,7 @@ func Test_Render_Hash_Array_Index(t *testing.T) {
 	r := require.New(t)
 
 	input := `<%= m["first"] + " " + m["last"] %>|<%= a[0+1] %>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"m": map[string]string{"first": "Mark", "last": "Bates"},
 		"a": []string{"john", "paul"},
 	}))

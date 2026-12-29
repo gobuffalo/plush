@@ -23,7 +23,7 @@ func Test_Identifiers_With_Digits(t *testing.T) {
 
 func Test_Render_Var_Ends_In_Number(t *testing.T) {
 	r := require.New(t)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"myvar1": []string{"john", "paul"},
 	})
 	s, err := plush.Render(`<%= for (n) in myvar1 {return n}`, ctx)
@@ -49,13 +49,13 @@ func Test_Identifier_With_Digits_And_Unary_Minus(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    string
-		values   map[string]interface{}
+		values   map[string]any
 		expected string
 	}{
 		{
 			name:  "float64 identifier",
 			input: `<%= -my123greet %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet": float64(5.5),
 			},
 			expected: "-5.5",
@@ -63,7 +63,7 @@ func Test_Identifier_With_Digits_And_Unary_Minus(t *testing.T) {
 		{
 			name:  "float64 identifier plus integer literal",
 			input: `<%= -my123greet + 10 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet": float64(5.5),
 			},
 			expected: "4.5",
@@ -71,7 +71,7 @@ func Test_Identifier_With_Digits_And_Unary_Minus(t *testing.T) {
 		{
 			name:  "float64 identifier minus integer literal",
 			input: `<%= -my123greet - 10 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet": float64(5.5),
 			},
 			expected: "-15.5",
@@ -79,7 +79,7 @@ func Test_Identifier_With_Digits_And_Unary_Minus(t *testing.T) {
 		{
 			name:  "float64 identifier plus negative int64 identifier",
 			input: `<%= -my123greet + my123greet2 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet":  float64(5.5),
 				"my123greet2": int64(-10),
 			},
@@ -88,7 +88,7 @@ func Test_Identifier_With_Digits_And_Unary_Minus(t *testing.T) {
 		{
 			name:  "int64 identifier plus float64 identifier",
 			input: `<%= -my123greet + my123greet2 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet":  int64(10),
 				"my123greet2": float64(5.5),
 			},

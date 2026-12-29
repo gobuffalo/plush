@@ -182,7 +182,7 @@ func outputSizeBenchmarkContext(count, contentSize int) *plush.Context {
 			Content: strings.Repeat("x", contentSize),
 		}
 	}
-	return plush.NewContextWith(map[string]interface{}{"entries": records})
+	return plush.NewContextWith(map[string]any{"entries": records})
 }
 
 func outputSizeBuilderBenchmarkChunks(count, contentSize int) ([]string, int) {

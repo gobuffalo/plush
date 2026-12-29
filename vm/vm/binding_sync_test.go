@@ -11,12 +11,12 @@ import (
 )
 
 func Test_Prepared_Fast_Binding_Sync_Updates_Outer_Binding_Without_Allocating(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"result": "updated"})
+	ctx := plush.NewContextWith(map[string]any{"result": "updated"})
 	bindings := fastRenderBindings{
 		ctx:       ctx,
 		names:     []string{"result"},
 		localOK:   make([]bool, 1),
-		localVals: make([]interface{}, 1),
+		localVals: make([]any, 1),
 	}
 	plan := compiler.FastBindingSyncPlan{Prepared: true, NameIndexes: []int{0}}
 
@@ -30,12 +30,12 @@ func Test_Prepared_Fast_Binding_Sync_Updates_Outer_Binding_Without_Allocating(t 
 }
 
 func Test_Unprepared_Fast_Binding_Sync_Uses_Legacy_Analysis(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"result": "updated"})
+	ctx := plush.NewContextWith(map[string]any{"result": "updated"})
 	bindings := fastRenderBindings{
 		ctx:       ctx,
 		names:     []string{"result"},
 		localOK:   make([]bool, 1),
-		localVals: make([]interface{}, 1),
+		localVals: make([]any, 1),
 	}
 	parts := []compiler.FastLoopPart{{
 		Kind:      compiler.FastLoopPartAssign,
@@ -50,12 +50,12 @@ func Test_Unprepared_Fast_Binding_Sync_Uses_Legacy_Analysis(t *testing.T) {
 }
 
 func Benchmark_VM_Fast_Binding_Sync(b *testing.B) {
-	ctx := plush.NewContextWith(map[string]interface{}{"result": "updated"})
+	ctx := plush.NewContextWith(map[string]any{"result": "updated"})
 	bindings := fastRenderBindings{
 		ctx:       ctx,
 		names:     []string{"result"},
 		localOK:   make([]bool, 1),
-		localVals: make([]interface{}, 1),
+		localVals: make([]any, 1),
 	}
 	parts := benchmarkFastBindingSyncParts()
 
@@ -84,7 +84,7 @@ func Benchmark_VM_Dynamic_Context_Binding_Sync(b *testing.B) {
 		&object.String{Value: "Prop"},
 		&object.String{Value: "<b>"},
 	}
-	source := plush.NewContextWith(map[string]interface{}{
+	source := plush.NewContextWith(map[string]any{
 		"name0": "zero",
 		"name1": "one",
 		"name2": "two",
@@ -94,7 +94,7 @@ func Benchmark_VM_Dynamic_Context_Binding_Sync(b *testing.B) {
 	instructions := benchmarkDynamicContextSyncInstructions()
 
 	b.Run("prepared", func(b *testing.B) {
-		target := newIDLookupTestContext(map[string]interface{}{})
+		target := newIDLookupTestContext(map[string]any{})
 		machine := newRuntimeHelperTestVM(target)
 		machine.constants = constants
 		frame := machine.currentFrame()
@@ -110,7 +110,7 @@ func Benchmark_VM_Dynamic_Context_Binding_Sync(b *testing.B) {
 	})
 
 	b.Run("fallback", func(b *testing.B) {
-		target := newIDLookupTestContext(map[string]interface{}{})
+		target := newIDLookupTestContext(map[string]any{})
 		machine := newRuntimeHelperTestVM(target)
 		machine.constants = constants
 		frame := machine.currentFrame()

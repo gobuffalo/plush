@@ -67,14 +67,14 @@ func PlushCacheSetup(ts TemplateCache) {
 
 // BuffaloRenderer implements the render.TemplateEngine interface allowing velvet to be used as a template engine
 // for Buffalo
-func BuffaloRenderer(input string, data map[string]interface{}, helpers map[string]interface{}) (string, error) {
+func BuffaloRenderer(input string, data map[string]any, helpers map[string]any) (string, error) {
 	return BuffaloRendererWithContext(input, data, helpers, nil)
 }
 
 // BuffaloRendererWithContext is BuffaloRenderer with an optional context
 // configuration hook. The hook runs after data/helpers are loaded and before
 // rendering, so callers can attach per-render options such as VM fast helpers.
-func BuffaloRendererWithContext(input string, data map[string]interface{}, helpers map[string]interface{}, configure func(*Context)) (string, error) {
+func BuffaloRendererWithContext(input string, data map[string]any, helpers map[string]any, configure func(*Context)) (string, error) {
 	ctx := newBuffaloRenderContext(data, helpers, configure)
 	defer syncBuffaloRenderContextData(ctx, data)
 	return Render(input, ctx)
@@ -83,7 +83,7 @@ func BuffaloRendererWithContext(input string, data map[string]interface{}, helpe
 // BuffaloRendererFromTrustedBytecodeCache renders cached top-level VM
 // bytecode without requiring template source. A false hit tells the caller to
 // load the source and use BuffaloRendererWithContext normally.
-func BuffaloRendererFromTrustedBytecodeCache(cacheFilename string, data map[string]interface{}, helpers map[string]interface{}, configure func(*Context)) (rendered string, hit bool, err error) {
+func BuffaloRendererFromTrustedBytecodeCache(cacheFilename string, data map[string]any, helpers map[string]any, configure func(*Context)) (rendered string, hit bool, err error) {
 	if cacheFilename == "" || GetRenderMode() != RenderModeVM {
 		return "", false, nil
 	}
@@ -101,8 +101,8 @@ func BuffaloRendererFromTrustedBytecodeCache(cacheFilename string, data map[stri
 	return rendered, hit, err
 }
 
-func newBuffaloRenderContext(data map[string]interface{}, helpers map[string]interface{}, configure func(*Context)) *Context {
-	renderData := make(map[string]interface{}, len(data)+len(helpers))
+func newBuffaloRenderContext(data map[string]any, helpers map[string]any, configure func(*Context)) *Context {
+	renderData := make(map[string]any, len(data)+len(helpers))
 	maps.Copy(renderData, data)
 	maps.Copy(renderData, helpers)
 	ctx := NewContextWith(renderData)
@@ -116,7 +116,7 @@ func newBuffaloRenderContext(data map[string]interface{}, helpers map[string]int
 	return ctx
 }
 
-func syncBuffaloRenderContextData(ctx *Context, data map[string]interface{}) {
+func syncBuffaloRenderContextData(ctx *Context, data map[string]any) {
 	if ctx == nil || data == nil {
 		return
 	}
@@ -628,10 +628,10 @@ func RunScript(input string, ctx hctx.Context) error {
 	input = "<% " + input + "%>"
 
 	ctx = ctx.New()
-	ctx.Set("print", func(i interface{}) {
+	ctx.Set("print", func(i any) {
 		fmt.Print(i)
 	})
-	ctx.Set("println", func(i interface{}) {
+	ctx.Set("println", func(i any) {
 		fmt.Println(i)
 	})
 
@@ -640,7 +640,7 @@ func RunScript(input string, ctx hctx.Context) error {
 }
 
 type interfaceable interface {
-	Interface() interface{}
+	Interface() any
 }
 
 // HTMLer generates HTML source

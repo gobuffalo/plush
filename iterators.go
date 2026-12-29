@@ -7,10 +7,10 @@ import (
 
 // Iterator type can be implemented and used by the `for` command to build loops in templates
 type Iterator interface {
-	Next() interface{}
+	Next() any
 }
 
-func GroupByHelper(size int, underlying interface{}) (*groupBy, error) {
+func GroupByHelper(size int, underlying any) (*groupBy, error) {
 	if size <= 0 {
 		return nil, fmt.Errorf("size must be greater than zero")
 	}
@@ -55,7 +55,7 @@ type groupBy struct {
 	group []reflect.Value
 }
 
-func (g *groupBy) Next() interface{} {
+func (g *groupBy) Next() any {
 	if g.pos >= len(g.group) {
 		return nil
 	}

@@ -14,7 +14,7 @@ var (
 
 	// String pools for reducing allocations
 	stringPool = sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			buf := make([]byte, 0, 1024) // Larger initial capacity for file paths
 			return &buf
 		},

@@ -17,7 +17,7 @@ func Test_Phase_15_Concurrent_VM_Renders_With_Separate_Contexts(t *testing.T) {
 
 	runConcurrentChecks(t, 32, func(i int) error {
 		name := fmt.Sprintf("n%d", i)
-		out, err := vmplush.Render(input, rootplush.NewContextWith(map[string]interface{}{
+		out, err := vmplush.Render(input, rootplush.NewContextWith(map[string]any{
 			"name":  name,
 			"items": []string{"a", "b"},
 		}))
@@ -39,7 +39,7 @@ func Test_Phase_15_Concurrent_Compiled_Template_Shared_Bytecode(t *testing.T) {
 	runConcurrentChecks(t, 32, func(i int) error {
 		name := fmt.Sprintf("user%d", i)
 		suffix := fmt.Sprintf("s%d", i)
-		out, err := tmpl.Render(rootplush.NewContextWith(map[string]interface{}{
+		out, err := tmpl.Render(rootplush.NewContextWith(map[string]any{
 			"name":   name,
 			"suffix": suffix,
 			"items":  []string{"x", "y"},
@@ -62,7 +62,7 @@ func Test_Phase_15_Concurrent_Compiled_Template_Regex_Cache(t *testing.T) {
 	runConcurrentChecks(t, 32, func(i int) error {
 		value := fmt.Sprintf("category-%d", i)
 		pattern := fmt.Sprintf(`^category-%d$`, i)
-		out, err := tmpl.Render(rootplush.NewContextWith(map[string]interface{}{
+		out, err := tmpl.Render(rootplush.NewContextWith(map[string]any{
 			"value":   value,
 			"pattern": pattern,
 		}))
@@ -83,7 +83,7 @@ func Test_Phase_15_Repeated_Compiled_Template_Does_Not_Leak_Globals_Or_Locals(t 
 	for i := range 10 {
 		name := fmt.Sprintf("n%d", i)
 		suffix := fmt.Sprintf("-s%d", i)
-		out, err := tmpl.Render(rootplush.NewContextWith(map[string]interface{}{
+		out, err := tmpl.Render(rootplush.NewContextWith(map[string]any{
 			"name":   name,
 			"suffix": suffix,
 		}))
@@ -101,7 +101,7 @@ func Test_Phase_15_Concurrent_VM_Hole_Rendering(t *testing.T) {
 
 	runConcurrentChecks(t, 16, func(i int) error {
 		value := fmt.Sprintf("hole%d", i)
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			"value": value,
 		})
 		ctx.Set(meta.TemplateFileKey, fmt.Sprintf("phase15-holes-%d.plush", i))
@@ -130,7 +130,7 @@ func Test_Phase_15_Concurrent_Root_Render_Mode_VM_Bytecode_Cache_Access(t *testi
 
 	runConcurrentChecks(t, 32, func(i int) error {
 		name := fmt.Sprintf("cached%d", i)
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			"name":  name,
 			"items": []string{"a", "b"},
 		})
@@ -160,10 +160,10 @@ func Test_Concurrent_Buffalo_Renderer_Copy_Back_VM_Mode(t *testing.T) {
 		for j := range 64 {
 			marker := fmt.Sprintf("buffalo_vm_marker_%d_%d", i, j)
 			helper := fmt.Sprintf("buffalo_vm_helper_%d_%d", i, j)
-			data := map[string]interface{}{
+			data := map[string]any{
 				"name": marker,
 			}
-			helpers := map[string]interface{}{
+			helpers := map[string]any{
 				helper: func() string {
 					return "helper"
 				},

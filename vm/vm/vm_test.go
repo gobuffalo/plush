@@ -24,7 +24,7 @@ import (
 
 type vmTestCase struct {
 	input    string
-	expected interface{}
+	expected any
 }
 
 type vmInlineCacheUser struct {
@@ -37,7 +37,7 @@ type vmInlineCacheOtherUser struct {
 
 type lookupTestContext struct {
 	context.Context
-	values map[string]interface{}
+	values map[string]any
 	lookup int
 	has    int
 	value  int
@@ -52,7 +52,7 @@ func fastStructFieldLoopParts(loop *compiler.FastLoopPlan, elemType reflect.Type
 	return ok
 }
 
-func newLookupTestContext(values map[string]interface{}) *lookupTestContext {
+func newLookupTestContext(values map[string]any) *lookupTestContext {
 	return &lookupTestContext{Context: context.Background(), values: values}
 }
 
@@ -60,7 +60,7 @@ func (c *lookupTestContext) New() hctx.Context {
 	return newLookupTestContext(c.values)
 }
 
-func (c *lookupTestContext) Lookup(key string) (interface{}, bool) {
+func (c *lookupTestContext) Lookup(key string) (any, bool) {
 	c.lookup++
 	value, ok := c.values[key]
 	return value, ok
@@ -72,7 +72,7 @@ func (c *lookupTestContext) Has(key string) bool {
 	return ok
 }
 
-func (c *lookupTestContext) Value(key interface{}) interface{} {
+func (c *lookupTestContext) Value(key any) any {
 	c.value++
 	if key, ok := key.(string); ok {
 		return c.values[key]
@@ -80,11 +80,11 @@ func (c *lookupTestContext) Value(key interface{}) interface{} {
 	return nil
 }
 
-func (c *lookupTestContext) Set(key string, value interface{}) {
+func (c *lookupTestContext) Set(key string, value any) {
 	c.values[key] = value
 }
 
-func (c *lookupTestContext) Update(key string, value interface{}) bool {
+func (c *lookupTestContext) Update(key string, value any) bool {
 	if _, ok := c.values[key]; !ok {
 		return false
 	}
@@ -94,7 +94,7 @@ func (c *lookupTestContext) Update(key string, value interface{}) bool {
 
 type idLookupTestContext struct {
 	context.Context
-	values     map[string]interface{}
+	values     map[string]any
 	stringToID map[string]int
 	idToString []string
 	internID   int
@@ -106,7 +106,7 @@ type idLookupTestContext struct {
 	value      int
 }
 
-func newIDLookupTestContext(values map[string]interface{}) *idLookupTestContext {
+func newIDLookupTestContext(values map[string]any) *idLookupTestContext {
 	ctx := &idLookupTestContext{
 		Context:    context.Background(),
 		values:     values,
@@ -134,7 +134,7 @@ func (c *idLookupTestContext) InternID(key string) int {
 	return id
 }
 
-func (c *idLookupTestContext) LookupID(id int) (interface{}, bool) {
+func (c *idLookupTestContext) LookupID(id int) (any, bool) {
 	c.lookupID++
 	if id < 0 || id >= len(c.idToString) {
 		return nil, false
@@ -143,14 +143,14 @@ func (c *idLookupTestContext) LookupID(id int) (interface{}, bool) {
 	return value, ok
 }
 
-func (c *idLookupTestContext) SetID(id int, value interface{}) {
+func (c *idLookupTestContext) SetID(id int, value any) {
 	c.setID++
 	if id >= 0 && id < len(c.idToString) {
 		c.values[c.idToString[id]] = value
 	}
 }
 
-func (c *idLookupTestContext) UpdateID(id int, value interface{}) bool {
+func (c *idLookupTestContext) UpdateID(id int, value any) bool {
 	c.updateID++
 	if id < 0 || id >= len(c.idToString) {
 		return false
@@ -163,7 +163,7 @@ func (c *idLookupTestContext) UpdateID(id int, value interface{}) bool {
 	return true
 }
 
-func (c *idLookupTestContext) Lookup(key string) (interface{}, bool) {
+func (c *idLookupTestContext) Lookup(key string) (any, bool) {
 	c.lookup++
 	value, ok := c.values[key]
 	return value, ok
@@ -175,7 +175,7 @@ func (c *idLookupTestContext) Has(key string) bool {
 	return ok
 }
 
-func (c *idLookupTestContext) Value(key interface{}) interface{} {
+func (c *idLookupTestContext) Value(key any) any {
 	c.value++
 	if key, ok := key.(string); ok {
 		return c.values[key]
@@ -183,11 +183,11 @@ func (c *idLookupTestContext) Value(key interface{}) interface{} {
 	return nil
 }
 
-func (c *idLookupTestContext) Set(key string, value interface{}) {
+func (c *idLookupTestContext) Set(key string, value any) {
 	c.values[key] = value
 }
 
-func (c *idLookupTestContext) Update(key string, value interface{}) bool {
+func (c *idLookupTestContext) Update(key string, value any) bool {
 	if _, ok := c.values[key]; !ok {
 		return false
 	}
@@ -302,7 +302,7 @@ func Test_Phase_14_Wrong_Function_Argument_Counts(t *testing.T) {
 }
 
 func Test_Render_Plush_Features(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "mark",
 		"hi": func(name string) string {
 			return "hi " + name
@@ -398,7 +398,7 @@ func Test_VM_Name_Lookup_Uses_Context_Lookup_Fast_Path(t *testing.T) {
 	comp := compiler.New()
 	require.NoError(t, comp.Compile(program))
 
-	ctx := newLookupTestContext(map[string]interface{}{"name": "mido"})
+	ctx := newLookupTestContext(map[string]any{"name": "mido"})
 	machine := NewWithContext(comp.Bytecode(), ctx)
 	require.NoError(t, machine.Run())
 
@@ -415,7 +415,7 @@ func Test_VM_Write_Name_Uses_Context_ID_Lookup_Fast_Path(t *testing.T) {
 	require.NoError(t, comp.Compile(program))
 	require.Contains(t, comp.Bytecode().Instructions.String(), "OpWriteName")
 
-	ctx := newIDLookupTestContext(map[string]interface{}{"name": "mido"})
+	ctx := newIDLookupTestContext(map[string]any{"name": "mido"})
 	machine := NewWithContext(comp.Bytecode(), ctx)
 	require.NoError(t, machine.Run())
 
@@ -440,7 +440,7 @@ func Test_VM_Property_Inline_Cache_Reuses_Instruction_Slot(t *testing.T) {
 		require.Nil(t, bytecode.PropertyCaches[pos].Load())
 	}
 
-	machine := NewWithContext(bytecode, plush.NewContextWith(map[string]interface{}{
+	machine := NewWithContext(bytecode, plush.NewContextWith(map[string]any{
 		"user": vmInlineCacheUser{Name: "Ada"},
 	}))
 	require.NoError(t, machine.Run())
@@ -455,7 +455,7 @@ func Test_VM_Property_Inline_Cache_Reuses_Instruction_Slot(t *testing.T) {
 		firstEntries = append(firstEntries, entry)
 	}
 
-	machine = NewWithContext(bytecode, plush.NewContextWith(map[string]interface{}{
+	machine = NewWithContext(bytecode, plush.NewContextWith(map[string]any{
 		"user": vmInlineCacheUser{Name: "Grace"},
 	}))
 	require.NoError(t, machine.Run())
@@ -479,13 +479,13 @@ func Test_VM_Property_Inline_Cache_Keeps_Polymorphic_Receivers(t *testing.T) {
 	require.Len(t, positions, 1)
 	slot := &bytecode.PropertyCaches[positions[0]]
 
-	machine := NewWithContext(bytecode, plush.NewContextWith(map[string]interface{}{
+	machine := NewWithContext(bytecode, plush.NewContextWith(map[string]any{
 		"user": vmInlineCacheUser{Name: "Ada"},
 	}))
 	require.NoError(t, machine.Run())
 	require.Equal(t, "Ada", machine.Rendered())
 
-	machine = NewWithContext(bytecode, plush.NewContextWith(map[string]interface{}{
+	machine = NewWithContext(bytecode, plush.NewContextWith(map[string]any{
 		"user": vmInlineCacheOtherUser{Name: "Grace"},
 	}))
 	require.NoError(t, machine.Run())
@@ -512,7 +512,7 @@ func Test_VM_Regex_Cache_Is_Local_To_Match_Instruction(t *testing.T) {
 	require.Nil(t, slot.Load())
 
 	render := func(name, pattern string) string {
-		machine := NewWithContext(bytecode, plush.NewContextWith(map[string]interface{}{
+		machine := NewWithContext(bytecode, plush.NewContextWith(map[string]any{
 			"name":    name,
 			"pattern": pattern,
 		}))
@@ -700,7 +700,7 @@ func Test_VM_Fast_Call_Args_Objects_And_Frame_Writers(t *testing.T) {
 }
 
 func Test_VM_Partial_Overlay_Context_Methods(t *testing.T) {
-	parent := plush.NewContextWith(map[string]interface{}{
+	parent := plush.NewContextWith(map[string]any{
 		"parent": "value",
 	})
 	budget := plush.NewBudget(100)
@@ -780,7 +780,7 @@ func Test_VM_Partial_Cache_Trim_And_Data_Application_Helpers(t *testing.T) {
 	require.True(t, isTrimWhitespace('\n'))
 	require.False(t, isTrimWhitespace('x'))
 
-	parent := plush.NewContextWith(map[string]interface{}{
+	parent := plush.NewContextWith(map[string]any{
 		"title": "Engineer",
 	})
 	partialCtx := borrowPartialOverlayContext(parent)
@@ -817,7 +817,7 @@ func Test_VM_Partial_Cache_Trim_And_Data_Application_Helpers(t *testing.T) {
 }
 
 func Test_VM_Render_Linked_Partial_Inline(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "<Mido>"})
+	ctx := plush.NewContextWith(map[string]any{"name": "<Mido>"})
 	var out strings.Builder
 
 	ok, err := renderLinkedPartialInline(&out, `<span><%= name %></span>`, ctx)
@@ -827,7 +827,7 @@ func Test_VM_Render_Linked_Partial_Inline(t *testing.T) {
 }
 
 func Test_VM_Fast_Value_Evaluation_Helpers(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"left":  true,
 		"right": false,
 		"name":  "Mido",
@@ -873,7 +873,7 @@ func Test_VM_Op_Write_Streams_Frame_Output(t *testing.T) {
 	comp := compiler.New()
 	require.NoError(t, comp.Compile(program))
 
-	machine := NewWithContext(comp.Bytecode(), plush.NewContextWith(map[string]interface{}{"name": "<Mido>"}))
+	machine := NewWithContext(comp.Bytecode(), plush.NewContextWith(map[string]any{"name": "<Mido>"}))
 	require.NoError(t, machine.Run())
 
 	require.Equal(t, "<p>&lt;Mido&gt;</p>", machine.frames[0].output.String())
@@ -890,7 +890,7 @@ func Test_VM_Raw_Write_Opcodes_Preserve_Escaping(t *testing.T) {
 	require.NotEmptyf(t, opcodePositions(comp.Bytecode().Instructions, code.OpWriteHTML), "expected OpWriteHTML:\n%s", comp.Bytecode().Instructions.String())
 	require.NotEmptyf(t, opcodePositions(comp.Bytecode().Instructions, code.OpWriteString), "expected OpWriteString:\n%s", comp.Bytecode().Instructions.String())
 
-	machine := NewWithContext(comp.Bytecode(), plush.NewContextWith(map[string]interface{}{"name": "<Mido>"}))
+	machine := NewWithContext(comp.Bytecode(), plush.NewContextWith(map[string]any{"name": "<Mido>"}))
 	require.NoError(t, machine.Run())
 	require.Equal(t, "&lt;x&gt;&lt;Mido&gt;<strong></strong>", machine.Rendered())
 }
@@ -907,7 +907,7 @@ func Test_VM_Direct_Write_Call_Opcodes(t *testing.T) {
 	require.Equalf(t, 2, len(opcodePositions(bytecode.Instructions, code.OpWriteCall)), "expected OpWriteCall:\n%s", bytecode.Instructions.String())
 	require.Emptyf(t, callWritePairs(bytecode.Instructions), "expected call/write pairs to be fused:\n%s", bytecode.Instructions.String())
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"greet": func(name string) string {
 			return "hi " + name
@@ -975,7 +975,7 @@ func Test_VM_Mixed_Static_Name_Render_Fast_Path(t *testing.T) {
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 	require.Equal(t, 2, tmpl.bytecode.FastRenderPlan.NameCount)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name":  "<Mido>",
 		"title": template.HTML("<strong>Engineer</strong>"),
 	}))
@@ -994,7 +994,7 @@ func Test_VM_Fast_Static_Name_Plan_Renders_Simple_Template(t *testing.T) {
 	require.Len(t, mixed.staticName.ops, 3)
 	require.Equal(t, []int{0, 1}, mixed.staticName.nameIndexes)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name":  "<Mido>",
 		"title": template.HTML("<strong>Engineer</strong>"),
 	}))
@@ -1011,7 +1011,7 @@ func Test_VM_Fast_Static_Name_Plan_Looks_Up_Repeated_Name_Once(t *testing.T) {
 	require.NotNil(t, mixed.staticName)
 	require.Equal(t, []int{0}, mixed.staticName.nameIndexes)
 
-	ctx := newIDLookupTestContext(map[string]interface{}{"name": "Mido"})
+	ctx := newIDLookupTestContext(map[string]any{"name": "Mido"})
 	out, err := tmpl.Render(ctx)
 	require.NoError(t, err)
 	require.Equal(t, `Mido|Mido|Mido`, out)
@@ -1032,7 +1032,7 @@ func Test_VM_Fast_Static_Name_Plan_Rejects_Non_Name_Segments(t *testing.T) {
 	require.Nil(t, mixed.staticName)
 	require.NotNil(t, mixed.simple)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"user": user{Name: "<Mido>"},
 	}))
 	require.NoError(t, err)
@@ -1077,7 +1077,7 @@ func Test_VM_Fast_Simple_Plan_Renders_Static_Property_Access_And_Infix(t *testin
 	require.Equal(t, -1, mixed.simple.ops[3].value.right.lookupIndex)
 	require.Equal(t, fastMixedOpStatic, mixed.simple.ops[4].op.kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name":   "<Mido>",
 		"user":   user{Profile: profile{Name: "<Bender>"}},
 		"labels": map[string]string{"status": "<ok>"},
@@ -1104,7 +1104,7 @@ func Test_VM_Fast_Simple_Plan_Looks_Up_Repeated_Root_Once(t *testing.T) {
 	require.NotNil(t, mixed.simple.ops[2].value)
 	require.Equal(t, 0, mixed.simple.ops[2].value.left.lookupIndex)
 
-	ctx := newIDLookupTestContext(map[string]interface{}{"user": user{Name: "Mido"}})
+	ctx := newIDLookupTestContext(map[string]any{"user": user{Name: "Mido"}})
 	out, err := tmpl.Render(ctx)
 	require.NoError(t, err)
 	require.Equal(t, `Mido|Mido|true`, out)
@@ -1119,7 +1119,7 @@ func Test_VM_Mixed_Static_Property_Render_Fast_Path(t *testing.T) {
 	costs := plush.ZeroCosts()
 	costs.ObjectTraversal = 3
 	budget := plush.NewBudgetWithCosts(20, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": user{Name: "<Mido>"},
 	})
 	ctx.WithBudget(budget)
@@ -1143,7 +1143,7 @@ func Test_VM_Simple_Loop_Render_Fast_Path(t *testing.T) {
 	costs.LoopIteration = 2
 	costs.ObjectTraversal = 3
 	budget := plush.NewBudgetWithCosts(100, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items":   []string{"a", "b"},
 		"records": []record{{Name: "Bender"}, {Name: "<Fry>"}},
 	})
@@ -1178,7 +1178,7 @@ func Test_VM_Fast_Render_Loop_Break_And_Continue(t *testing.T) {
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 	require.Empty(t, tmpl.bytecode.FastReject)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"records": []record{
 			{Name: "A", Modes: []mode{{Preferred: false, Value: 1}, {Preferred: true, Value: 2}, {Preferred: true, Value: 3}}},
 			{Name: "B", Skip: true, Modes: []mode{{Preferred: true, Value: 4}}},
@@ -1223,12 +1223,12 @@ func Test_VM_Fast_Render_Loop_Block_Helper_Sees_Current_Value(t *testing.T) {
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 	require.Empty(t, tmpl.bytecode.FastReject)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items": []item{{ID: 1, Name: "<A>"}, {ID: 2, Name: "B"}},
 		"itemPath": func() string {
 			return "/items"
 		},
-		"wrap": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrap": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			if err != nil {
 				return "", err
@@ -1255,7 +1255,7 @@ func Test_VM_Helper_Call_Render_Fast_Plan(t *testing.T) {
 	require.Len(t, tmpl.bytecode.FastRenderPlan.Segments, 2)
 	require.Equal(t, compiler.FastRenderSegmentCall, tmpl.bytecode.FastRenderPlan.Segments[0].Kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name":  "<Mido>",
 		"title": "Engineer",
 		"greet": func(value string) string {
@@ -1275,7 +1275,7 @@ func Test_VM_Helper_Call_Path_Diagnostics_Distinguish_Direct_And_Reflection(t *t
 
 	tmpl, err := Compile(`<%= direct("one") %><%= reflected("two") %>`)
 	require.NoError(t, err)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"direct": func(value string) string {
 			return value
 		},
@@ -1313,7 +1313,7 @@ func Test_VM_Helper_Call_Value_Argument_Can_Satisfy_Pointer_Parameter(t *testing
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"section": vmPointerArgSection{Name: "hero"},
 		"render_section": func(section *vmPointerArgSection) string {
 			return section.Name
@@ -1329,15 +1329,15 @@ func Test_VM_Block_Helper_Call_And_Array_Arguments_Render_Fast_Plan(t *testing.T
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 	require.Empty(t, tmpl.bytecode.FastReject)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"menu_nav":               "main",
 		"menu_categories_string": "categories",
 		"klass":                  "hero",
 		"name":                   "<Mido>",
-		"multiple_menu_items": func(values []interface{}) string {
+		"multiple_menu_items": func(values []any) string {
 			return fmt.Sprintf("%s,%s", values[0], values[1])
 		},
-		"form": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"form": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			if err != nil {
 				return "", err
@@ -1363,7 +1363,7 @@ func Test_VM_Block_Helper_Call_Renders_Block_With_Script_Let(t *testing.T) {
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 	require.Empty(t, tmpl.bytecode.FastReject)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "<Mido>",
 		"wrap": func(help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
@@ -1382,7 +1382,7 @@ func Test_VM_Fast_Helper_Call_Uses_Direct_String_Path(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name": "<Mido>",
 		"greet": func(value string) string {
 			calls++
@@ -1414,13 +1414,13 @@ func Test_VM_Fast_Helper_Call_Uses_Direct_Scalar_Paths(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		args     []interface{}
-		helper   interface{}
+		args     []any
+		helper   any
 		expected string
 	}{
 		{
 			name: "named string to base string",
-			args: []interface{}{name("<Mido>")},
+			args: []any{name("<Mido>")},
 			helper: func(value string) string {
 				return "hi " + value
 			},
@@ -1428,7 +1428,7 @@ func Test_VM_Fast_Helper_Call_Uses_Direct_Scalar_Paths(t *testing.T) {
 		},
 		{
 			name: "int and string",
-			args: []interface{}{int32(7), "items"},
+			args: []any{int32(7), "items"},
 			helper: func(count int, suffix string) string {
 				return fmt.Sprintf("%d %s", count, suffix)
 			},
@@ -1436,7 +1436,7 @@ func Test_VM_Fast_Helper_Call_Uses_Direct_Scalar_Paths(t *testing.T) {
 		},
 		{
 			name: "uint32 and string",
-			args: []interface{}{uint32(3), "left"},
+			args: []any{uint32(3), "left"},
 			helper: func(count uint32, suffix string) string {
 				return fmt.Sprintf("%d %s", count, suffix)
 			},
@@ -1444,7 +1444,7 @@ func Test_VM_Fast_Helper_Call_Uses_Direct_Scalar_Paths(t *testing.T) {
 		},
 		{
 			name: "bool and string",
-			args: []interface{}{true, "enabled"},
+			args: []any{true, "enabled"},
 			helper: func(enabled bool, suffix string) string {
 				return fmt.Sprintf("%t %s", enabled, suffix)
 			},
@@ -1452,7 +1452,7 @@ func Test_VM_Fast_Helper_Call_Uses_Direct_Scalar_Paths(t *testing.T) {
 		},
 		{
 			name: "float64 and string",
-			args: []interface{}{float32(1.5), "rate"},
+			args: []any{float32(1.5), "rate"},
 			helper: func(rate float64, suffix string) string {
 				return fmt.Sprintf("%.1f %s", rate, suffix)
 			},
@@ -1509,7 +1509,7 @@ func Test_VM_Indexed_Property_Chain_Render_Fast_Plan(t *testing.T) {
 	require.NotNil(t, mixed)
 	require.Equal(t, fastMixedOpAccessChain, mixed.ops[0].kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robots": []vmAccessRobot{
 			{Name: "bender"},
 			{Name: "<fry>"},
@@ -1529,7 +1529,7 @@ func Test_VM_Conditional_Render_Fast_Plan(t *testing.T) {
 	costs := plush.ZeroCosts()
 	costs.ConditionCheck = 5
 	budget := plush.NewBudgetWithCosts(100, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"enabled":  false,
 		"fallback": true,
 		"name":     "<fallback>",
@@ -1557,7 +1557,7 @@ func Test_VM_Fast_Simple_Conditional_Plan_Renders_Simple_Branches(t *testing.T) 
 	costs.ConditionCheck = 5
 	costs.ObjectTraversal = 2
 	budget := plush.NewBudgetWithCosts(100, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"robot":    robot{Name: "<Bender>", Score: 0},
 		"fallback": true,
 		"labels":   map[string]string{"status": "<ready>"},
@@ -1598,7 +1598,7 @@ func Test_VM_Fast_Simple_Conditional_Plan_Rejects_Complex_Branches(t *testing.T)
 	require.Equal(t, fastMixedOpConditional, mixed.ops[0].kind)
 	require.Nil(t, mixed.ops[0].simpleCond)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"enabled": true,
 		"name":    "<Mido>",
 		"greet": func(name string) string {
@@ -1610,7 +1610,7 @@ func Test_VM_Fast_Simple_Conditional_Plan_Rejects_Complex_Branches(t *testing.T)
 }
 
 func Test_VM_Partial_Render_Fast_Plan_Reuses_Linked_Bytecode(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -1633,7 +1633,7 @@ func Test_VM_Partial_Render_Fast_Plan_Reuses_Linked_Bytecode(t *testing.T) {
 }
 
 func Test_VM_Generic_Partial_With_Local_Uses_Direct_Partial_Renderer(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "selection.plush", name)
 			return `<% selected = "after" %><%= selected %>`, nil
@@ -1659,7 +1659,7 @@ func Test_VM_Generic_Partial_With_Local_Uses_Direct_Partial_Renderer(t *testing.
 }
 
 func Test_VM_Generic_Data_Partial_Uses_Direct_Typed_Invoker(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "card.plush", name)
 			return `<strong><%= label %></strong>`, nil
@@ -1684,7 +1684,7 @@ func Test_VM_Generic_Data_Partial_Uses_Direct_Typed_Invoker(t *testing.T) {
 }
 
 func Test_VM_Partial_Render_Binding_Plan_Reuses_Linked_Binding_I_Ds(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -1709,7 +1709,7 @@ func Test_VM_Fast_Loop_Partial_Sees_Current_Loop_Value(t *testing.T) {
 		Name string
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"records": []record{{Name: "Pizza"}, {Name: "Pasta"}},
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/record-card.plush.html", name)
@@ -1741,13 +1741,13 @@ func Test_VM_Partial_Sees_Top_Level_Let_From_Parent_Template(t *testing.T) {
 		Value settingValue
 	}
 	type record struct {
-		Attributes map[string]interface{}
+		Attributes map[string]any
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"viewData": map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
+		"viewData": map[string]any{
 			"Current": record{
-				Attributes: map[string]interface{}{
+				Attributes: map[string]any{
 					"primary": setting{Value: settingValue{Text: "#123456"}},
 				},
 			},
@@ -1764,7 +1764,7 @@ func Test_VM_Partial_Sees_Top_Level_Let_From_Parent_Template(t *testing.T) {
 }
 
 func Test_VM_Partial_Error_Includes_Parent_And_Partial_Filenames(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/row.plush", name)
 			return "first\n<%= missing %>", nil
@@ -1787,16 +1787,16 @@ func Test_VM_Partial_Sees_Top_Level_Let_Alias_From_Pointer_Config(t *testing.T) 
 		Value settingValue
 	}
 	type record struct {
-		Attributes map[string]interface{}
+		Attributes map[string]any
 	}
 	type pageConfig struct {
 		Current *record
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"pageConfig": &pageConfig{
 			Current: &record{
-				Attributes: map[string]interface{}{
+				Attributes: map[string]any{
 					"primary": setting{Value: settingValue{Text: "#123456"}},
 				},
 			},
@@ -1813,7 +1813,7 @@ func Test_VM_Partial_Sees_Top_Level_Let_Alias_From_Pointer_Config(t *testing.T) 
 }
 
 func Test_VM_Partial_Render_Binding_Plan_Keeps_Data_Values_Live(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
 		},
@@ -1829,7 +1829,7 @@ func Test_VM_Partial_Render_Binding_Plan_Keeps_Data_Values_Live(t *testing.T) {
 }
 
 func Test_VM_Fast_Data_Partial_Uses_Overlay_And_Keeps_Values_Live(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":   "Outer",
 		"first":  "Mido",
 		"second": "Fry",
@@ -1872,7 +1872,7 @@ func Test_VM_Fast_Data_Partial_Helper_Call_Value(t *testing.T) {
 		Name string
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": record{Name: "<Bender>"},
 		"prefix": "robot",
 		"label": func(name string, prefix string) string {
@@ -1918,7 +1918,7 @@ func Test_VM_Fast_Data_Partial_Helper_Call_Value_Missing_Helper_Names_Error(t *t
 		Name string
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": record{Name: "Bender"},
 		"prefix": "robot",
 		"partialFeeder": func(string) (string, error) {
@@ -1948,7 +1948,7 @@ func Test_VM_Fast_Data_Partial_Direct_Binding_Renders_Simple_Linked_Partial(t *t
 	require.Equal(t, fastMixedOpPartial, mixed.ops[0].kind)
 	require.NotNil(t, mixed.ops[0].partialData)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"first": "Mido",
 		"robot": robot{Name: "<Bender>"},
 		"partialFeeder": func(string) (string, error) {
@@ -1976,7 +1976,7 @@ func Test_VM_Fast_Data_Partial_Direct_Binding_Evaluates_Unused_Data(t *testing.T
 	require.NotNil(t, mixed)
 	require.Len(t, mixed.ops, 1)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<span>static</span>`, nil
 		},
@@ -1995,7 +1995,7 @@ func Test_VM_Inline_Partial_Fast_Path_Writes_Linked_Static_Name_Bytecode(t *test
 	require.NotNil(t, partial.bytecode.FastRenderPlan)
 	require.NotNil(t, prepareFastMixedPlan(partial.bytecode.FastRenderPlan).staticName)
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	link := &partialBytecodeLink{bytecode: partial.bytecode}
 	var out strings.Builder
 
@@ -2022,7 +2022,7 @@ func Test_VM_Inline_Partial_Fast_Path_Writes_Linked_Simple_Bytecode(t *testing.T
 	require.Nil(t, mixed.staticName)
 	require.NotNil(t, mixed.simple)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user":   user{Profile: profile{Name: "<Mido>"}},
 		"labels": map[string]string{"status": "<ready>"},
 		"count":  uint32(1),
@@ -2047,7 +2047,7 @@ func Test_VM_Inline_Partial_Fast_Path_Writes_Linked_Mixed_Bytecode(t *testing.T)
 	require.Nil(t, mixed.staticName)
 	require.Nil(t, mixed.simple)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items": []string{"a", "b"},
 	})
 	link := &partialBytecodeLink{bytecode: partial.bytecode}
@@ -2066,8 +2066,8 @@ func Test_VM_Inline_Partial_Fast_Path_Rejects_Unsupported_Block_Helper_Before_Wr
 	require.NoError(t, err)
 	require.NotNil(t, partial.bytecode.FastRenderPlan)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"form": func(interface{}, plush.HelperContext, map[string]interface{}, string) template.HTML {
+	ctx := plush.NewContextWith(map[string]any{
+		"form": func(any, plush.HelperContext, map[string]any, string) template.HTML {
 			return template.HTML("unsupported")
 		},
 	})
@@ -2089,7 +2089,7 @@ func Test_VM_Inline_Partial_Fast_Path_Rejects_Unsupported_Simple_Before_Writing(
 	require.Nil(t, mixed.staticName)
 	require.NotNil(t, mixed.simple)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"labels": 12,
 	})
 	link := &partialBytecodeLink{bytecode: partial.bytecode}
@@ -2105,7 +2105,7 @@ func Test_VM_Inline_Partial_Fast_Path_Rejects_Unsupported_Output_Before_Writing(
 	partial, err := Compile(`<span><%= name %></span>`)
 	require.NoError(t, err)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": &object.Builtin{},
 	})
 	link := &partialBytecodeLink{bytecode: partial.bytecode}
@@ -2118,7 +2118,7 @@ func Test_VM_Inline_Partial_Fast_Path_Rejects_Unsupported_Output_Before_Writing(
 }
 
 func Test_VM_Inline_Partial_Fast_Path_Skips_When_JS_Escape_Is_Needed(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<%= "<tag>" %>`, nil
@@ -2137,7 +2137,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Renders_Simple_Linked_Partial(t *testin
 		Name string
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":  "<Mido>",
 		"robot": robot{Name: "<Bender>"},
 		"partialFeeder": func(string) (string, error) {
@@ -2159,7 +2159,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Renders_Simple_Linked_Partial(t *testin
 }
 
 func Test_VM_Fast_No_Data_Partial_Direct_Rejects_Metadata_Bindings(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%= ` + meta.TemplateFileKey + ` %>`, nil
 		},
@@ -2173,7 +2173,7 @@ func Test_VM_Fast_No_Data_Partial_Direct_Rejects_Metadata_Bindings(t *testing.T)
 }
 
 func Test_VM_Partial_Overlay_Pool_Clears_Values(t *testing.T) {
-	parent := plush.NewContextWith(map[string]interface{}{"name": "parent"})
+	parent := plush.NewContextWith(map[string]any{"name": "parent"})
 
 	ctx := borrowPartialOverlayContext(parent)
 	ctx.Set("name", "child")
@@ -2248,7 +2248,7 @@ func (c *trackingNewContext) New() hctx.Context {
 }
 
 func Test_VM_Fast_No_Data_Partial_Avoids_Parent_Context_New(t *testing.T) {
-	base := plush.NewContextWith(map[string]interface{}{
+	base := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -2289,7 +2289,7 @@ func Test_VM_Fast_Mixed_Plan_Fuses_Static_Prefixes(t *testing.T) {
 	require.Equal(t, fastMixedOpStatic, mixed.ops[2].kind)
 	require.Equal(t, "</p>", mixed.ops[2].prefix)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"user": user{Name: "<Bender>"},
 	}))
@@ -2304,7 +2304,7 @@ func Test_VM_Fast_Output_Grow_Size_Includes_Loop_Estimate(t *testing.T) {
 	mixed := prepareFastMixedPlan(tmpl.bytecode.FastRenderPlan)
 	require.NotNil(t, mixed)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items": []string{"one", "two", "three"},
 	})
 	bindings := newFastRenderBindings(tmpl.bytecode.FastRenderPlan, ctx)
@@ -2324,7 +2324,7 @@ func Test_VM_Fast_Struct_Field_Chain_Plan_Writes_Output(t *testing.T) {
 	costs := plush.ZeroCosts()
 	costs.ObjectTraversal = 2
 	budget := plush.NewBudgetWithCosts(10, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": user{Profile: profile{Name: "<Mido>"}},
 	})
 	ctx.WithBudget(budget)
@@ -2361,7 +2361,7 @@ func Test_VM_Fast_Struct_Field_Chain_Plan_Handles_Nil_Pointers(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"user": user{},
 	}))
 	require.NoError(t, err)
@@ -2387,7 +2387,7 @@ func Test_VM_Fast_Indexed_Access_Chain_Plan_Writes_Slice_Output(t *testing.T) {
 	require.Equal(t, fastAccessStepIndex, chain.steps[0].kind)
 	require.Equal(t, fastAccessStepField, chain.steps[1].kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robots": []robot{
 			{Name: "Bender"},
 			{Name: "<Fry>"},
@@ -2420,7 +2420,7 @@ func Test_VM_Fast_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.T) {
 	require.Equal(t, fastAccessStepIndex, chain.steps[0].kind)
 	require.Equal(t, fastAccessStepField, chain.steps[1].kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robots": map[int]robot{
 			0: {Name: "<Bender>"},
 		},
@@ -2476,21 +2476,21 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Writes_Map_Output(t *testing.
 	require.True(t, handled)
 	require.Equal(t, "3", directOut.String())
 
-	interfaceChain, ok := fastAccessChainPlanFor(&mixed.ops[3].valuePlan, reflect.TypeOf(map[string]interface{}{}))
+	interfaceChain, ok := fastAccessChainPlanFor(&mixed.ops[3].valuePlan, reflect.TypeOf(map[string]any{}))
 	require.True(t, ok)
 	require.Len(t, interfaceChain.steps, 1)
 	require.Equal(t, fastMapDirectStringInterface, interfaceChain.steps[0].mapDirect)
 	directOut.Reset()
-	handled, err = writeFastDirectMapIndexOutput(&directOut, plush.NewContext(), reflect.ValueOf(map[string]interface{}{"label": "<any>"}), &interfaceChain.steps[0])
+	handled, err = writeFastDirectMapIndexOutput(&directOut, plush.NewContext(), reflect.ValueOf(map[string]any{"label": "<any>"}), &interfaceChain.steps[0])
 	require.NoError(t, err)
 	require.True(t, handled)
 	require.Equal(t, "&lt;any&gt;", directOut.String())
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"labels": map[string]string{"status": "<ok>"},
 		"counts": map[string]uint32{"active": 7},
 		"ints":   map[string]int{"count": 3},
-		"any":    map[string]interface{}{"label": "<any>"},
+		"any":    map[string]any{"label": "<any>"},
 	}))
 	require.NoError(t, err)
 	require.Equal(t, `&lt;ok&gt;|7|3|&lt;any&gt;`, out)
@@ -2516,7 +2516,7 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Writes_Nested_Map_Struct_Outp
 	require.Equal(t, "bender", chain.steps[0].mapKey.Interface())
 	require.Equal(t, fastAccessStepField, chain.steps[1].kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robots": map[string]robot{
 			"bender": {Name: "<Bender>"},
 		},
@@ -2557,18 +2557,18 @@ func Test_VM_Fast_Property_Access_Chain_Plan_Writes_Map_Output(t *testing.T) {
 			{Kind: compiler.FastPathStepProperty, Value: "Current"},
 		},
 	}
-	interfaceChain, ok := fastAccessChainPlanFor(interfacePlan, reflect.TypeOf(map[string]interface{}{}))
+	interfaceChain, ok := fastAccessChainPlanFor(interfacePlan, reflect.TypeOf(map[string]any{}))
 	require.True(t, ok)
 	require.Len(t, interfaceChain.steps, 1)
 	require.Equal(t, fastAccessStepIndex, interfaceChain.steps[0].kind)
 	require.Equal(t, "Current", interfaceChain.steps[0].mapKey.Interface())
 	require.Equal(t, fastMapDirectStringInterface, interfaceChain.steps[0].mapDirect)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"layouts": map[string]schema{
 			"Current": {Name: "<schema>"},
 		},
-		"any": map[string]interface{}{"Current": "<any>"},
+		"any": map[string]any{"Current": "<any>"},
 	}))
 	require.NoError(t, err)
 	require.Equal(t, `&lt;schema&gt;|&lt;any&gt;`, out)
@@ -2583,22 +2583,22 @@ func Test_VM_Fast_String_Indexed_Access_Chain_Plan_Handles_Interface_Map_Keys(t 
 	require.Len(t, mixed.ops, 1)
 	require.Equal(t, fastMixedOpAccessChain, mixed.ops[0].kind)
 
-	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf(map[interface{}]string{}))
+	chain, ok := fastAccessChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeOf(map[any]string{}))
 	require.True(t, ok)
 	require.Len(t, chain.steps, 1)
 	require.Equal(t, fastAccessStepIndex, chain.steps[0].kind)
 	require.True(t, chain.steps[0].mapKey.IsValid())
 	require.Equal(t, "status", chain.steps[0].mapKey.Interface())
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
-		"labels": map[interface{}]string{"status": "<ok>"},
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
+		"labels": map[any]string{"status": "<ok>"},
 	}))
 	require.NoError(t, err)
 	require.Equal(t, `&lt;ok&gt;`, out)
 }
 
 func Test_VM_Fast_String_Indexed_Access_Chain_Preserves_Bad_Key_Error(t *testing.T) {
-	_, err := Render(`<%= lookup["bad"] %>`, plush.NewContextWith(map[string]interface{}{
+	_, err := Render(`<%= lookup["bad"] %>`, plush.NewContextWith(map[string]any{
 		"lookup": map[int]string{1: "one"},
 	}))
 	require.Error(t, err)
@@ -2617,7 +2617,7 @@ func Test_VM_Fast_Top_Level_Access_Chain_Plan_Handles_Method_Chain(t *testing.T)
 	_, ok := fastFieldChainPlanFor(&mixed.ops[0].valuePlan, reflect.TypeFor[vmAccessRobot]())
 	require.False(t, ok)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robot": vmAccessRobot{Name: "Bender"},
 	}))
 	require.NoError(t, err)
@@ -2639,7 +2639,7 @@ func Test_VM_Fast_Top_Level_Access_Chain_Skips_Method_In_Middle(t *testing.T) {
 	require.Len(t, mixed.ops, 1)
 	require.Equal(t, fastMixedOpValue, mixed.ops[0].kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robot": vmAccessRobot{Friends: []vmAccessRobot{{Name: "Fry"}}},
 	}))
 	require.NoError(t, err)
@@ -2659,7 +2659,7 @@ func Test_VM_Loop_Fast_Plan_Uses_Typed_Field_Cache(t *testing.T) {
 	require.NotNil(t, segment.Loop)
 	require.Len(t, segment.Loop.Parts, 2)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": []record{{Name: "Bender"}, {Name: "Fry"}},
 	}))
 	require.NoError(t, err)
@@ -2687,7 +2687,7 @@ func Test_VM_Fast_Loop_Helper_Call_Part(t *testing.T) {
 	require.Equal(t, compiler.FastLoopPartCall, segment.Loop.Parts[0].Kind)
 	require.NotNil(t, segment.Loop.Parts[0].Call)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"prefix":  "robot",
 		"records": []record{{Name: "Bender"}, {Name: "<Fry>"}},
 		"label": func(name string, prefix string) string {
@@ -2730,7 +2730,7 @@ func Test_VM_Fast_Struct_Loop_Specializes_Helper_Call_Part_Automatically(t *test
 	require.Equal(t, fastStructLoopWriterCall, writerPlan.ops[0].kind)
 	require.NotNil(t, writerPlan.ops[0].call)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"prefix":  "robot",
 		"records": []record{{Name: "Bender"}, {Name: "<Fry>"}},
 		"label": func(name string, prefix string) string {
@@ -2782,7 +2782,7 @@ func Test_VM_Fast_Struct_Loop_Helper_Call_Learns_Reflect_Arg_Plan(t *testing.T) 
 	label := func(name recordName, prefix string) string {
 		return prefix + ":" + string(name)
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"prefix":  "robot",
 		"records": []record{{Name: "Bender"}, {Name: "<Fry>"}},
 		"label":   label,
@@ -2820,7 +2820,7 @@ func Test_VM_Fast_Loop_Key_Values_For_Helper_Calls(t *testing.T) {
 	require.Equal(t, compiler.FastLoopPartCall, segment.Loop.Parts[0].Kind)
 	require.Equal(t, compiler.FastValueLoopKey, segment.Loop.Parts[0].Call.Args[0].Kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": []record{{Name: "Bender"}, {Name: "Fry"}},
 		"label": func(index int) string {
 			return fmt.Sprintf("idx-%d", index)
@@ -2854,14 +2854,14 @@ func Test_VM_Fast_Loop_Conditional_Part(t *testing.T) {
 		{Name: "<Bender>", Enabled: true},
 		{Name: "Fry", Enabled: false},
 	}
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records":  records,
 		"fallback": false,
 	}))
 	require.NoError(t, err)
 	require.Equal(t, `&lt;Bender&gt;;hidden;`, out)
 
-	out, err = tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err = tmpl.Render(plush.NewContextWith(map[string]any{
 		"records":  records,
 		"fallback": true,
 	}))
@@ -2885,7 +2885,7 @@ func Test_VM_Fast_Loop_Infix_Conditional_Part(t *testing.T) {
 	require.Equal(t, compiler.FastValueInfix, segment.Loop.Parts[0].Conditional.Branches[0].Condition.Kind)
 	require.Equal(t, compiler.FastValueInfix, segment.Loop.Parts[0].Conditional.Branches[1].Condition.Kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"min": uint64(2),
 		"records": []record{
 			{Name: "Bender", Score: 0},
@@ -2913,7 +2913,7 @@ func Test_VM_Fast_Top_Level_Infix_Output(t *testing.T) {
 		require.Equal(t, compiler.FastValueInfix, mixed.ops[i].valuePlan.Kind)
 	}
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"i32":    int32(0),
 		"i32v":   int32(3),
 		"u32":    uint32(0),
@@ -2931,14 +2931,14 @@ func Test_VM_Fast_Top_Level_Logical_Infix_Output_Short_Circuits(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"enabled": false,
 		"count":   uint32(1),
 	}))
 	require.NoError(t, err)
 	require.Equal(t, `false|false|false`, out)
 
-	out, err = tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err = tmpl.Render(plush.NewContextWith(map[string]any{
 		"enabled": true,
 		"count":   uint32(1),
 	}))
@@ -3001,7 +3001,7 @@ func Test_VM_Fast_Struct_Loop_Specializes_Conditional_Part_Automatically(t *test
 		{Name: "<Fry>", Score: 3},
 		{Name: "Leela", Score: 1},
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"min":     uint64(2),
 		"records": records,
 	})
@@ -3052,7 +3052,7 @@ func Test_VM_Fast_Struct_Loop_Specializes_Logical_Infix_Conditional_Part(t *test
 		{Name: "<Fry>", Score: 3},
 		{Name: "Leela", Score: 1},
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"min":     uint64(2),
 		"records": records,
 	})
@@ -3072,7 +3072,7 @@ func Test_VM_Fast_Binding_Output_Inline_Cache(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"name":  "<Mido>",
 		"count": uint32(7),
 	}))
@@ -3085,7 +3085,7 @@ func Test_VM_Fast_Binding_Output_Inline_Cache(t *testing.T) {
 	require.NotNil(t, mixed.ops[0].outputCache.Load())
 	require.NotNil(t, mixed.ops[1].outputCache.Load())
 
-	out, err = tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err = tmpl.Render(plush.NewContextWith(map[string]any{
 		"name":  template.HTML("<b>Mido</b>"),
 		"count": uint64(9),
 	}))
@@ -3098,7 +3098,7 @@ func Test_VM_Top_Level_Fast_Binding_Plan_Caches_Root_Context_I_Ds(t *testing.T) 
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"z":     true,
 		"name":  "Mido",
 		"title": "Engineer",
@@ -3111,7 +3111,7 @@ func Test_VM_Top_Level_Fast_Binding_Plan_Caches_Root_Context_I_Ds(t *testing.T) 
 	require.NotNil(t, cached)
 	require.True(t, cached.matches(tmpl.bytecode.FastRenderPlan.Bindings))
 
-	out, err = tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err = tmpl.Render(plush.NewContextWith(map[string]any{
 		"a":     true,
 		"title": "Pilot",
 		"name":  "Fry",
@@ -3129,7 +3129,7 @@ func Test_VM_Top_Level_Fast_Binding_Plan_Skips_Custom_ID_Context(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	ctx := newIDLookupTestContext(map[string]interface{}{
+	ctx := newIDLookupTestContext(map[string]any{
 		"name":  "Mido",
 		"title": "Engineer",
 	})
@@ -3143,7 +3143,7 @@ func Test_VM_Top_Level_Fast_Binding_Plan_Skips_Custom_ID_Context(t *testing.T) {
 func Test_VM_Fast_Binding_Output_Inline_Cache_Scalar_Types(t *testing.T) {
 	cases := []struct {
 		name     string
-		value    interface{}
+		value    any
 		expected string
 	}{
 		{name: "string", value: "<x>", expected: "&lt;x&gt;"},
@@ -3222,7 +3222,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specialization(t *testing.T) {
 	require.True(t, handled)
 	require.Equal(t, `0:Bender=10;1:&lt;Fry&gt;=20;`, out.String())
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": records,
 	}))
 	require.NoError(t, err)
@@ -3254,7 +3254,7 @@ func Test_VM_Fast_Struct_Pointer_Slice_Loop_Specialization(t *testing.T) {
 	require.True(t, handled)
 	require.Equal(t, `Bender;;&lt;Fry&gt;;`, out.String())
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": records,
 	}))
 	require.NoError(t, err)
@@ -3297,7 +3297,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specializes_Nested_Value_Path(t *testing.T) 
 	require.True(t, handled)
 	require.Equal(t, `Drinks;&lt;Snacks&gt;;`, out.String())
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": records,
 	}))
 	require.NoError(t, err)
@@ -3343,7 +3343,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specializes_Indexed_Value_Path(t *testing.T)
 	require.True(t, handled)
 	require.Equal(t, `Bender;&lt;Fry&gt;;`, out.String())
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": records,
 	}))
 	require.NoError(t, err)
@@ -3374,7 +3374,7 @@ func Test_VM_Fast_Struct_Slice_Loop_Specializes_Method_Value_Path(t *testing.T) 
 	require.True(t, handled)
 	require.Equal(t, `Bender;&lt;Fry&gt;;`, out.String())
 
-	rendered, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	rendered, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"records": []vmAccessRobot{{Name: "Bender"}, {Name: "<Fry>"}},
 	}))
 	require.NoError(t, err)
@@ -3394,7 +3394,7 @@ func Test_VM_Fast_String_Key_Value_Loop_Specialization(t *testing.T) {
 	require.Equal(t, ":", separator)
 	require.Equal(t, ";", suffix)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"items": []string{"a", "<b>"},
 	}))
 	require.NoError(t, err)
@@ -3406,7 +3406,7 @@ func Test_VM_Mixed_Static_Name_Fast_Path_Falls_Back_For_Unsupported_Values(t *te
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"values": []int{1, 2, 3},
 	}))
 	require.NoError(t, err)
@@ -3481,7 +3481,7 @@ func Test_VM_Direct_Write_Call_Renders_Helpers_Methods_And_Closures(t *testing.T
 	require.Equal(t, 3, len(opcodePositions(bytecode.Instructions, code.OpWriteCall)))
 	require.Falsef(t, instructionContainsSequenceForVM(bytecode.Instructions, code.OpCall, code.OpWrite), "expected call/write pair to be fused:\n%s", bytecode.Instructions.String())
 
-	out, err := Render(input, plush.NewContextWith(map[string]interface{}{
+	out, err := Render(input, plush.NewContextWith(map[string]any{
 		"name":  "Mido",
 		"greet": func(name string) string { return "hi " + name },
 		"robot": &vmRobot{name: "Bender"},
@@ -3493,7 +3493,7 @@ func Test_VM_Direct_Write_Call_Renders_Helpers_Methods_And_Closures(t *testing.T
 
 func Test_VM_Direct_Write_Call_Renders_Fast_Return_Kinds(t *testing.T) {
 	input := `<%= unsafe() %>|<%= safe() %>|<%= yes() %>|<%= count() %>|<%= ratio() %>`
-	out, err := Render(input, plush.NewContextWith(map[string]interface{}{
+	out, err := Render(input, plush.NewContextWith(map[string]any{
 		"unsafe": func() string { return "<x>" },
 		"safe":   func() template.HTML { return template.HTML("<b>x</b>") },
 		"yes":    func() bool { return true },
@@ -3515,7 +3515,7 @@ func Test_VM_Callsite_Cache_For_Named_Helpers(t *testing.T) {
 		require.Nil(t, tmpl.bytecode.CallCaches[pos].Load())
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":  "Mido",
 		"greet": func(name string) string { return "hi " + name },
 	})
@@ -3542,7 +3542,7 @@ func Test_VM_Callsite_Cache_For_Method_Write_Calls(t *testing.T) {
 		require.Nil(t, tmpl.bytecode.CallCaches[pos].Load())
 	}
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"echo": vmEchoName("<echo>"),
 	}))
 	require.NoError(t, err)
@@ -3564,7 +3564,7 @@ func Test_VM_Write_Call_Falls_Back_When_Fast_Invoker_Is_Unavailable(t *testing.T
 	positions := opcodePositions(tmpl.bytecode.Instructions, code.OpWriteCall)
 	require.Len(t, positions, 1)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"robot": vmGenericMethodRobot{},
 	}))
 	require.NoError(t, err)
@@ -3592,7 +3592,7 @@ func Test_VM_Direct_Property_Write_Fusion_And_Raw_Loop_Values(t *testing.T) {
 	require.NotEmptyf(t, opcodePositions(loopFn.Instructions, code.OpWriteLocalProperty), "expected OpWriteLocalProperty:\n%s", loopFn.Instructions.String())
 	require.True(t, loopCanUseRawValues(&object.Closure{Fn: loopFn}))
 
-	out, err := Render(input, plush.NewContextWith(map[string]interface{}{
+	out, err := Render(input, plush.NewContextWith(map[string]any{
 		"user":    record{Name: "<Ada>"},
 		"records": []record{{Name: "Bender"}, {Name: "<Fry>"}},
 	}))
@@ -3610,7 +3610,7 @@ func Test_VM_Block_Helper_Context_Set_Is_Visible_After_Inline_Loop_Assignment(t 
 	type entry struct {
 		ID string
 	}
-	parent := plush.NewContextWith(map[string]interface{}{
+	parent := plush.NewContextWith(map[string]any{
 		"record": struct {
 			Enabled bool
 			Entries []entry
@@ -3622,7 +3622,7 @@ func Test_VM_Block_Helper_Context_Set_Is_Visible_After_Inline_Loop_Assignment(t 
 			},
 		},
 		"input": map[string]string{"target_id": "second"},
-		"wrap": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrap": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			help.Set("f", fastScriptPlanFormBuilder{})
 			body, err := help.Block()
 			if err != nil {
@@ -3651,7 +3651,7 @@ func Test_VM_Block_Helper_Context_Set_Is_Visible_After_Loop_Inside_Same_Block(t 
 	type entry struct {
 		ID string
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": struct {
 			Entries []entry
 		}{
@@ -3661,7 +3661,7 @@ func Test_VM_Block_Helper_Context_Set_Is_Visible_After_Loop_Inside_Same_Block(t 
 			},
 		},
 		"input": map[string]string{"target_id": "second"},
-		"wrap": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrap": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			help.Set("f", fastScriptPlanFormBuilder{})
 			body, err := help.Block()
 			if err != nil {
@@ -3687,7 +3687,7 @@ func Test_VM_Block_Helper_Context_Set_Is_Visible_After_Block_When_Frame_Has_Loca
 	type entry struct {
 		ID string
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": struct {
 			Enabled bool
 			Entries []entry
@@ -3699,14 +3699,14 @@ func Test_VM_Block_Helper_Context_Set_Is_Visible_After_Block_When_Frame_Has_Loca
 			},
 		},
 		"input": map[string]string{"target_id": "second"},
-		"outer": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"outer": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			if err != nil {
 				return "", err
 			}
 			return template.HTML(body), nil
 		},
-		"wrap": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrap": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			help.Set("f", fastScriptPlanFormBuilder{})
 			body, err := help.Block()
 			if err != nil {
@@ -3746,7 +3746,7 @@ func Test_VM_Form_Helper_Context_Set_Is_Visible_After_Block_In_Caller_With_Local
 	type entry struct {
 		ID string
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": struct {
 			ID      int
 			Enabled bool
@@ -3763,14 +3763,14 @@ func Test_VM_Form_Helper_Context_Set_Is_Visible_After_Block_In_Caller_With_Local
 		"submitPath": func() string {
 			return "/records"
 		},
-		"layout": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"layout": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			if err != nil {
 				return "", err
 			}
 			return template.HTML(body), nil
 		},
-		"form": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"form": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			help.Set("f", fastScriptPlanFormBuilder{})
 			body, err := help.Block()
 			if err != nil {
@@ -3793,11 +3793,11 @@ func Test_VM_Missing_Helper_In_Block_Condition_Uses_Else(t *testing.T) {
 
 	bytecode := *tmpl.bytecode
 	bytecode.FastRenderPlan = nil
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": struct {
 			Limit int
 		}{Limit: 5},
-		"wrapper": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrapper": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			if err != nil {
 				return "", err
@@ -3861,7 +3861,7 @@ func Test_VM_Form_Helper_Context_Set_Is_Visible_After_Multiple_Caller_Loops(t *t
 		Path     string
 		Selected bool
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record": struct {
 			ID      int
 			Enabled bool
@@ -3886,14 +3886,14 @@ func Test_VM_Form_Helper_Context_Set_Is_Visible_After_Multiple_Caller_Loops(t *t
 		"submitPath": func() string {
 			return "/records"
 		},
-		"layout": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"layout": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			if err != nil {
 				return "", err
 			}
 			return template.HTML(body), nil
 		},
-		"form": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"form": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			help.Set("f", fastScriptPlanFormBuilder{})
 			body, err := help.Block()
 			if err != nil {
@@ -3920,7 +3920,7 @@ func Test_VM_Helper_Context_Set_From_Silent_Call_Is_Visible_To_Later_Dynamic_Rea
 	bytecode := *tmpl.bytecode
 	bytecode.FastRenderPlan = nil
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"seed": func(help plush.HelperContext) {
 			help.Set("label", "ready")
 			help.Set("widget", struct {
@@ -3941,7 +3941,7 @@ func Test_VM_Helper_Context_Set_From_Block_Call_Is_Visible_After_Helper_Return(t
 	bytecode := *tmpl.bytecode
 	bytecode.FastRenderPlan = nil
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"seed": func(help plush.HelperContext) (template.HTML, error) {
 			help.Set("label", "before")
 			help.Set("widget", struct {
@@ -3971,7 +3971,7 @@ func Test_VM_BlockWith_Child_Context_Assignments_Sync_Back_To_Helper_Child(t *te
 	bytecode := *tmpl.bytecode
 	bytecode.FastRenderPlan = nil
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"scope": func(help plush.HelperContext) (template.HTML, error) {
 			child := help.New()
 			child.Set("label", "initial")
@@ -3995,7 +3995,7 @@ func Test_VM_Helper_Context_Set_Is_Visible_To_Partial_Rendered_From_Block(t *tes
 	bytecode := *tmpl.bytecode
 	bytecode.FastRenderPlan = nil
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "piece", name)
 			return `<%= label %>|<%= widget.Label %>`, nil
@@ -4025,7 +4025,7 @@ func Test_VM_Partial_Helper_Does_Not_Sync_Recursive_Local_Bindings_To_Caller(t *
 	bytecode := *tmpl.bytecode
 	bytecode.FastRenderPlan = nil
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"number": 3,
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "counter", name)
@@ -4050,7 +4050,7 @@ func Test_VM_Loop_Raw_Value_Detection_Rejects_Computed_Locals(t *testing.T) {
 }
 
 func Test_VM_Partial_Bytecode_Links_Reuse_Within_Render(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -4081,7 +4081,7 @@ func Test_VM_Trusted_Partial_Bytecode_Cache_Bypasses_Feeder_Across_Renders(t *te
 	require.NoError(t, err)
 
 	render := func(name string) string {
-		ctx := plush.NewContextWith(map[string]interface{}{
+		ctx := plush.NewContextWith(map[string]any{
 			"name": name,
 			"partialFeeder": func(got string) (string, error) {
 				require.Equal(t, filename, got)
@@ -4115,7 +4115,7 @@ func Test_VM_Partial_Bytecode_Links_Do_Not_Stale_Dynamic_Feeder_Source(t *testin
 
 	parts := []string{`<%= "a" %>`, `<%= "b" %>`}
 	calls := 0
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			part := parts[calls]
 			calls++
@@ -4161,7 +4161,7 @@ func Test_VM_Loop_Context_Write_Detection(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var (
-				program interface{}
+				program any
 				err     error
 			)
 			if tt.template {
@@ -4181,7 +4181,7 @@ func Test_VM_Loop_Context_Write_Detection(t *testing.T) {
 }
 
 func Test_Render_Helper_Block_And_Assignment(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"wrap": func(help plush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			return template.HTML("<div>" + body + "</div>"), err
@@ -4194,7 +4194,7 @@ func Test_Render_Helper_Block_And_Assignment(t *testing.T) {
 }
 
 func Test_Render_Phase_6_Helper_Interop_Matrix(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "mark",
 		"count": func(values ...int) int {
 			return len(values)
@@ -4203,7 +4203,7 @@ func Test_Render_Phase_6_Helper_Interop_Matrix(t *testing.T) {
 		"pair": func() (string, error) {
 			return "pair", nil
 		},
-		"wrap": func(data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+		"wrap": func(data map[string]any, help plush.HelperContext) (template.HTML, error) {
 			child := help.New()
 			for k, v := range data {
 				child.Set(k, v)
@@ -4257,10 +4257,10 @@ func (h vmHTMLer) HTML() template.HTML {
 }
 
 type vmInterfaceValue struct {
-	value interface{}
+	value any
 }
 
-func (v vmInterfaceValue) Interface() interface{} {
+func (v vmInterfaceValue) Interface() any {
 	return v.value
 }
 
@@ -4297,7 +4297,7 @@ type vmBudgetRobot struct {
 }
 
 func Test_Render_Pointer_Method_On_Struct_Value(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"robot": vmRobot{name: "Bender"},
 	})
 
@@ -4308,7 +4308,7 @@ func Test_Render_Pointer_Method_On_Struct_Value(t *testing.T) {
 
 func Test_Render_Phase_7_Output_Safety_Matrix(t *testing.T) {
 	tm := time.Date(2013, time.February, 3, 0, 0, 0, 0, time.UTC)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"unsafe":        `<strong>"x"</strong>`,
 		"safeHTML":      template.HTML(`<strong>"x"</strong>`),
 		"htmler":        vmHTMLer{value: `<em>x</em>`},
@@ -4316,7 +4316,7 @@ func Test_Render_Phase_7_Output_Safety_Matrix(t *testing.T) {
 		"rawStringer":   vmStringer(`<b>stringer</b>`),
 		"tm":            tm,
 		"strings":       []string{"a", "<b>"},
-		"mixed":         []interface{}{"x", template.HTML("<y>"), 7, false, nil},
+		"mixed":         []any{"x", template.HTML("<y>"), 7, false, nil},
 	})
 
 	out, err := Render(`<%= "<script>" %>|<%= unsafe %>|<%= safeHTML %>|<%= htmler %>|<%= interfaceHTML %>|<%= rawStringer %>|<%= tm %>|<%= strings %>|<%= mixed %>|<%= nil %>`, ctx)
@@ -4330,7 +4330,7 @@ func Test_Render_Phase_7_Output_Safety_Matrix(t *testing.T) {
 }
 
 func Test_Render_Phase_9_Optional_If_Parentheses(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":   "mark",
 		"admin":  false,
 		"robots": []vmPhase9Robot{{Name: "mark"}},
@@ -4343,7 +4343,7 @@ func Test_Render_Phase_9_Optional_If_Parentheses(t *testing.T) {
 }
 
 func Test_Render_If_Block_Output(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"show": true,
 	})
 
@@ -4392,7 +4392,7 @@ if (listing.TotalResult < listing.DisplayResult) {
 	require.Equal(t, compiler.FastRenderSegmentAssign, tmpl.bytecode.FastRenderPlan.Segments[1].Conditional.Branches[0].Segments[0].Kind)
 	require.Equal(t, compiler.FastRenderSegmentName, tmpl.bytecode.FastRenderPlan.Segments[2].Kind)
 
-	out, err := tmpl.Render(plush.NewContextWith(map[string]interface{}{
+	out, err := tmpl.Render(plush.NewContextWith(map[string]any{
 		"listing": listing{DisplayResult: 10, TotalResult: 3},
 	}))
 	require.NoError(t, err)
@@ -4488,7 +4488,7 @@ func (r vmNumericRobot) MethodCount() uint32 {
 }
 
 func Test_Render_Indexed_Receiver_Callee_Chain(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"record_listing": vmRecordListing{
 			Records: []vmRecord{{Name: []string{"Buffalo"}}},
 		},
@@ -4508,7 +4508,7 @@ func Test_Render_Struct_Access_Phase_5_Chains(t *testing.T) {
 			{Name: "leela"},
 		},
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"robot":  robot,
 		"robots": []vmAccessRobot{robot},
 		"getRobots": func() []vmAccessRobot {
@@ -4534,7 +4534,7 @@ func Test_Render_Struct_Access_Phase_5_Map_And_Typed_Collection_Chains(t *testin
 			"team": {Items: []vmAccessRobot{{Name: "amy"}}},
 		},
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"robot":     robot,
 		"key":       "owner",
 		"bucketKey": "team",
@@ -4556,7 +4556,7 @@ func Test_Render_Struct_Access_Phase_5_Map_And_Typed_Collection_Chains(t *testin
 }
 
 func Test_Render_Struct_Access_Phase_5_Nested_Function_Returns(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"factory": func() vmFunctionReturnFactory {
 			return vmFunctionReturnFactory{
 				robot: vmFunctionReturnRobot{name: "nested"},
@@ -4570,7 +4570,7 @@ func Test_Render_Struct_Access_Phase_5_Nested_Function_Returns(t *testing.T) {
 }
 
 func Test_Render_Struct_Access_Phase_5_Errors(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"robot": vmAccessRobot{
 			Name:    "bender",
 			Friends: []vmAccessRobot{{Name: "fry"}},
@@ -4647,7 +4647,7 @@ func Test_Render_Loop_Continue_Keeps_Output_And_Skips_Value(t *testing.T) {
 }
 
 func Test_Render_Native_Slice_Append(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"ints": []int{1, 2},
 	})
 
@@ -4657,7 +4657,7 @@ func Test_Render_Native_Slice_Append(t *testing.T) {
 }
 
 func Test_Render_Safe_Mixed_Numeric_Comparisons(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"i32":     int32(0),
 		"neg":     int32(-1),
 		"u32":     uint32(0),
@@ -4686,7 +4686,7 @@ func Test_Render_Top_Level_Return(t *testing.T) {
 }
 
 func Test_Render_Context_Value_Shadows_Builtin_Identifier(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"len": "shadow",
 	})
 
@@ -4696,7 +4696,7 @@ func Test_Render_Context_Value_Shadows_Builtin_Identifier(t *testing.T) {
 }
 
 func Test_Render_Context_Function_Shadows_Builtin_Call(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"len": func() string {
 			return "ctx"
 		},
@@ -4730,7 +4730,7 @@ func Test_Render_Phase_11_Named_Function_Budget_Stats(t *testing.T) {
 	costs.ObjectTraversal = 2
 
 	budget := plush.NewBudgetWithCosts(100, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"expensive": func() string { return "x" },
 		"greeter":   vmBudgetGreeter{},
 		"robot":     vmBudgetRobot{Name: vmEchoName("Bender")},
@@ -4756,7 +4756,7 @@ func Test_Render_Phase_11_Named_Function_Budget_Exceeded(t *testing.T) {
 	costs.FunctionCosts = map[string]int64{"expensive": 7}
 
 	budget := plush.NewBudgetWithCosts(6, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"expensive": func() string { return "x" },
 	})
 	ctx.WithBudget(budget)
@@ -4800,7 +4800,7 @@ func Test_Render_Phase_11_Nested_Function_Budget_Names(t *testing.T) {
 	}
 
 	budget := plush.NewBudgetWithCosts(100, costs)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"greet": func() string { return "hi" },
 	})
 	ctx.WithBudget(budget)
@@ -4818,7 +4818,7 @@ func Test_Render_Phase_11_Nested_Function_Budget_Names(t *testing.T) {
 }
 
 func Test_Render_Hole_Statements(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items": []string{"a", "b", "c"},
 	})
 
@@ -4862,7 +4862,7 @@ func Test_Render_Phase_10_Hole_Cache_Behavior(t *testing.T) {
 	cache := inmemory.NewMemoryCache()
 	plush.PlushCacheSetup(cache)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"myArray": []string{"a", "b"},
 	})
 	ctx.Set(meta.TemplateFileKey, "vm-cache-hole.plush")
@@ -4900,7 +4900,7 @@ func runVMTests(t *testing.T, tests []vmTestCase) {
 	}
 }
 
-func testExpectedObject(t *testing.T, expected interface{}, actual object.Object) {
+func testExpectedObject(t *testing.T, expected any, actual object.Object) {
 	t.Helper()
 
 	switch expected := expected.(type) {
@@ -4985,7 +4985,7 @@ func firstCompiledFunction(t *testing.T, constants []object.Object) *object.Comp
 	return nil
 }
 
-func requireCallCacheEntry(t *testing.T, value interface{}) *callCacheEntry {
+func requireCallCacheEntry(t *testing.T, value any) *callCacheEntry {
 	t.Helper()
 
 	entry, ok := value.(*callCacheEntry)

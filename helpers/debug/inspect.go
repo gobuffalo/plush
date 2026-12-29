@@ -5,6 +5,6 @@ import (
 )
 
 // Inspect the interface using the `%+v` formatter
-func Inspect(v interface{}) string {
+func Inspect(v any) string {
 	return fmt.Sprintf("%+v", v)
 }

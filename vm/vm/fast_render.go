@@ -331,7 +331,7 @@ func fastLoopPartsGrowSize(parts []compiler.FastLoopPart) int {
 	return size
 }
 
-func fastIterableLen(iter interface{}) (int, bool) {
+func fastIterableLen(iter any) (int, bool) {
 	if obj, ok := iter.(object.Object); ok {
 		switch obj := obj.(type) {
 		case *object.Array:
@@ -348,7 +348,7 @@ func fastIterableLen(iter interface{}) (int, bool) {
 	switch iter := iter.(type) {
 	case []string:
 		return len(iter), true
-	case []interface{}:
+	case []any:
 		return len(iter), true
 	case []object.Object:
 		return len(iter), true
@@ -833,7 +833,7 @@ func renderFastStaticNamePlan(out *strings.Builder, ctx hctx.Context, bindings f
 	if plan == nil {
 		return false, nil
 	}
-	var cachedValues [8]interface{}
+	var cachedValues [8]any
 	var cachedOK [8]bool
 	cacheValues := len(plan.nameIndexes) > 0 && len(plan.nameIndexes) <= len(cachedValues)
 	if cacheValues {
@@ -849,7 +849,7 @@ func renderFastStaticNamePlan(out *strings.Builder, ctx hctx.Context, bindings f
 		if op.nameIndex < 0 {
 			continue
 		}
-		var value interface{}
+		var value any
 		var ok bool
 		if cacheValues && op.lookupIndex >= 0 {
 			value, ok = cachedValues[op.lookupIndex], cachedOK[op.lookupIndex]
@@ -873,12 +873,12 @@ func renderFastStaticNamePlanInlineSafe(out *strings.Builder, ctx hctx.Context, 
 	if out == nil || plan == nil {
 		return false, nil
 	}
-	var inlineValues [8]interface{}
+	var inlineValues [8]any
 	var inlineOK [8]bool
 	values := inlineValues[:]
 	oks := inlineOK[:]
 	if len(plan.nameIndexes) > len(inlineValues) {
-		values = make([]interface{}, len(plan.nameIndexes))
+		values = make([]any, len(plan.nameIndexes))
 		oks = make([]bool, len(plan.nameIndexes))
 	} else {
 		values = values[:len(plan.nameIndexes)]
@@ -920,7 +920,7 @@ func renderFastStaticNamePlanInlineSafe(out *strings.Builder, ctx hctx.Context, 
 	return true, nil
 }
 
-func fastStaticNameCachedValue(op *fastStaticNameOp, bindings fastRenderBindings, values []interface{}, oks []bool) (interface{}, bool) {
+func fastStaticNameCachedValue(op *fastStaticNameOp, bindings fastRenderBindings, values []any, oks []bool) (any, bool) {
 	if op != nil && op.lookupIndex >= 0 && op.lookupIndex < len(values) && op.lookupIndex < len(oks) {
 		return values[op.lookupIndex], oks[op.lookupIndex]
 	}
@@ -934,12 +934,12 @@ func renderFastSimplePlan(out *strings.Builder, ctx hctx.Context, bindings fastR
 	if out == nil || plan == nil {
 		return false, nil
 	}
-	var inlineValues [8]interface{}
+	var inlineValues [8]any
 	var inlineOK [8]bool
 	values := inlineValues[:]
 	oks := inlineOK[:]
 	if len(plan.nameIndexes) > len(inlineValues) {
-		values = make([]interface{}, len(plan.nameIndexes))
+		values = make([]any, len(plan.nameIndexes))
 		oks = make([]bool, len(plan.nameIndexes))
 	} else {
 		values = values[:len(plan.nameIndexes)]
@@ -1070,12 +1070,12 @@ func renderFastSimpleConditionalPlan(out *strings.Builder, ctx hctx.Context, bin
 	if out == nil || plan == nil {
 		return false, nil
 	}
-	var inlineValues [8]interface{}
+	var inlineValues [8]any
 	var inlineOK [8]bool
 	values := inlineValues[:]
 	oks := inlineOK[:]
 	if len(plan.nameIndexes) > len(inlineValues) {
-		values = make([]interface{}, len(plan.nameIndexes))
+		values = make([]any, len(plan.nameIndexes))
 		oks = make([]bool, len(plan.nameIndexes))
 	} else {
 		values = values[:len(plan.nameIndexes)]
@@ -1109,21 +1109,21 @@ func renderFastSimpleConditionalPlan(out *strings.Builder, ctx hctx.Context, bin
 	return true, nil
 }
 
-func fastSimpleCachedOpValue(op *fastSimpleOp, bindings fastRenderBindings, values []interface{}, oks []bool) (interface{}, bool) {
+func fastSimpleCachedOpValue(op *fastSimpleOp, bindings fastRenderBindings, values []any, oks []bool) (any, bool) {
 	if op == nil || op.op == nil {
 		return nil, false
 	}
 	return fastSimpleCachedLookupValue(op.lookupIndex, bindings, values, oks, op.op.nameIndex)
 }
 
-func fastSimpleCachedLookupValue(lookupIndex int, bindings fastRenderBindings, values []interface{}, oks []bool, nameIndex int) (interface{}, bool) {
+func fastSimpleCachedLookupValue(lookupIndex int, bindings fastRenderBindings, values []any, oks []bool, nameIndex int) (any, bool) {
 	if lookupIndex >= 0 && lookupIndex < len(values) && lookupIndex < len(oks) {
 		return values[lookupIndex], oks[lookupIndex]
 	}
 	return bindings.value(nameIndex)
 }
 
-func evalFastSimpleValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) (interface{}, bool, error) {
+func evalFastSimpleValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) (any, bool, error) {
 	if plan == nil || plan.value == nil {
 		return nil, true, nil
 	}
@@ -1196,18 +1196,18 @@ func evalFastSimpleValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings f
 	}
 }
 
-func evalFastSimpleCallValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool) (interface{}, bool, error) {
+func evalFastSimpleCallValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool) (any, bool, error) {
 	if plan == nil || plan.value == nil || plan.value.Call == nil {
 		return nil, false, nil
 	}
 	return evalFastCallValuePlan(plan.value.Call, plan.args, ctx, bindings, values, oks, plan)
 }
 
-func evalFastSimpleArrayValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) ([]interface{}, bool, error) {
+func evalFastSimpleArrayValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) ([]any, bool, error) {
 	if plan == nil || plan.value == nil || plan.value.Kind != compiler.FastValueArray || len(plan.args) != len(plan.value.Elements) {
 		return nil, false, nil
 	}
-	out := make([]interface{}, 0, len(plan.args))
+	out := make([]any, 0, len(plan.args))
 	for i := range plan.args {
 		value, ok, err := evalFastSimpleValue(plan.args[i], ctx, bindings, values, oks, base)
 		if err != nil || !ok {
@@ -1218,11 +1218,11 @@ func evalFastSimpleArrayValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindi
 	return out, true, nil
 }
 
-func evalFastSimpleHashValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) (map[string]interface{}, bool, error) {
+func evalFastSimpleHashValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) (map[string]any, bool, error) {
 	if plan == nil || plan.value == nil || plan.value.Kind != compiler.FastValueHash || len(plan.args) != len(plan.value.Pairs) {
 		return nil, false, nil
 	}
-	out := make(map[string]interface{}, len(plan.args))
+	out := make(map[string]any, len(plan.args))
 	for i := range plan.args {
 		value, ok, err := evalFastSimpleValue(plan.args[i], ctx, bindings, values, oks, base)
 		if err != nil || !ok {
@@ -1233,7 +1233,7 @@ func evalFastSimpleHashValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindin
 	return out, true, nil
 }
 
-func evalFastCallValuePlan(call *compiler.FastCallPlan, simpleArgs []*fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, simpleCall *fastSimpleValuePlan) (interface{}, bool, error) {
+func evalFastCallValuePlan(call *compiler.FastCallPlan, simpleArgs []*fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, simpleCall *fastSimpleValuePlan) (any, bool, error) {
 	if call == nil {
 		return nil, true, nil
 	}
@@ -1253,7 +1253,7 @@ func evalFastCallValuePlan(call *compiler.FastCallPlan, simpleArgs []*fastSimple
 	if len(call.Args) > 0 {
 		argStore.Reset()
 		for i := range call.Args {
-			var value interface{}
+			var value any
 			var argOK bool
 			var err error
 			if i < len(simpleArgs) && simpleArgs[i] != nil {
@@ -1309,7 +1309,7 @@ func fastValueMissingName(value *compiler.FastValuePlan) string {
 	return ""
 }
 
-func evalFastSimpleInfixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) (interface{}, bool, error) {
+func evalFastSimpleInfixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) (any, bool, error) {
 	if plan == nil || plan.value == nil || plan.value.Kind != compiler.FastValueInfix || plan.left == nil || plan.right == nil {
 		return nil, false, nil
 	}
@@ -1340,7 +1340,7 @@ func evalFastSimpleInfixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindi
 	return result, true, nil
 }
 
-func evalFastSimplePrefixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) (interface{}, bool, error) {
+func evalFastSimplePrefixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) (any, bool, error) {
 	if plan == nil || plan.value == nil || plan.value.Kind != compiler.FastValuePrefix || plan.right == nil {
 		return nil, false, nil
 	}
@@ -1365,7 +1365,7 @@ func evalFastSimplePrefixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bind
 	}
 }
 
-func evalFastSimpleConcatValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) (interface{}, bool, error) {
+func evalFastSimpleConcatValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) (any, bool, error) {
 	if plan == nil || plan.value == nil || plan.value.Kind != compiler.FastValueConcat || plan.left == nil || plan.right == nil {
 		return nil, false, nil
 	}
@@ -1390,7 +1390,7 @@ func evalFastSimpleConcatValue(plan *fastSimpleValuePlan, ctx hctx.Context, bind
 	return result, true, nil
 }
 
-func evalFastSimpleLogicalInfixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []interface{}, oks []bool, base interface{}) (interface{}, bool, error) {
+func evalFastSimpleLogicalInfixValue(plan *fastSimpleValuePlan, ctx hctx.Context, bindings fastRenderBindings, values []any, oks []bool, base any) (any, bool, error) {
 	if plan == nil || plan.value == nil || plan.left == nil || plan.right == nil {
 		return nil, false, nil
 	}

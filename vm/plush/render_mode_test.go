@@ -38,11 +38,11 @@ func Test_Buffalo_Render_Pass_File_Output_Tracks_Layout_Not_Nested_Renders(t *te
 	layoutSource := `<html><%= nestedBuffalo() %><%= yield %></html>`
 
 	renderRequest := func(name string) rootplush.RenderDiagnostics {
-		data := map[string]interface{}{
+		data := map[string]any{
 			meta.TemplateFileKey: pageFile,
 			"name":               name,
 		}
-		helpers := map[string]interface{}{
+		helpers := map[string]any{
 			"nested": func(help rootplush.HelperContext) (template.HTML, error) {
 				help.Set(meta.TemplateFileKey, "templates/sections/nested.plush")
 				defer help.Set(meta.TemplateFileKey, pageFile)
@@ -112,7 +112,7 @@ func Test_Buffalo_Render_Pass_File_Output_Isolates_Yield_Size_Bands(t *testing.T
 	const layoutSource = `<html><%= yield %></html>`
 
 	renderRequest := func(body string) rootplush.RenderDiagnostics {
-		data := map[string]interface{}{
+		data := map[string]any{
 			meta.TemplateFileKey: pageFile,
 			"body":               body,
 		}
@@ -159,7 +159,7 @@ func Test_Buffalo_Render_Pass_File_Output_Refines_Unstable_Band(t *testing.T) {
 	const layoutSource = `<html><%= chrome %><%= yield %></html>`
 
 	renderRequest := func(bodySize, chromeSize int) rootplush.RenderOutputSizeDiagnostics {
-		data := map[string]interface{}{
+		data := map[string]any{
 			meta.TemplateFileKey: pageFile,
 			"body":               strings.Repeat("b", bodySize),
 			"chrome":             strings.Repeat("c", chromeSize),
@@ -216,7 +216,7 @@ func Test_Buffalo_Render_Pass_File_Output_Does_Not_Learn_Unconsumed_Yield(t *tes
 	defer rootplush.SetOutputSizeEstimatorEnabled(previousEstimator)
 
 	const pageFile = "templates/pages/conditional-layout.plush"
-	data := map[string]interface{}{
+	data := map[string]any{
 		meta.TemplateFileKey: pageFile,
 		"body":               strings.Repeat("b", 12<<10),
 	}
@@ -261,7 +261,7 @@ func Test_Buffalo_Render_Pass_File_Output_Selects_Proportional_Layout_Predictor(
 	const layoutSource = `<%= chrome %><%= yield %>`
 
 	renderRequest := func(size int) rootplush.RenderOutputSizeDiagnostics {
-		data := map[string]interface{}{
+		data := map[string]any{
 			meta.TemplateFileKey: pageFile,
 			"body":               strings.Repeat("b", size),
 			"chrome":             strings.Repeat("c", size),
@@ -307,7 +307,7 @@ func Test_Buffalo_Render_Pass_File_Output_Does_Not_Learn_When_Estimator_Is_Disab
 	defer rootplush.SetOutputSizeEstimatorEnabled(previousEstimator)
 
 	const pageFile = "templates/pages/disabled-estimator.plush"
-	data := map[string]interface{}{
+	data := map[string]any{
 		meta.TemplateFileKey: pageFile,
 		"body":               strings.Repeat("b", 100),
 		"chrome":             strings.Repeat("c", 100),
@@ -344,7 +344,7 @@ func Test_Buffalo_Render_Pass_Root_Layout_Overhead_Stats_Are_Concurrent(t *testi
 	const layoutSource = `<html><%= chrome %><%= yield %></html>`
 
 	renderRequest := func(pageFile, body, chrome string) error {
-		data := map[string]interface{}{
+		data := map[string]any{
 			meta.TemplateFileKey: pageFile,
 			"body":               body,
 			"chrome":             chrome,
@@ -445,14 +445,14 @@ func Test_Buffalo_Renderer_From_Trusted_Bytecode_Cache(t *testing.T) {
 		rootplush.EnableTrustedPartialBytecodeCache(ctx)
 		rootplush.SetTrustedTopLevelBytecodeCacheFilename(ctx, physicalFilename)
 	}
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"currentTemplate": func(help rootplush.HelperContext) string {
 			filename, _ := help.Value(meta.TemplateFileKey).(string)
 			return filename
 		},
 	}
 
-	firstData := map[string]interface{}{
+	firstData := map[string]any{
 		meta.TemplateFileKey: logicalFilename,
 		"name":               "Mido",
 	}
@@ -463,7 +463,7 @@ func Test_Buffalo_Renderer_From_Trusted_Bytecode_Cache(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, hit)
 
-	secondData := map[string]interface{}{
+	secondData := map[string]any{
 		meta.TemplateFileKey: logicalFilename,
 		"name":               "Leela",
 	}
@@ -499,7 +499,7 @@ func Test_Buffalo_Trusted_Bytecode_Cache_Hit_Bypasses_Source_Load_Until_Invalida
 	source := `<h1><%= name %></h1>`
 	sourceLoads := 0
 	renderFile := func(name string) (string, bool, error) {
-		data := map[string]interface{}{
+		data := map[string]any{
 			meta.TemplateFileKey: "templates/trusted-page.plush",
 			"name":               name,
 		}
@@ -550,7 +550,7 @@ func Test_Buffalo_Renderer_From_Trusted_Bytecode_Cache_Stays_Off_In_Interpreter_
 	previousMode := rootplush.SetRenderMode(rootplush.RenderModeInterpreter)
 	defer rootplush.SetRenderMode(previousMode)
 
-	rendered, hit, err := rootplush.BuffaloRendererFromTrustedBytecodeCache("templates/page.plush", map[string]interface{}{}, nil, func(ctx *rootplush.Context) {
+	rendered, hit, err := rootplush.BuffaloRendererFromTrustedBytecodeCache("templates/page.plush", map[string]any{}, nil, func(ctx *rootplush.Context) {
 		rootplush.EnableTrustedPartialBytecodeCache(ctx)
 	})
 	require.NoError(t, err)
@@ -572,14 +572,14 @@ func Test_Buffalo_Renderer_From_Trusted_Bytecode_Cache_Does_Not_Leak_Filename_In
 		rootplush.SetTrustedTopLevelBytecodeCacheFilename(ctx, filename)
 	}
 
-	first, err := rootplush.BuffaloRendererWithContext(`A<%H name %>B`, map[string]interface{}{
+	first, err := rootplush.BuffaloRendererWithContext(`A<%H name %>B`, map[string]any{
 		meta.TemplateFileKey: "templates/hole-page.plush",
 		"name":               "Mido",
 	}, nil, configure)
 	require.NoError(t, err)
 	require.Equal(t, "AMidoB", first)
 
-	second, hit, err := rootplush.BuffaloRendererFromTrustedBytecodeCache(filename, map[string]interface{}{
+	second, hit, err := rootplush.BuffaloRendererFromTrustedBytecodeCache(filename, map[string]any{
 		meta.TemplateFileKey: "templates/hole-page.plush",
 		"name":               "Leela",
 	}, nil, func(ctx *rootplush.Context) {
@@ -589,7 +589,7 @@ func Test_Buffalo_Renderer_From_Trusted_Bytecode_Cache_Does_Not_Leak_Filename_In
 	require.True(t, hit)
 	require.Equal(t, "ALeelaB", second)
 
-	third, hit, err := rootplush.BuffaloRendererFromTrustedBytecodeCache(filename, map[string]interface{}{
+	third, hit, err := rootplush.BuffaloRendererFromTrustedBytecodeCache(filename, map[string]any{
 		meta.TemplateFileKey: "templates/hole-page.plush",
 		"name":               "Fry",
 	}, nil, func(ctx *rootplush.Context) {

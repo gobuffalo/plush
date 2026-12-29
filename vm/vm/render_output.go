@@ -76,7 +76,7 @@ func (vm *VM) estimatedRenderedObjectSize(obj object.Object) int {
 	}
 }
 
-func (vm *VM) estimatedRenderedGoValueSize(value interface{}) int {
+func (vm *VM) estimatedRenderedGoValueSize(value any) int {
 	switch value := value.(type) {
 	case nil:
 		return 0
@@ -110,7 +110,7 @@ func (vm *VM) estimatedRenderedGoValueSize(value interface{}) int {
 			total += len(el)
 		}
 		return total
-	case []interface{}:
+	case []any:
 		total := 0
 		for _, el := range value {
 			total += vm.estimatedRenderedGoValueSize(el)
@@ -151,7 +151,7 @@ func (vm *VM) writeObject(out *strings.Builder, obj object.Object) {
 	vm.writeGoValue(out, object.ToGo(obj))
 }
 
-func (vm *VM) writeGoValue(out *strings.Builder, value interface{}) {
+func (vm *VM) writeGoValue(out *strings.Builder, value any) {
 	switch t := value.(type) {
 	case vmHole:
 		if vm.holes == nil {
@@ -181,7 +181,7 @@ func (vm *VM) writeGoValue(out *strings.Builder, value interface{}) {
 		if t != nil {
 			vm.writeGoValue(out, *t)
 		}
-	case interface{ Interface() interface{} }:
+	case interface{ Interface() any }:
 		vm.writeGoValue(out, t.Interface())
 	case template.HTML:
 		out.WriteString(string(t))
@@ -199,7 +199,7 @@ func (vm *VM) writeGoValue(out *strings.Builder, value interface{}) {
 		for _, el := range t {
 			vm.writeGoValue(out, el)
 		}
-	case []interface{}:
+	case []any:
 		for _, el := range t {
 			vm.writeGoValue(out, el)
 		}
@@ -247,7 +247,7 @@ func isTruthy(obj object.Object) bool {
 	}
 }
 
-func isTruthyFastValue(value interface{}) bool {
+func isTruthyFastValue(value any) bool {
 	switch value := value.(type) {
 	case nil:
 		return false

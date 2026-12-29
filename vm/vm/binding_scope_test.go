@@ -46,7 +46,7 @@ func Test_Fast_Loop_Current_Locals_Restore_Shadowed_Iterator_Bindings(t *testing
 	bindings := fastRenderBindings{
 		names:     []string{"key", "item", "outer"},
 		localOK:   []bool{true, true, true},
-		localVals: []interface{}{"old-key", "old-item", "outer-value"},
+		localVals: []any{"old-key", "old-item", "outer-value"},
 	}
 	loop := &compiler.FastLoopPlan{KeyName: "key", ValueName: "item"}
 
@@ -90,7 +90,7 @@ func Test_Unprepared_Fast_Binding_Scope_Retains_Full_Copy_Fallback(t *testing.T)
 	bindings := fastRenderBindings{
 		names:     []string{"local"},
 		localOK:   []bool{true},
-		localVals: []interface{}{"outer"},
+		localVals: []any{"outer"},
 	}
 	parts := []compiler.FastLoopPart{{Kind: compiler.FastLoopPartLet, NameIndex: 0, Value: "local"}}
 
@@ -116,7 +116,7 @@ func Test_Prepared_Fast_Loop_Conditional_Scope_Does_Not_Allocate(t *testing.T) {
 	require.Equal(t, "outer", bindings.localVals[0])
 }
 
-var fastBindingScopeBenchmarkSink interface{}
+var fastBindingScopeBenchmarkSink any
 
 func Benchmark_VM_Fast_Binding_Scope(b *testing.B) {
 	bindings := fastBindingScopeTestBindings(128)
@@ -128,7 +128,7 @@ func Benchmark_VM_Fast_Binding_Scope(b *testing.B) {
 
 	b.Run("prepared_undo", func(b *testing.B) {
 		b.ReportAllocs()
-		var result interface{}
+		var result any
 		for i := 0; i < b.N; i++ {
 			scoped := bindings
 			outer := bindings
@@ -145,7 +145,7 @@ func Benchmark_VM_Fast_Binding_Scope(b *testing.B) {
 
 	b.Run("legacy_full_copy", func(b *testing.B) {
 		b.ReportAllocs()
-		var result interface{}
+		var result any
 		for i := 0; i < b.N; i++ {
 			scoped := fastRenderBindingsWithLocalCopy(bindings)
 			for _, index := range localIndexes {
@@ -200,7 +200,7 @@ func Benchmark_VM_Fast_Nested_Binding_Scopes(b *testing.B) {
 	}
 
 	bench := func(b *testing.B, tmpl *Template) {
-		ctx := plush.NewContextWith(map[string]interface{}{"rows": rows})
+		ctx := plush.NewContextWith(map[string]any{"rows": rows})
 		_, err := tmpl.Render(ctx)
 		require.NoError(b, err)
 		b.ReportAllocs()
@@ -239,7 +239,7 @@ func fastBindingScopeTestBindings(count int) fastRenderBindings {
 		ctx:       plush.NewContext(),
 		names:     make([]string, count),
 		localOK:   make([]bool, count),
-		localVals: make([]interface{}, count),
+		localVals: make([]any, count),
 	}
 	for i := range bindings.names {
 		bindings.localOK[i] = true
@@ -252,7 +252,7 @@ func fastLoopConditionalScopeFixture() (*plush.Context, fastRenderBindings, *com
 	ctx := plush.NewContext()
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"local"}}, ctx)
 	bindings.localOK = []bool{true}
-	bindings.localVals = []interface{}{"outer"}
+	bindings.localVals = []any{"outer"}
 	loop := &compiler.FastLoopPlan{ValueName: "item"}
 	conditional := &compiler.FastLoopConditionalPlan{
 		Branches: []compiler.FastLoopConditionalBranch{{

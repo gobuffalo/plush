@@ -15,7 +15,7 @@ import (
 )
 
 type vmOptionalHelperContext plush.HelperContext
-type vmOptionalMap map[string]interface{}
+type vmOptionalMap map[string]any
 type vmNativeIntObject int
 
 var benchmarkFrameLocalsContextSink hctx.Context
@@ -28,7 +28,7 @@ func (v vmNativeIntObject) Type() object.ObjectType { return object.NATIVE_OBJ }
 func (v vmNativeIntObject) Inspect() string         { return fmt.Sprintf("%d", v) }
 
 func Test_VM_Fast_Reflect_Args_Into_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	plan := cachedCallPlan(reflect.TypeOf(func(string, int64) {}))
 	args, err := fastReflectArgsInto("helper", plan, fastArgs(&object.String{Value: "name"}, &object.Integer{Value: 7}), ctx, nil)
 	require.NoError(t, err)
@@ -54,11 +54,11 @@ func Test_VM_Fast_Reflect_Args_Into_Branches(t *testing.T) {
 	_, err = fastReflectArgsInto("helper", variadic, fastArgs(), ctx, nil)
 	require.ErrorContains(t, err, "helper: too few arguments (0 for 2)")
 
-	withMap := cachedCallPlan(reflect.TypeOf(func(string, map[string]interface{}) {}))
+	withMap := cachedCallPlan(reflect.TypeOf(func(string, map[string]any) {}))
 	args, err = fastReflectArgsInto("helper", withMap, fastArgs("n"), ctx, nil)
 	require.NoError(t, err)
 	require.Len(t, args, 2)
-	require.Equal(t, map[string]interface{}{}, args[1].Interface())
+	require.Equal(t, map[string]any{}, args[1].Interface())
 
 	withHelperContext := cachedCallPlan(reflect.TypeOf(func(string, plush.HelperContext) {}))
 	args, err = fastReflectArgsInto("helper", withHelperContext, fastArgs("n"), ctx, nil)
@@ -105,14 +105,14 @@ func Test_VM_Fast_Reflect_Args_Into_Branches(t *testing.T) {
 func Test_VM_Reflect_Args_Branches(t *testing.T) {
 	machine := newRuntimeHelperTestVM(plush.NewContext())
 
-	plan := cachedCallPlan(reflect.TypeOf(func(string, map[string]interface{}) {}))
+	plan := cachedCallPlan(reflect.TypeOf(func(string, map[string]any) {}))
 	machine.stack[0] = &object.String{Value: "name"}
 	machine.sp = 1
 	args, err := machine.reflectArgs("helper", plan, 1, nil, nil)
 	require.NoError(t, err)
 	require.Len(t, args, 2)
 	require.Equal(t, "name", args[0].Interface())
-	require.Equal(t, map[string]interface{}{}, args[1].Interface())
+	require.Equal(t, map[string]any{}, args[1].Interface())
 
 	variadic := cachedCallPlan(reflect.TypeOf(func(string, ...int) {}))
 	machine.stack[0] = &object.String{Value: "name"}
@@ -208,7 +208,7 @@ func Test_VM_Fast_Call_Value_With_Entry_Branches(t *testing.T) {
 	valueErrEntry := &fastBuilderCallCacheEntry{
 		rt:   reflect.TypeOf(raw),
 		plan: cachedCallPlan(reflect.TypeOf(raw)),
-		valueInvoker: func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		valueInvoker: func(name string, raw any, args *fastCallArgs) (any, error) {
 			return nil, fmt.Errorf("value boom")
 		},
 	}
@@ -217,7 +217,7 @@ func Test_VM_Fast_Call_Value_With_Entry_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Call_Value_With_Helper_Context_Values(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 
 	plushHelper := func(help plush.HelperContext) string {
 		return "plush:" + help.Value("name").(string)
@@ -241,7 +241,7 @@ func Test_VM_Fast_Call_Value_With_Helper_Context_Values(t *testing.T) {
 }
 
 func Test_VM_Contextual_Value_Fast_Invoker_For_String_Helper_Context(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"suffix": "-ctx"})
+	ctx := plush.NewContextWith(map[string]any{"suffix": "-ctx"})
 
 	raw := func(value string, help plush.HelperContext) string {
 		return value + help.Value("suffix").(string)
@@ -258,7 +258,7 @@ func Test_VM_Contextual_Value_Fast_Invoker_For_Arbitrary_Return(t *testing.T) {
 	type menuLike struct {
 		Name string
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{"suffix": "-ctx"})
+	ctx := plush.NewContextWith(map[string]any{"suffix": "-ctx"})
 
 	raw := func(value string, help plush.HelperContext) *menuLike {
 		return &menuLike{Name: value + help.Value("suffix").(string)}
@@ -285,10 +285,10 @@ func Test_VM_Contextual_Value_Fast_Invoker_For_Hctx_Helper_Context_Error(t *test
 }
 
 func Test_VM_String_Map_Helper_Context_Invoker_Is_Direct(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"suffix": "-ctx"})
+	ctx := plush.NewContextWith(map[string]any{"suffix": "-ctx"})
 	plush.EnableRenderVMHotspotDiagnostics(ctx)
 
-	raw := func(name string, data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+	raw := func(name string, data map[string]any, help plush.HelperContext) (template.HTML, error) {
 		label, _ := data["label"].(string)
 		return template.HTML(name + ":" + label + help.Value("suffix").(string)), nil
 	}
@@ -301,7 +301,7 @@ func Test_VM_String_Map_Helper_Context_Invoker_Is_Direct(t *testing.T) {
 	require.NoError(t, writeFastCallValueWithEntry(&out, ctx, "partial", raw, fastArgs("row.plush"), entry))
 	require.Equal(t, "row.plush:-ctx", out.String())
 
-	value, err := fastCallValueWithEntry("partial", raw, fastArgs("card.plush", map[string]interface{}{"label": "Mido"}), ctx, entry)
+	value, err := fastCallValueWithEntry("partial", raw, fastArgs("card.plush", map[string]any{"label": "Mido"}), ctx, entry)
 	require.NoError(t, err)
 	require.Equal(t, template.HTML("card.plush:Mido-ctx"), value)
 
@@ -371,9 +371,9 @@ func Test_VM_Fast_Reflect_Arg_For_Call_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "raw", value.Interface())
 
-	value, err = fastReflectArgForCall("helper", 0, &object.Array{Elements: []object.Object{&object.String{Value: "x"}}}, reflect.TypeOf([]interface{}{}))
+	value, err = fastReflectArgForCall("helper", 0, &object.Array{Elements: []object.Object{&object.String{Value: "x"}}}, reflect.TypeOf([]any{}))
 	require.NoError(t, err)
-	require.Equal(t, []interface{}{"x"}, value.Interface())
+	require.Equal(t, []any{"x"}, value.Interface())
 
 	section := vmPointerArgSection{Name: "hero"}
 	value, err = fastReflectArgForCall("helper", 0, section, reflect.TypeFor[*vmPointerArgSection]())
@@ -403,9 +403,9 @@ func Test_VM_Reflect_Arg_And_Convertible_Value_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(7), value.Interface())
 
-	value, err = machine.reflectArg("helper", 3, &object.Array{Elements: []object.Object{&object.String{Value: "x"}}}, reflect.TypeOf([]interface{}{}))
+	value, err = machine.reflectArg("helper", 3, &object.Array{Elements: []object.Object{&object.String{Value: "x"}}}, reflect.TypeOf([]any{}))
 	require.NoError(t, err)
-	require.Equal(t, []interface{}{"x"}, value.Interface())
+	require.Equal(t, []any{"x"}, value.Interface())
 
 	value, err = machine.reflectArg("helper", 4, vmNativeIntObject(9), reflect.TypeFor[int64]())
 	require.NoError(t, err)
@@ -496,13 +496,13 @@ func Test_VM_Optional_Arg_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 
-	value, ok = fastOptionalArg(optionalArgMap, reflect.TypeOf(map[string]interface{}{}), ctx)
+	value, ok = fastOptionalArg(optionalArgMap, reflect.TypeOf(map[string]any{}), ctx)
 	require.True(t, ok)
-	require.Equal(t, map[string]interface{}{}, value.Interface())
+	require.Equal(t, map[string]any{}, value.Interface())
 
 	value, ok = fastOptionalArg(optionalArgMap, reflect.TypeFor[vmOptionalMap](), ctx)
 	require.True(t, ok)
-	require.Equal(t, map[string]interface{}{}, value.Interface())
+	require.Equal(t, map[string]any{}, value.Interface())
 
 	_, ok = fastOptionalArg(optionalArgNone, stringType, ctx)
 	require.False(t, ok)
@@ -522,13 +522,13 @@ func Test_VM_Optional_Arg_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Implements(t, (*hctx.HelperContext)(nil), value.Interface())
 
-	value, ok = machine.optionalArg(optionalArgMap, reflect.TypeOf(map[string]interface{}{}), nil)
+	value, ok = machine.optionalArg(optionalArgMap, reflect.TypeOf(map[string]any{}), nil)
 	require.True(t, ok)
-	require.Equal(t, map[string]interface{}{}, value.Interface())
+	require.Equal(t, map[string]any{}, value.Interface())
 
 	value, ok = machine.optionalArg(optionalArgMap, reflect.TypeFor[vmOptionalMap](), nil)
 	require.True(t, ok)
-	require.Equal(t, map[string]interface{}{}, value.Interface())
+	require.Equal(t, map[string]any{}, value.Interface())
 
 	_, ok = machine.optionalArg(optionalArgNone, stringType, nil)
 	require.False(t, ok)
@@ -543,7 +543,7 @@ func Test_VM_Write_Native_Return_Value_Kinds(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		fn       interface{}
+		fn       any
 		value    reflect.Value
 		expected string
 	}{
@@ -575,7 +575,7 @@ func Test_VM_Write_Native_Return_Value_Kinds(t *testing.T) {
 }
 
 func Test_VM_Context_With_Frame_Locals(t *testing.T) {
-	base := plush.NewContextWith(map[string]interface{}{"outer": "value"})
+	base := plush.NewContextWith(map[string]any{"outer": "value"})
 	machine := newRuntimeHelperTestVM(base)
 	frame := machine.currentFrame()
 	frame.cl.Fn.LocalNames = map[int]string{0: "local", 1: "skipNil", 99: "skipRange"}
@@ -599,7 +599,7 @@ func Test_VM_Context_With_Frame_Locals(t *testing.T) {
 }
 
 func Test_VM_Scoped_Context_With_Frame_Locals_Releases_Overlay(t *testing.T) {
-	root := plush.NewContextWith(map[string]interface{}{"outer": "value"})
+	root := plush.NewContextWith(map[string]any{"outer": "value"})
 	parent := newPartialOverlayContext(root)
 	machine := newRuntimeHelperTestVM(parent)
 	frame := machine.currentFrame()
@@ -622,7 +622,7 @@ func Test_VM_Scoped_Context_With_Frame_Locals_Releases_Overlay(t *testing.T) {
 }
 
 func Test_VM_Scoped_Context_With_Frame_Locals_Preserves_Custom_Context_New(t *testing.T) {
-	base := plush.NewContextWith(map[string]interface{}{"outer": "value"})
+	base := plush.NewContextWith(map[string]any{"outer": "value"})
 	custom := &trackingNewContext{Context: base}
 	machine := newRuntimeHelperTestVM(custom)
 	frame := machine.currentFrame()
@@ -696,7 +696,7 @@ func Test_VM_Optional_Arg_With_Helper_Context_Interface(t *testing.T) {
 
 	value, ok = machine.optionalArg(optionalArgMap, emptyMapType, nil)
 	require.True(t, ok)
-	require.Equal(t, map[string]interface{}{}, value.Interface())
+	require.Equal(t, map[string]any{}, value.Interface())
 
 	_, ok = machine.optionalArg(optionalArgNone, stringType, nil)
 	require.False(t, ok)
@@ -730,7 +730,7 @@ func Test_VM_Run_Block_Return_Output_And_Error_Branches(t *testing.T) {
 
 }
 
-var vmFastHelperDiagnosticsBenchmarkSink interface{}
+var vmFastHelperDiagnosticsBenchmarkSink any
 
 func Benchmark_VM_Fast_Helper_Diagnostics_Disabled(b *testing.B) {
 	ctx := plush.NewContext()

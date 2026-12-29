@@ -6,7 +6,7 @@ const fastBindingUndoInlineCapacity = 8
 
 type fastBindingUndoEntry struct {
 	index int
-	value interface{}
+	value any
 	ok    bool
 }
 

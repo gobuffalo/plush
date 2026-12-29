@@ -32,7 +32,7 @@ func Test_VM_Numeric_Value_From_Reflect_Value_Branches(t *testing.T) {
 	_, ok = numericValueFromReflectValue(reflect.ValueOf(nilPtr))
 	require.False(t, ok)
 
-	var nilIface interface{}
+	var nilIface any
 	_, ok = numericValueFromReflectValue(reflect.ValueOf(&nilIface).Elem())
 	require.False(t, ok)
 
@@ -51,7 +51,7 @@ func Test_VM_Numeric_Value_From_Reflect_Value_Branches(t *testing.T) {
 	require.Equal(t, numericFloat, value.kind)
 	require.InDelta(t, 1.25, value.f, 0.0001)
 
-	var iface interface{} = uint32(9)
+	var iface any = uint32(9)
 	value, ok = numericValueFromReflectValue(reflect.ValueOf(&iface).Elem())
 	require.True(t, ok)
 	require.Equal(t, numericUnsigned, value.kind)
@@ -67,10 +67,10 @@ func Test_VM_Fast_Reflect_Interface_And_Write_Value_Edges(t *testing.T) {
 	var nilPtr *int
 	require.Nil(t, fastReflectInterface(reflect.ValueOf(nilPtr)))
 
-	var nilIface interface{}
+	var nilIface any
 	require.Nil(t, fastReflectInterface(reflect.ValueOf(&nilIface).Elem()))
 
-	var iface interface{} = "value"
+	var iface any = "value"
 	require.Equal(t, "value", fastReflectInterface(reflect.ValueOf(&iface).Elem()))
 
 	privateField := reflect.ValueOf(vmReflectPrivate{hidden: "secret"}).FieldByName("hidden")
@@ -87,7 +87,7 @@ func Test_VM_Fast_Reflect_Interface_And_Write_Value_Edges(t *testing.T) {
 	require.NoError(t, writeFastReflectValue(&out, ctx, reflect.ValueOf(&nilIface).Elem()))
 	require.Empty(t, out.String())
 
-	var objectIface interface{} = &object.String{Value: "<obj>"}
+	var objectIface any = &object.String{Value: "<obj>"}
 	require.NoError(t, writeFastReflectValue(&out, ctx, reflect.ValueOf(&objectIface).Elem()))
 	require.Equal(t, "&lt;obj&gt;", out.String())
 
@@ -103,7 +103,7 @@ func Test_VM_Fast_Arg_Numeric_Conversion_Branches(t *testing.T) {
 
 	intCases := []struct {
 		name     string
-		value    interface{}
+		value    any
 		expected int64
 	}{
 		{"int", int(-1), -1},
@@ -169,7 +169,7 @@ func Test_VM_Fast_Arg_Numeric_Conversion_Branches(t *testing.T) {
 
 	uintCases := []struct {
 		name     string
-		value    interface{}
+		value    any
 		expected uint64
 	}{
 		{"int", int(1), 1},
@@ -243,7 +243,7 @@ func Test_VM_Fast_Arg_Numeric_Conversion_Branches(t *testing.T) {
 
 	floatCases := []struct {
 		name     string
-		value    interface{}
+		value    any
 		expected float64
 	}{
 		{"int", int(-1), -1},
@@ -309,7 +309,7 @@ func Test_VM_Fast_Reflect_Arg_Value_For_Call_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(7), value.Interface())
 
-	var iface interface{} = int32(8)
+	var iface any = int32(8)
 	value, err = fastReflectArgValueForCall("helper", 1, reflect.ValueOf(&iface).Elem(), reflect.TypeFor[int64]())
 	require.NoError(t, err)
 	require.Equal(t, int64(8), value.Interface())

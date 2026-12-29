@@ -240,14 +240,14 @@ func NewInlineCacheSlots(size int) []InlineCacheSlot {
 	return make([]InlineCacheSlot, size)
 }
 
-func (s *InlineCacheSlot) Load() interface{} {
+func (s *InlineCacheSlot) Load() any {
 	if s == nil {
 		return nil
 	}
 	return s.value.Load()
 }
 
-func (s *InlineCacheSlot) Store(value interface{}) {
+func (s *InlineCacheSlot) Store(value any) {
 	if s == nil || value == nil {
 		return
 	}
@@ -263,7 +263,7 @@ func (c *Closure) Type() ObjectType { return CLOSURE_OBJ }
 func (c *Closure) Inspect() string  { return fmt.Sprintf("Closure[%p]", c) }
 
 type Native struct {
-	Value interface{}
+	Value any
 }
 
 func (n *Native) Type() ObjectType { return NATIVE_OBJ }
@@ -284,11 +284,11 @@ type Control struct {
 func (c *Control) Type() ObjectType { return CONTROL_OBJ }
 func (c *Control) Inspect() string  { return string(c.Kind) }
 
-func NewError(format string, a ...interface{}) *Error {
+func NewError(format string, a ...any) *Error {
 	return &Error{Message: fmt.Sprintf(format, a...)}
 }
 
-func Wrap(v interface{}) Object {
+func Wrap(v any) Object {
 	switch v := v.(type) {
 	case nil:
 		return NullObject
@@ -333,7 +333,7 @@ func Wrap(v interface{}) Object {
 		return &String{Value: v}
 	case []Object:
 		return &Array{Elements: v}
-	case []interface{}:
+	case []any:
 		elements := make([]Object, 0, len(v))
 		for _, el := range v {
 			elements = append(elements, Wrap(el))
@@ -344,7 +344,7 @@ func Wrap(v interface{}) Object {
 	}
 }
 
-func wrapReflect(v interface{}) Object {
+func wrapReflect(v any) Object {
 	rv := reflect.ValueOf(v)
 	if !rv.IsValid() {
 		return NullObject
@@ -363,7 +363,7 @@ func wrapReflect(v interface{}) Object {
 	}
 }
 
-func ToGo(obj Object) interface{} {
+func ToGo(obj Object) any {
 	switch obj := obj.(type) {
 	case nil:
 		return nil
@@ -378,13 +378,13 @@ func ToGo(obj Object) interface{} {
 	case *String:
 		return obj.Value
 	case *Array:
-		out := make([]interface{}, 0, len(obj.Elements))
+		out := make([]any, 0, len(obj.Elements))
 		for _, el := range obj.Elements {
 			out = append(out, ToGo(el))
 		}
 		return out
 	case *Hash:
-		out := map[string]interface{}{}
+		out := map[string]any{}
 		for _, pair := range obj.Pairs {
 			out[hashKeyString(pair.Key)] = ToGo(pair.Value)
 		}

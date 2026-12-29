@@ -87,7 +87,7 @@ func (vm *VM) executeFor(iterable object.Object, block *object.Closure, keyName,
 			}
 		}
 		return &object.Array{Elements: ret}, nil
-	case []interface{}:
+	case []any:
 		ret = make([]object.Object, 0, len(iter))
 		for i, value := range iter {
 			var keyObj, valueObj object.Object
@@ -151,7 +151,7 @@ func (vm *VM) executeFor(iterable object.Object, block *object.Closure, keyName,
 			}
 		}
 	default:
-		if iterator, ok := iter.(interface{ Next() interface{} }); ok {
+		if iterator, ok := iter.(interface{ Next() any }); ok {
 			i := 0
 			for next := iterator.Next(); next != nil; next = iterator.Next() {
 				var keyObj, valueObj object.Object
@@ -174,14 +174,14 @@ func (vm *VM) executeFor(iterable object.Object, block *object.Closure, keyName,
 	return &object.Array{Elements: ret}, nil
 }
 
-func loopObjects(key, value interface{}, raw bool) (object.Object, object.Object) {
+func loopObjects(key, value any, raw bool) (object.Object, object.Object) {
 	if raw {
 		return rawLoopObject(key), rawLoopObject(value)
 	}
 	return object.Wrap(key), object.Wrap(value)
 }
 
-func rawLoopObject(value interface{}) object.Object {
+func rawLoopObject(value any) object.Object {
 	if obj, ok := value.(object.Object); ok {
 		return obj
 	}
@@ -266,7 +266,7 @@ func (vm *VM) pushNameOrNull(nameIndex int) error {
 	return vm.push(Null)
 }
 
-func (vm *VM) contextValue(name string) (interface{}, bool) {
+func (vm *VM) contextValue(name string) (any, bool) {
 	if vm.ctx == nil {
 		return nil, false
 	}
@@ -279,7 +279,7 @@ func (vm *VM) contextValue(name string) (interface{}, bool) {
 	return nil, false
 }
 
-func (vm *VM) contextValueByNameIndex(nameIndex int) (interface{}, bool) {
+func (vm *VM) contextValueByNameIndex(nameIndex int) (any, bool) {
 	if vm.ctx == nil {
 		return nil, false
 	}
@@ -440,7 +440,7 @@ func (vm *VM) writeNameProperty(frame *Frame, baseNameIndex, propertyNameIndex, 
 	return vm.writePropertyValue(frame, value, propertyNameIndex, ip)
 }
 
-func (vm *VM) writePropertyValue(frame *Frame, base interface{}, propertyNameIndex, ip int) error {
+func (vm *VM) writePropertyValue(frame *Frame, base any, propertyNameIndex, ip int) error {
 	if frame == nil {
 		return nil
 	}
@@ -817,7 +817,7 @@ func (vm *VM) getProperty(obj object.Object, name string, access object.Property
 	return propertyMissingError(access, raw, name)
 }
 
-func (vm *VM) propertyValue(base interface{}, name string, access object.PropertyAccess, cacheSlot *object.InlineCacheSlot) (interface{}, error) {
+func (vm *VM) propertyValue(base any, name string, access object.PropertyAccess, cacheSlot *object.InlineCacheSlot) (any, error) {
 	if hash, ok := base.(*object.Hash); ok {
 		key := (&object.String{Value: name}).HashKey()
 		if pair, ok := hash.Pairs[key]; ok {
@@ -978,11 +978,11 @@ func clonePropertyInlineCache(head *propertyInlineCacheEntry, limit int) *proper
 func buildFastPropertyReader(lookup propertyLookup) fastPropertyReader {
 	switch lookup.kind {
 	case propertyLookupValueMethod:
-		return func(rv reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
+		return func(rv reflect.Value, access object.PropertyAccess, name string) (any, error) {
 			return rv.Method(lookup.index).Interface(), nil
 		}
 	case propertyLookupPointerMethod:
-		return func(rv reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
+		return func(rv reflect.Value, access object.PropertyAccess, name string) (any, error) {
 			var method reflect.Value
 			if rv.CanAddr() {
 				method = rv.Addr().Method(lookup.index)
@@ -994,7 +994,7 @@ func buildFastPropertyReader(lookup propertyLookup) fastPropertyReader {
 			return method.Interface(), nil
 		}
 	case propertyLookupField:
-		return func(rv reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
+		return func(rv reflect.Value, access object.PropertyAccess, name string) (any, error) {
 			if access.Method {
 				return nil, propertyMissingError(access, rv.Interface(), name)
 			}
@@ -1119,7 +1119,7 @@ func (vm *VM) pushField(field reflect.Value, access object.PropertyAccess, name 
 	return vm.push(object.Wrap(value))
 }
 
-func (vm *VM) fieldValue(field reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
+func (vm *VM) fieldValue(field reflect.Value, access object.PropertyAccess, name string) (any, error) {
 	if field.Kind() == reflect.Pointer {
 		if field.IsNil() {
 			return nil, nil
@@ -1136,7 +1136,7 @@ func (vm *VM) fieldValue(field reflect.Value, access object.PropertyAccess, name
 	return field.Interface(), nil
 }
 
-func propertyMissingError(access object.PropertyAccess, raw interface{}, name string) error {
+func propertyMissingError(access object.PropertyAccess, raw any, name string) error {
 	if access.Receiver != "" && access.Full != "" {
 		if access.Method {
 			return fmt.Errorf("'%s' does not have a method named '%s' (%s)", access.Receiver, name, access.Full)

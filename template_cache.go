@@ -70,18 +70,18 @@ func TrustedTopLevelBytecodeCacheFilename(ctx hctx.Context) string {
 	return filename
 }
 
-func CachedVMBytecode(filename string, ctx hctx.Context) (interface{}, bool) {
+func CachedVMBytecode(filename string, ctx hctx.Context) (any, bool) {
 	if filename == "" || !cacheEnabled || templateCacheBackend == nil || !isVMBytecodeCacheableFile(filename) || isHole(ctx) {
 		return nil, false
 	}
 	return CachedVMBytecodeForFilename(filename)
 }
 
-func CachedVMBytecodeForFilename(filename string) (interface{}, bool) {
+func CachedVMBytecodeForFilename(filename string) (any, bool) {
 	return CachedVMBytecodeForFilenameWithSource(filename, "")
 }
 
-func CachedVMBytecodeForFilenameWithSource(filename string, source string) (interface{}, bool) {
+func CachedVMBytecodeForFilenameWithSource(filename string, source string) (any, bool) {
 	if filename == "" || !cacheEnabled || templateCacheBackend == nil || !isVMBytecodeCacheableFile(filename) {
 		return nil, false
 	}
@@ -92,11 +92,11 @@ func CachedVMBytecodeForFilenameWithSource(filename string, source string) (inte
 	return t.VMBytecode, true
 }
 
-func CachedVMBytecodeForCleanFilename(filename string) (interface{}, bool) {
+func CachedVMBytecodeForCleanFilename(filename string) (any, bool) {
 	return CachedVMBytecodeForCleanFilenameWithSource(filename, "")
 }
 
-func CachedVMBytecodeForCleanFilenameWithSource(filename string, source string) (interface{}, bool) {
+func CachedVMBytecodeForCleanFilenameWithSource(filename string, source string) (any, bool) {
 	if filename == "" || !cacheEnabled || templateCacheBackend == nil || !isVMBytecodeCacheableFile(filename) {
 		return nil, false
 	}
@@ -122,22 +122,22 @@ func CachedASTProgramWithSource(filename string, ctx hctx.Context, source string
 	return t.Program, true
 }
 
-func CacheVMBytecode(filename string, ctx hctx.Context, program *ast.Program, bytecode interface{}) {
+func CacheVMBytecode(filename string, ctx hctx.Context, program *ast.Program, bytecode any) {
 	cacheVMBytecode(filename, ctx, program, bytecode)
 }
 
-func cacheVMBytecode(filename string, ctx hctx.Context, program *ast.Program, bytecode interface{}) {
+func cacheVMBytecode(filename string, ctx hctx.Context, program *ast.Program, bytecode any) {
 	if filename == "" || !cacheEnabled || templateCacheBackend == nil || !isVMBytecodeCacheableFile(filename) || isHole(ctx) || bytecode == nil {
 		return
 	}
 	CacheVMBytecodeForFilename(filename, program, bytecode)
 }
 
-func CacheVMBytecodeForFilename(filename string, program *ast.Program, bytecode interface{}) {
+func CacheVMBytecodeForFilename(filename string, program *ast.Program, bytecode any) {
 	CacheVMBytecodeForFilenameWithSource(filename, program, bytecode, "")
 }
 
-func CacheVMBytecodeForFilenameWithSource(filename string, program *ast.Program, bytecode interface{}, source string) {
+func CacheVMBytecodeForFilenameWithSource(filename string, program *ast.Program, bytecode any, source string) {
 	if filename == "" || !cacheEnabled || templateCacheBackend == nil || !isVMBytecodeCacheableFile(filename) || bytecode == nil {
 		return
 	}
@@ -146,18 +146,18 @@ func CacheVMBytecodeForFilenameWithSource(filename string, program *ast.Program,
 	cacheVMBytecodeWithKey(key, program, bytecode, templateSourceCacheHash(source))
 }
 
-func CacheVMBytecodeForCleanFilename(filename string, program *ast.Program, bytecode interface{}) {
+func CacheVMBytecodeForCleanFilename(filename string, program *ast.Program, bytecode any) {
 	CacheVMBytecodeForCleanFilenameWithSource(filename, program, bytecode, "")
 }
 
-func CacheVMBytecodeForCleanFilenameWithSource(filename string, program *ast.Program, bytecode interface{}, source string) {
+func CacheVMBytecodeForCleanFilenameWithSource(filename string, program *ast.Program, bytecode any, source string) {
 	if filename == "" || !cacheEnabled || templateCacheBackend == nil || !isVMBytecodeCacheableFile(filename) || bytecode == nil {
 		return
 	}
 	cacheVMBytecodeWithKey(GenerateASTKeyFromCleanFilename(filename), program, bytecode, templateSourceCacheHash(source))
 }
 
-func cacheVMBytecodeWithKey(key string, program *ast.Program, bytecode interface{}, sourceHash string) {
+func cacheVMBytecodeWithKey(key string, program *ast.Program, bytecode any, sourceHash string) {
 	t, ok := templateCacheBackend.Get(key)
 	if !ok || t == nil || !templateSourceMatches(t, sourceHash) {
 		t = &Template{}

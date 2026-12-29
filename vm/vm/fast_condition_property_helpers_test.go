@@ -37,8 +37,8 @@ func (u *vmFastPropertyUser) PointerEcho() string {
 }
 
 func Test_VM_Fast_Condition_Operand_Branches(t *testing.T) {
-	var iface interface{} = true
-	var nilIface interface{} = (*vmFastPropertyUser)(nil)
+	var iface any = true
+	var nilIface any = (*vmFastPropertyUser)(nil)
 
 	boolValue, ok := (fastConditionOperandValue{raw: true}).boolValue()
 	require.True(t, ok)
@@ -59,7 +59,7 @@ func Test_VM_Fast_Condition_Operand_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.True(t, boolValue)
 
-	var nilConcreteIface interface{}
+	var nilConcreteIface any
 	_, ok = (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(&nilConcreteIface).Elem()}).boolValue()
 	require.False(t, ok)
 
@@ -74,7 +74,7 @@ func Test_VM_Fast_Condition_Operand_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "object", stringValue)
 
-	var stringIface interface{} = "iface"
+	var stringIface any = "iface"
 	stringValue, ok = (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(stringIface)}).stringValue()
 	require.True(t, ok)
 	require.Equal(t, "iface", stringValue)
@@ -289,7 +289,7 @@ func Test_VM_Fast_Property_Value_And_Output_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Nil(t, value)
 
-	nativeMap := map[string]interface{}{"Name": "<map>"}
+	nativeMap := map[string]any{"Name": "<map>"}
 	value, err = fastPropertyValue(nativeMap, "Name", access, &nameSlot)
 	require.NoError(t, err)
 	require.Equal(t, "<map>", value)
@@ -344,7 +344,7 @@ func Test_VM_Fast_Output_Cache_Entry_Branches(t *testing.T) {
 	ctx := plush.NewContext()
 	tests := []struct {
 		name     string
-		value    interface{}
+		value    any
 		expected string
 	}{
 		{"string", "<x>", "&lt;x&gt;"},

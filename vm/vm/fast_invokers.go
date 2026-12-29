@@ -13,13 +13,13 @@ import (
 	"github.com/gobuffalo/plush/v5/vm/object"
 )
 
-func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
+func writeFastBuilderInvokerForRaw(raw any) writeFastBuilderInvoker {
 	if invoker := writeFastTagsBuilderInvokerForRaw(raw); invoker != nil {
 		return invoker
 	}
 	switch raw.(type) {
 	case func():
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -27,7 +27,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -35,7 +35,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -47,7 +47,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string, string) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -63,7 +63,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(int) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -75,7 +75,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(int64) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -87,7 +87,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(uint) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -99,7 +99,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(uint32) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -111,7 +111,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(uint64) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -123,7 +123,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(bool) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -135,7 +135,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(float64) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -147,7 +147,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(int, string) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -163,7 +163,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string, int) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -179,7 +179,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(uint32, string) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -195,7 +195,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string, uint32) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -211,7 +211,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(bool, string) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -227,7 +227,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string, bool) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -243,7 +243,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(float64, string) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -259,7 +259,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string, float64) string:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 2 {
 				return errFastWriteUnsupported
 			}
@@ -275,7 +275,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() (string, error):
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -287,7 +287,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string) (string, error):
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -303,7 +303,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() template.HTML:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -311,7 +311,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string) template.HTML:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -323,7 +323,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() (template.HTML, error):
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -335,7 +335,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string) (template.HTML, error):
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -351,7 +351,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() bool:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -359,7 +359,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() int:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -367,7 +367,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() int64:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -375,7 +375,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() uint:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -383,7 +383,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() uint64:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -391,7 +391,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() float64:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -399,7 +399,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func() object.Object:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 0 {
 				return errFastWriteUnsupported
 			}
@@ -407,7 +407,7 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 			return nil
 		}
 	case func(string) object.Object:
-		return func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs) error {
 			if args.Len() != 1 {
 				return errFastWriteUnsupported
 			}
@@ -422,13 +422,13 @@ func writeFastBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
 	return nil
 }
 
-func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
+func valueFastInvokerForRaw(raw any) valueFastInvoker {
 	if invoker := valueFastTagsInvokerForRaw(raw); invoker != nil {
 		return invoker
 	}
 	switch raw.(type) {
 	case func():
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
@@ -436,14 +436,14 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return nil, nil
 		}
 	case func() string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() string)(), nil
 		}
 	case func(string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -454,7 +454,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string) string)(arg), nil
 		}
 	case func(int) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -465,7 +465,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(int) string)(arg), nil
 		}
 	case func(int64) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -476,7 +476,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(int64) string)(arg), nil
 		}
 	case func(uint) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -487,7 +487,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(uint) string)(arg), nil
 		}
 	case func(uint32) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -498,7 +498,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(uint32) string)(arg), nil
 		}
 	case func(uint64) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -509,7 +509,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(uint64) string)(arg), nil
 		}
 	case func(bool) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -520,7 +520,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(bool) string)(arg), nil
 		}
 	case func(float64) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -531,7 +531,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(float64) string)(arg), nil
 		}
 	case func(string, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -546,7 +546,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, string) string)(first, second), nil
 		}
 	case func(int, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -561,7 +561,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(int, string) string)(first, second), nil
 		}
 	case func(string, int) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -576,7 +576,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, int) string)(first, second), nil
 		}
 	case func(int64, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -591,7 +591,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(int64, string) string)(first, second), nil
 		}
 	case func(string, int64) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -606,7 +606,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, int64) string)(first, second), nil
 		}
 	case func(uint, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -621,7 +621,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(uint, string) string)(first, second), nil
 		}
 	case func(string, uint) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -636,7 +636,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, uint) string)(first, second), nil
 		}
 	case func(uint32, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -651,7 +651,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(uint32, string) string)(first, second), nil
 		}
 	case func(string, uint32) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -666,7 +666,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, uint32) string)(first, second), nil
 		}
 	case func(uint64, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -681,7 +681,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(uint64, string) string)(first, second), nil
 		}
 	case func(string, uint64) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -696,7 +696,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, uint64) string)(first, second), nil
 		}
 	case func(bool, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -711,7 +711,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(bool, string) string)(first, second), nil
 		}
 	case func(string, bool) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -726,7 +726,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, bool) string)(first, second), nil
 		}
 	case func(float64, string) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -741,7 +741,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(float64, string) string)(first, second), nil
 		}
 	case func(string, float64) string:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -756,63 +756,63 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, float64) string)(first, second), nil
 		}
 	case func() template.HTML:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() template.HTML)(), nil
 		}
 	case func() bool:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() bool)(), nil
 		}
 	case func() int:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() int)(), nil
 		}
 	case func() int64:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() int64)(), nil
 		}
 	case func() uint:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() uint)(), nil
 		}
 	case func() uint64:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() uint64)(), nil
 		}
 	case func() float64:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() float64)(), nil
 		}
 	case func() object.Object:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
 			return raw.(func() object.Object)(), nil
 		}
 	case func() (string, error):
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
@@ -823,7 +823,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return value, nil
 		}
 	case func() (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 0 {
 				return nil, errFastWriteUnsupported
 			}
@@ -834,7 +834,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return value, nil
 		}
 	case func(string) (string, error):
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -849,7 +849,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return value, nil
 		}
 	case func(string, string) (string, error):
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -868,7 +868,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return value, nil
 		}
 	case func(string) template.HTML:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -879,7 +879,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string) template.HTML)(arg), nil
 		}
 	case func(string, string) template.HTML:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -894,7 +894,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, string) template.HTML)(first, second), nil
 		}
 	case func(string) (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -909,7 +909,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return value, nil
 		}
 	case func(string, string) (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -928,7 +928,7 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 			return value, nil
 		}
 	case func(string) object.Object:
-		return func(name string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -942,15 +942,15 @@ func valueFastInvokerForRaw(raw interface{}) valueFastInvoker {
 	return nil
 }
 
-func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoker {
+func contextualValueFastInvokerForRaw(raw any) contextualValueFastInvoker {
 	switch raw.(type) {
-	case func(string, map[string]interface{}, plush.HelperContext) (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+	case func(string, map[string]any, plush.HelperContext) (template.HTML, error):
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			partialName, data, ok := fastStringMapHelperArgs(args)
 			if !ok {
 				return nil, errFastWriteUnsupported
 			}
-			value, err := raw.(func(string, map[string]interface{}, plush.HelperContext) (template.HTML, error))(
+			value, err := raw.(func(string, map[string]any, plush.HelperContext) (template.HTML, error))(
 				partialName, data, plush.NewHelperContext(ctx, nil),
 			)
 			if err != nil {
@@ -958,13 +958,13 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			}
 			return value, nil
 		}
-	case func(string, map[string]interface{}, hctx.HelperContext) (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+	case func(string, map[string]any, hctx.HelperContext) (template.HTML, error):
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			partialName, data, ok := fastStringMapHelperArgs(args)
 			if !ok {
 				return nil, errFastWriteUnsupported
 			}
-			value, err := raw.(func(string, map[string]interface{}, hctx.HelperContext) (template.HTML, error))(
+			value, err := raw.(func(string, map[string]any, hctx.HelperContext) (template.HTML, error))(
 				partialName, data, plush.NewHelperContext(ctx, nil),
 			)
 			if err != nil {
@@ -973,7 +973,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return value, nil
 		}
 	case func(string, plush.HelperContext) string:
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -984,7 +984,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return raw.(func(string, plush.HelperContext) string)(arg, plush.NewHelperContext(ctx, nil)), nil
 		}
 	case func(string, hctx.HelperContext) string:
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -995,7 +995,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return raw.(func(string, hctx.HelperContext) string)(arg, plush.NewHelperContext(ctx, nil)), nil
 		}
 	case func(string, plush.HelperContext) (string, error):
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -1010,7 +1010,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return value, nil
 		}
 	case func(string, hctx.HelperContext) (string, error):
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -1025,7 +1025,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return value, nil
 		}
 	case func(string, plush.HelperContext) template.HTML:
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -1036,7 +1036,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return raw.(func(string, plush.HelperContext) template.HTML)(arg, plush.NewHelperContext(ctx, nil)), nil
 		}
 	case func(string, hctx.HelperContext) template.HTML:
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -1047,7 +1047,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return raw.(func(string, hctx.HelperContext) template.HTML)(arg, plush.NewHelperContext(ctx, nil)), nil
 		}
 	case func(string, plush.HelperContext) (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -1062,7 +1062,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 			return value, nil
 		}
 	case func(string, hctx.HelperContext) (template.HTML, error):
-		return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+		return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 			if args.Len() != 1 {
 				return nil, errFastWriteUnsupported
 			}
@@ -1087,7 +1087,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 		return nil
 	}
 	requiredArgs := helperIndex
-	return func(name string, raw interface{}, args *fastCallArgs, ctx hctx.Context) (interface{}, error) {
+	return func(name string, raw any, args *fastCallArgs, ctx hctx.Context) (any, error) {
 		if args.Len() != requiredArgs {
 			return nil, errFastWriteUnsupported
 		}
@@ -1122,7 +1122,7 @@ func contextualValueFastInvokerForRaw(raw interface{}) contextualValueFastInvoke
 	}
 }
 
-func contextualValueFastInvokerUsesReflection(raw interface{}) bool {
+func contextualValueFastInvokerUsesReflection(raw any) bool {
 	switch raw.(type) {
 	case func(string, plush.HelperContext) string,
 		func(string, hctx.HelperContext) string,
@@ -1132,8 +1132,8 @@ func contextualValueFastInvokerUsesReflection(raw interface{}) bool {
 		func(string, hctx.HelperContext) template.HTML,
 		func(string, plush.HelperContext) (template.HTML, error),
 		func(string, hctx.HelperContext) (template.HTML, error),
-		func(string, map[string]interface{}, plush.HelperContext) (template.HTML, error),
-		func(string, map[string]interface{}, hctx.HelperContext) (template.HTML, error):
+		func(string, map[string]any, plush.HelperContext) (template.HTML, error),
+		func(string, map[string]any, hctx.HelperContext) (template.HTML, error):
 		return false
 	}
 	rt := reflect.TypeOf(raw)
@@ -1143,10 +1143,10 @@ func contextualValueFastInvokerUsesReflection(raw interface{}) bool {
 	return optionalArgKindFor(rt.In(rt.NumIn()-1)) == optionalArgHelperContext
 }
 
-func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
+func writeFastInvokerForRaw(raw any) writeFastInvoker {
 	switch raw.(type) {
-	case func(string, map[string]interface{}, plush.HelperContext) (template.HTML, error):
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+	case func(string, map[string]any, plush.HelperContext) (template.HTML, error):
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			partialName, data, ok := fastStringMapObjectArgs(args)
 			if !ok {
 				return errFastWriteUnsupported
@@ -1158,7 +1158,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			} else {
 				helperCtx = vm.helperContext(nil)
 			}
-			value, err := raw.(func(string, map[string]interface{}, plush.HelperContext) (template.HTML, error))(
+			value, err := raw.(func(string, map[string]any, plush.HelperContext) (template.HTML, error))(
 				partialName, data, helperCtx,
 			)
 			if name != "partial" {
@@ -1172,8 +1172,8 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			writeFastHTML(frame, value)
 			return nil
 		}
-	case func(string, map[string]interface{}, hctx.HelperContext) (template.HTML, error):
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+	case func(string, map[string]any, hctx.HelperContext) (template.HTML, error):
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			partialName, data, ok := fastStringMapObjectArgs(args)
 			if !ok {
 				return errFastWriteUnsupported
@@ -1185,7 +1185,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			} else {
 				helperCtx = vm.helperContext(nil)
 			}
-			value, err := raw.(func(string, map[string]interface{}, hctx.HelperContext) (template.HTML, error))(
+			value, err := raw.(func(string, map[string]any, hctx.HelperContext) (template.HTML, error))(
 				partialName, data, helperCtx,
 			)
 			if name != "partial" {
@@ -1200,7 +1200,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func():
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1209,7 +1209,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1217,7 +1217,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1229,7 +1229,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string, string) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1245,7 +1245,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(int) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1257,7 +1257,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(int64) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1269,7 +1269,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(uint) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1281,7 +1281,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(uint32) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1293,7 +1293,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(uint64) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1305,7 +1305,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(bool) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1317,7 +1317,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(float64) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1329,7 +1329,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(int, string) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1345,7 +1345,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string, int) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1361,7 +1361,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(uint32, string) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1377,7 +1377,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string, uint32) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1393,7 +1393,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(bool, string) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1409,7 +1409,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string, bool) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1425,7 +1425,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(float64, string) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1441,7 +1441,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string, float64) string:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 2 {
 				return errFastWriteUnsupported
 			}
@@ -1457,7 +1457,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() (string, error):
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1469,7 +1469,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string) (string, error):
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1485,7 +1485,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() template.HTML:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1493,7 +1493,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string) template.HTML:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1505,7 +1505,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() (template.HTML, error):
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1517,7 +1517,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string) (template.HTML, error):
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1533,7 +1533,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() bool:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1541,7 +1541,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() int:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1549,7 +1549,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() int64:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1557,7 +1557,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() uint:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1565,7 +1565,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() uint64:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1573,7 +1573,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() float64:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1581,7 +1581,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func() object.Object:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 0 {
 				return errFastWriteUnsupported
 			}
@@ -1589,7 +1589,7 @@ func writeFastInvokerForRaw(raw interface{}) writeFastInvoker {
 			return nil
 		}
 	case func(string) object.Object:
-		return func(vm *VM, frame *Frame, name string, raw interface{}, args []object.Object) error {
+		return func(vm *VM, frame *Frame, name string, raw any, args []object.Object) error {
 			if len(args) != 1 {
 				return errFastWriteUnsupported
 			}
@@ -1672,7 +1672,7 @@ func fastWriteStringArg(obj object.Object) (string, bool) {
 	return "", false
 }
 
-func fastWriteRawStringArg(value interface{}) (string, bool) {
+func fastWriteRawStringArg(value any) (string, bool) {
 	if obj, ok := value.(object.Object); ok {
 		if raw, ok := fastWriteStringArg(obj); ok {
 			return raw, true
@@ -1698,7 +1698,7 @@ func fastWriteRawStringArg(value interface{}) (string, bool) {
 	}
 }
 
-func fastStringMapHelperArgs(args *fastCallArgs) (string, map[string]interface{}, bool) {
+func fastStringMapHelperArgs(args *fastCallArgs) (string, map[string]any, bool) {
 	if args == nil || args.Len() < 1 || args.Len() > 2 {
 		return "", nil, false
 	}
@@ -1707,13 +1707,13 @@ func fastStringMapHelperArgs(args *fastCallArgs) (string, map[string]interface{}
 		return "", nil, false
 	}
 	if args.Len() == 1 {
-		return name, map[string]interface{}{}, true
+		return name, map[string]any{}, true
 	}
 	data, ok := fastStringMapArg(args.Raw(1))
 	return name, data, ok
 }
 
-func fastStringMapObjectArgs(args []object.Object) (string, map[string]interface{}, bool) {
+func fastStringMapObjectArgs(args []object.Object) (string, map[string]any, bool) {
 	if len(args) < 1 || len(args) > 2 {
 		return "", nil, false
 	}
@@ -1722,28 +1722,28 @@ func fastStringMapObjectArgs(args []object.Object) (string, map[string]interface
 		return "", nil, false
 	}
 	if len(args) == 1 {
-		return name, map[string]interface{}{}, true
+		return name, map[string]any{}, true
 	}
 	data, ok := fastStringMapArg(object.ToGo(args[1]))
 	return name, data, ok
 }
 
-func fastStringMapArg(value interface{}) (map[string]interface{}, bool) {
+func fastStringMapArg(value any) (map[string]any, bool) {
 	value = fastArgGoValue(value)
 	if value == nil {
 		return nil, true
 	}
 	switch value := value.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		return value, true
 	case hctx.Map:
-		return map[string]interface{}(value), true
+		return map[string]any(value), true
 	default:
 		return nil, false
 	}
 }
 
-func fastWriteRawBoolArg(value interface{}) (bool, bool) {
+func fastWriteRawBoolArg(value any) (bool, bool) {
 	switch value := value.(type) {
 	case *object.Boolean:
 		return value.Value, true
@@ -1763,7 +1763,7 @@ func fastWriteRawBoolArg(value interface{}) (bool, bool) {
 	return false, false
 }
 
-func fastWriteRawIntArg(value interface{}) (int, bool) {
+func fastWriteRawIntArg(value any) (int, bool) {
 	raw, ok := fastArgInt64(value)
 	if !ok || !fastInt64FitsInt(raw) {
 		return 0, false
@@ -1771,11 +1771,11 @@ func fastWriteRawIntArg(value interface{}) (int, bool) {
 	return int(raw), true
 }
 
-func fastWriteRawInt64Arg(value interface{}) (int64, bool) {
+func fastWriteRawInt64Arg(value any) (int64, bool) {
 	return fastArgInt64(value)
 }
 
-func fastWriteRawUintArg(value interface{}) (uint, bool) {
+func fastWriteRawUintArg(value any) (uint, bool) {
 	raw, ok := fastArgUint64(value)
 	if !ok || !fastUint64FitsUint(raw) {
 		return 0, false
@@ -1783,7 +1783,7 @@ func fastWriteRawUintArg(value interface{}) (uint, bool) {
 	return uint(raw), true
 }
 
-func fastWriteRawUint32Arg(value interface{}) (uint32, bool) {
+func fastWriteRawUint32Arg(value any) (uint32, bool) {
 	raw, ok := fastArgUint64(value)
 	if !ok || raw > uint64(^uint32(0)) {
 		return 0, false
@@ -1791,11 +1791,11 @@ func fastWriteRawUint32Arg(value interface{}) (uint32, bool) {
 	return uint32(raw), true
 }
 
-func fastWriteRawUint64Arg(value interface{}) (uint64, bool) {
+func fastWriteRawUint64Arg(value any) (uint64, bool) {
 	return fastArgUint64(value)
 }
 
-func fastWriteRawFloat64Arg(value interface{}) (float64, bool) {
+func fastWriteRawFloat64Arg(value any) (float64, bool) {
 	return fastArgFloat64(value)
 }
 

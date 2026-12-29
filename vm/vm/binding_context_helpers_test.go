@@ -27,12 +27,12 @@ func (c *vmBindingIDContext) InternIDs(keys []string, ids []int) {
 
 type vmFallbackContext struct {
 	context.Context
-	values map[string]interface{}
+	values map[string]any
 	has    int
 	value  int
 }
 
-func newVMFallbackContext(values map[string]interface{}) *vmFallbackContext {
+func newVMFallbackContext(values map[string]any) *vmFallbackContext {
 	return &vmFallbackContext{Context: context.Background(), values: values}
 }
 
@@ -46,7 +46,7 @@ func (c *vmFallbackContext) Has(key string) bool {
 	return ok
 }
 
-func (c *vmFallbackContext) Value(key interface{}) interface{} {
+func (c *vmFallbackContext) Value(key any) any {
 	c.value++
 	if key, ok := key.(string); ok {
 		return c.values[key]
@@ -54,11 +54,11 @@ func (c *vmFallbackContext) Value(key interface{}) interface{} {
 	return nil
 }
 
-func (c *vmFallbackContext) Set(key string, value interface{}) {
+func (c *vmFallbackContext) Set(key string, value any) {
 	c.values[key] = value
 }
 
-func (c *vmFallbackContext) Update(key string, value interface{}) bool {
+func (c *vmFallbackContext) Update(key string, value any) bool {
 	if _, ok := c.values[key]; !ok {
 		return false
 	}
@@ -72,7 +72,7 @@ func Test_VM_Fill_Fast_Render_Binding_I_Ds_Branches(t *testing.T) {
 	fillFastRenderBindingIDs(nil, nil, &inline, &ids)
 	require.Nil(t, ids)
 
-	lookup := newIDLookupTestContext(map[string]interface{}{})
+	lookup := newIDLookupTestContext(map[string]any{})
 	fillFastRenderBindingIDs([]string{"a", "b"}, lookup, &inline, &ids)
 	require.Nil(t, ids)
 	require.Equal(t, lookup.stringToID["a"], inline[0])
@@ -86,7 +86,7 @@ func Test_VM_Fill_Fast_Render_Binding_I_Ds_Branches(t *testing.T) {
 	require.Len(t, ids, len(manyNames))
 	require.Equal(t, lookup.stringToID["n8"], ids[8])
 
-	binder := &vmBindingIDContext{idLookupTestContext: newIDLookupTestContext(map[string]interface{}{})}
+	binder := &vmBindingIDContext{idLookupTestContext: newIDLookupTestContext(map[string]any{})}
 	inline = [8]int{}
 	ids = nil
 	fillFastRenderBindingIDs([]string{"x", "y"}, binder, &inline, &ids)
@@ -101,9 +101,9 @@ func Test_VM_Fill_Fast_Render_Binding_I_Ds_Branches(t *testing.T) {
 func Test_VM_Fast_Render_Bindings_Value_Branches(t *testing.T) {
 	require.Nil(t, newFastRenderBindingPlan(nil, plush.NewContext()))
 	require.Nil(t, newFastRenderBindingPlan(&compiler.FastRenderPlan{}, plush.NewContext()))
-	require.Nil(t, newFastRenderBindingPlan(&compiler.FastRenderPlan{Bindings: []string{"name"}}, newVMFallbackContext(map[string]interface{}{"name": "fallback"})))
+	require.Nil(t, newFastRenderBindingPlan(&compiler.FastRenderPlan{Bindings: []string{"name"}}, newVMFallbackContext(map[string]any{"name": "fallback"})))
 
-	ctx := newIDLookupTestContext(map[string]interface{}{"a": "A", "b": "B"})
+	ctx := newIDLookupTestContext(map[string]any{"a": "A", "b": "B"})
 	plan := &compiler.FastRenderPlan{Bindings: []string{"a", "b"}}
 	bindings := newFastRenderBindings(plan, ctx)
 
@@ -120,18 +120,18 @@ func Test_VM_Fast_Render_Bindings_Value_Branches(t *testing.T) {
 	require.Equal(t, "A", value)
 
 	bindings.localOK = []bool{true}
-	bindings.localVals = []interface{}{"local"}
+	bindings.localVals = []any{"local"}
 	value, ok = bindings.value(0)
 	require.True(t, ok)
 	require.Equal(t, "local", value)
 
-	fallback := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, plush.NewContextWith(map[string]interface{}{"name": "fallback"}))
+	fallback := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, plush.NewContextWith(map[string]any{"name": "fallback"}))
 	value, ok = fallback.value(0)
 	require.True(t, ok)
 	require.Equal(t, "fallback", value)
 
 	bigPlan := &compiler.FastRenderPlan{Bindings: []string{"a", "b", "c", "d", "e", "f", "g", "h", "i"}}
-	bigCtx := plush.NewContextWith(map[string]interface{}{"i": "I"})
+	bigCtx := plush.NewContextWith(map[string]any{"i": "I"})
 	prepared := newFastRenderBindingPlan(bigPlan, bigCtx)
 	require.NotNil(t, prepared)
 	bigBindings := newFastRenderBindingsWithPlan(bigPlan, bigCtx, prepared)
@@ -152,14 +152,14 @@ func Test_VM_Context_Value_Branches(t *testing.T) {
 	require.False(t, ok)
 	require.Nil(t, value)
 
-	lookup := newLookupTestContext(map[string]interface{}{"name": "lookup"})
+	lookup := newLookupTestContext(map[string]any{"name": "lookup"})
 	machine.ctx = lookup
 	value, ok = machine.contextValue("name")
 	require.True(t, ok)
 	require.Equal(t, "lookup", value)
 	require.Equal(t, 1, lookup.lookup)
 
-	machine.ctx = plush.NewContextWith(map[string]interface{}{"name": "ctx"})
+	machine.ctx = plush.NewContextWith(map[string]any{"name": "ctx"})
 	value, ok = machine.contextValue("name")
 	require.True(t, ok)
 	require.Equal(t, "ctx", value)
@@ -168,7 +168,7 @@ func Test_VM_Context_Value_Branches(t *testing.T) {
 	require.False(t, ok)
 	require.Nil(t, value)
 
-	fallback := newVMFallbackContext(map[string]interface{}{"name": "fallback"})
+	fallback := newVMFallbackContext(map[string]any{"name": "fallback"})
 	machine.ctx = fallback
 	value, ok = machine.contextValue("name")
 	require.True(t, ok)
@@ -186,7 +186,7 @@ func Test_VM_Context_Value_Branches(t *testing.T) {
 	require.False(t, ok)
 	require.Nil(t, value)
 
-	idLookup := newIDLookupTestContext(map[string]interface{}{"name": "id"})
+	idLookup := newIDLookupTestContext(map[string]any{"name": "id"})
 	machine.ctx = idLookup
 	value, ok = machine.contextValueByNameIndex(0)
 	require.True(t, ok)
@@ -199,7 +199,7 @@ func Test_VM_Context_Value_Branches(t *testing.T) {
 	require.Equal(t, 2, idLookup.lookupID)
 
 	machine.clearNameIDCache()
-	machine.ctx = plush.NewContextWith(map[string]interface{}{"name": "fallback"})
+	machine.ctx = plush.NewContextWith(map[string]any{"name": "fallback"})
 	value, ok = machine.contextValueByNameIndex(0)
 	require.True(t, ok)
 	require.Equal(t, "fallback", value)
@@ -217,7 +217,7 @@ func Test_VM_Context_Value_Branches(t *testing.T) {
 }
 
 func Test_VM_Push_Name_And_Context_Name_I_D_Cache_Branches(t *testing.T) {
-	ctx := newIDLookupTestContext(map[string]interface{}{"name": "Mido"})
+	ctx := newIDLookupTestContext(map[string]any{"name": "Mido"})
 	machine := newRuntimeHelperTestVM(ctx)
 	machine.constants = append(machine.constants, &object.String{Value: "nil"})
 
@@ -275,6 +275,6 @@ func Test_VM_Fast_Line_And_Budget_Helper_Branches(t *testing.T) {
 	require.ErrorContains(t, spendFastFunctionCall(plush.NewContext().WithBudget(plush.NewBudget(0)), "helper", 6), "line 6")
 	require.ErrorContains(t, spendFastSubRender(plush.NewContext().WithBudget(plush.NewBudget(0)), 7), "line 7")
 
-	noBudget := newLookupTestContext(map[string]interface{}{})
+	noBudget := newLookupTestContext(map[string]any{})
 	require.Nil(t, fastBudget(noBudget))
 }

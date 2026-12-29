@@ -15,7 +15,7 @@ func emptyContext() hctx.Context {
 	return rootplush.NewContext()
 }
 
-func contextWith(data map[string]interface{}) contextFactory {
+func contextWith(data map[string]any) contextFactory {
 	return func() hctx.Context {
 		return rootplush.NewContextWith(data)
 	}

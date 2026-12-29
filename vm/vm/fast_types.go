@@ -19,7 +19,7 @@ type callCacheEntry struct {
 	noFast  bool
 }
 
-type fastBlockInvoker func(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs, helperCtx plush.HelperContext) error
+type fastBlockInvoker func(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs, helperCtx plush.HelperContext) error
 
 type fastBuilderCallCacheEntry struct {
 	rt                               reflect.Type
@@ -32,9 +32,9 @@ type fastBuilderCallCacheEntry struct {
 }
 
 type fastCallArgs struct {
-	inline  [4]interface{}
+	inline  [4]any
 	n       int
-	extra   []interface{}
+	extra   []any
 	objects []object.Object
 }
 
@@ -66,7 +66,7 @@ type propertyInlineCacheEntry struct {
 	next   *propertyInlineCacheEntry
 }
 
-type fastPropertyReader func(reflect.Value, object.PropertyAccess, string) (interface{}, error)
+type fastPropertyReader func(reflect.Value, object.PropertyAccess, string) (any, error)
 type fastPropertyWriter func(*strings.Builder, hctx.Context, reflect.Value, object.PropertyAccess, string) (bool, error)
 
 const propertyInlineCacheDepth = 4
@@ -140,7 +140,7 @@ type fastStructLoopConditionPlan struct {
 }
 
 type fastConditionOperandValue struct {
-	raw        interface{}
+	raw        any
 	reflect    reflect.Value
 	hasReflect bool
 }
@@ -267,7 +267,7 @@ type fastStructLoopRenderState struct {
 }
 
 type fastStructLoopResolvedCall struct {
-	raw                interface{}
+	raw                any
 	fn                 reflect.Value
 	entry              *fastBuilderCallCacheEntry
 	directWriter       fastStructLoopDirectCallWriter

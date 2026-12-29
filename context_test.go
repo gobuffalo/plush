@@ -68,28 +68,28 @@ func Test_New_Sub_Context_Get(t *testing.T) {
 func Test_Context_Override_Helper(t *testing.T) {
 	r := require.New(t)
 	c := plush.NewContext()
-	c.Set("debug", func(i interface{}) template.HTML {
+	c.Set("debug", func(i any) template.HTML {
 		return template.HTML("DEBUG")
 	})
-	s := c.Value("debug").(func(interface{}) template.HTML)(nil)
+	s := c.Value("debug").(func(any) template.HTML)(nil)
 	r.Equal(template.HTML("DEBUG"), s)
 }
 
 func Test_New_Context_With_Override_Helper(t *testing.T) {
 	r := require.New(t)
-	c := plush.NewContextWith(map[string]interface{}{
-		"debug": func(i interface{}) template.HTML {
+	c := plush.NewContextWith(map[string]any{
+		"debug": func(i any) template.HTML {
 			return template.HTML("DEBUG")
 		},
 	})
 
-	s := c.Value("debug").(func(interface{}) template.HTML)(nil)
+	s := c.Value("debug").(func(any) template.HTML)(nil)
 	r.Equal(template.HTML("DEBUG"), s)
 }
 
 func Test_New_Context_With_Nil_Helper_Override_Falls_Back_To_Global(t *testing.T) {
 	r := require.New(t)
-	c := plush.NewContextWith(map[string]interface{}{
+	c := plush.NewContextWith(map[string]any{
 		"partial": nil,
 	})
 
@@ -98,7 +98,7 @@ func Test_New_Context_With_Nil_Helper_Override_Falls_Back_To_Global(t *testing.T
 
 func Test_New_Context_With_Bulk_Construction_Matches_Set_Behavior(t *testing.T) {
 	r := require.New(t)
-	c := plush.NewContextWith(map[string]interface{}{
+	c := plush.NewContextWith(map[string]any{
 		"name":  "Mido",
 		"count": 3,
 		"empty": nil,
@@ -119,12 +119,12 @@ func Test_New_Context_With_Bulk_Construction_Matches_Set_Behavior(t *testing.T) 
 func Test_Context_Intern_I_Ds_Are_Stable_Across_Root_Contexts(t *testing.T) {
 	r := require.New(t)
 
-	first := plush.NewContextWith(map[string]interface{}{
+	first := plush.NewContextWith(map[string]any{
 		"z":     true,
 		"name":  "Mido",
 		"title": "Engineer",
 	})
-	second := plush.NewContextWith(map[string]interface{}{
+	second := plush.NewContextWith(map[string]any{
 		"a":     true,
 		"title": "Pilot",
 		"name":  "Fry",
@@ -161,7 +161,7 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 		wg.Go(func() {
 			<-start
 			name := fmt.Sprintf("name-%d", i)
-			ctx := plush.NewContextWith(map[string]interface{}{
+			ctx := plush.NewContextWith(map[string]any{
 				"name":  name,
 				"items": []string{"a", "b"},
 			})
@@ -195,15 +195,15 @@ func Test_Context_Intern_I_Ds_Are_Safe_Across_Concurrent_Root_Contexts(t *testin
 
 func Test_Context_Shared_Helpers_Do_Not_Leak_Overrides(t *testing.T) {
 	r := require.New(t)
-	c1 := plush.NewContextWith(map[string]interface{}{
-		"debug": func(i interface{}) template.HTML {
+	c1 := plush.NewContextWith(map[string]any{
+		"debug": func(i any) template.HTML {
 			return template.HTML("LOCAL")
 		},
 	})
 	c2 := plush.NewContext()
 
-	local := c1.Value("debug").(func(interface{}) template.HTML)(nil)
-	global := c2.Value("debug").(func(interface{}) template.HTML)(nil)
+	local := c1.Value("debug").(func(any) template.HTML)(nil)
+	global := c2.Value("debug").(func(any) template.HTML)(nil)
 	r.Equal(template.HTML("LOCAL"), local)
 	r.NotEqual(template.HTML("LOCAL"), global)
 }

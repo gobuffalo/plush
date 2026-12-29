@@ -14,7 +14,7 @@ type fastZeroArgMethodPlan struct {
 	pointer bool
 }
 
-func evalFastZeroArgMethod(base interface{}, property, call *compiler.FastPathStep, ctx hctx.Context, bindings fastRenderBindings) (interface{}, bool, error) {
+func evalFastZeroArgMethod(base any, property, call *compiler.FastPathStep, ctx hctx.Context, bindings fastRenderBindings) (any, bool, error) {
 	// Preserve registered helper overrides and their diagnostics through the
 	// general call path. The specialization handles only one-result methods.
 	if bindings.vmHotspots.Enabled() {

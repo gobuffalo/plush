@@ -19,7 +19,7 @@ var already_in_partial = "__plush_internal_already_in_partial_" + fmt.Sprintf("%
 // PartialFeeder is callback function should implemented on application side.
 type PartialFeeder func(string) (string, error)
 
-func PartialHelper(name string, data map[string]interface{}, help HelperContext) (template.HTML, error) {
+func PartialHelper(name string, data map[string]any, help HelperContext) (template.HTML, error) {
 	if help.Context == nil {
 		return "", fmt.Errorf("invalid context. abort")
 	}
@@ -110,7 +110,7 @@ func PartialHelper(name string, data map[string]interface{}, help HelperContext)
 	if layout, ok := data["layout"].(string); ok {
 		return PartialHelper(
 			layout,
-			map[string]interface{}{"yield": template.HTML(part)},
+			map[string]any{"yield": template.HTML(part)},
 			help)
 	}
 

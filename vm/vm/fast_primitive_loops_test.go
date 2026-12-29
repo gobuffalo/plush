@@ -18,7 +18,7 @@ func Test_Fast_Primitive_Loop_Types(t *testing.T) {
 		{Kind: compiler.FastLoopPartStatic, Value: "]"},
 	}}
 	for _, tt := range []struct {
-		items interface{}
+		items any
 		want  string
 	}{
 		{[]string{"<a>", ""}, "[&lt;a&gt;][]"},
@@ -42,7 +42,7 @@ func Test_Fast_Primitive_Loop_Types(t *testing.T) {
 			for i := 0; i < values.Len(); i++ {
 				array.Index(i).Set(values.Index(i))
 			}
-			for _, items := range []interface{}{tt.items, array.Interface(), array.Addr().Interface()} {
+			for _, items := range []any{tt.items, array.Interface(), array.Addr().Interface()} {
 				var out strings.Builder
 				values := reflect.ValueOf(items)
 				if values.Kind() == reflect.Pointer {
@@ -86,8 +86,8 @@ func (fastPrimitiveNamedElement) String() string { return "custom" }
 
 func Test_Fast_Primitive_Array_Unsupported_Types_Keep_Fallback(t *testing.T) {
 	loop := &compiler.FastLoopPlan{Parts: []compiler.FastLoopPart{{Kind: compiler.FastLoopPartValue}}}
-	for _, items := range []interface{}{
-		[2]fastPrimitiveNamedElement{1, 2}, [2]interface{}{1, "a"},
+	for _, items := range []any{
+		[2]fastPrimitiveNamedElement{1, 2}, [2]any{1, "a"},
 		[2]complex64{1, 2}, [2]uintptr{1, 2}, (*[2]int)(nil),
 	} {
 		t.Run(fmt.Sprintf("%T", items), func(t *testing.T) {

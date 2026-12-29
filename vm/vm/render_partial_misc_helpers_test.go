@@ -46,7 +46,7 @@ func Test_VM_Setup_Fast_Partial_Nesting_Branches(t *testing.T) {
 
 func Test_VM_Render_Output_Size_Helpers(t *testing.T) {
 	now := time.Date(2026, 7, 7, 1, 2, 3, 0, time.UTC)
-	ctx := plush.NewContextWith(map[string]interface{}{"TIME_FORMAT": "2006"})
+	ctx := plush.NewContextWith(map[string]any{"TIME_FORMAT": "2006"})
 	machine := newRuntimeHelperTestVM(ctx)
 
 	require.Empty(t, machine.stringConstant(-1))
@@ -74,7 +74,7 @@ func Test_VM_Render_Output_Size_Helpers(t *testing.T) {
 	require.Equal(t, 20, machine.estimatedRenderedGoValueSize(uint32(3)))
 	require.Equal(t, 24, machine.estimatedRenderedGoValueSize(float32(1.5)))
 	require.Equal(t, 3, machine.estimatedRenderedGoValueSize([]string{"a", "bc"}))
-	require.Equal(t, 6, machine.estimatedRenderedGoValueSize([]interface{}{"a", true}))
+	require.Equal(t, 6, machine.estimatedRenderedGoValueSize([]any{"a", true}))
 	require.Equal(t, 4, machine.estimatedRenderedGoValueSize([2]string{"ab", "cd"}))
 	require.Zero(t, machine.estimatedRenderedGoValueSize(struct{}{}))
 
@@ -90,8 +90,8 @@ func Test_VM_Render_Output_Size_Helpers(t *testing.T) {
 func Test_VM_Eval_Fast_Infix_Operator_Branches(t *testing.T) {
 	tests := []struct {
 		op       string
-		left     interface{}
-		right    interface{}
+		left     any
+		right    any
 		expected bool
 	}{
 		{"&&", true, "x", true},

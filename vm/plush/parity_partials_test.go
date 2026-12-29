@@ -39,7 +39,7 @@ type parityPartialRootView struct {
 }
 
 func Test_Parity_Partials_Simple(t *testing.T) {
-	compareRender(t, `<%= partial("hello.plush") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("hello.plush") %>`, contextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			return `<p>Hello</p>`, nil
 		},
@@ -81,7 +81,7 @@ func Test_Parity_Partials_Three_Level_Chain_Inherits_Shadowed_Local(t *testing.T
 			`<% } %>`,
 	}
 	newContext := func() hctx.Context {
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			// The level-two local must shadow this differently shaped root value
 			// throughout both nested partial calls.
 			"view_state": parityPartialRootView{PathPrefix: "wrong-root"},
@@ -123,14 +123,14 @@ func Test_Parity_Partials_Three_Level_Compatibility_Fallback_Rejects_Invalid_Sha
 			`<%= view_state.PathPrefix %><% } %>`,
 	}
 	newContext := func() hctx.Context {
-		return rootplush.NewContextWith(map[string]interface{}{
+		return rootplush.NewContextWith(map[string]any{
 			"view_state": parityPartialRootView{PathPrefix: "wrong-root"},
 			"get_view_state": func() parityPartialViewEnvelope {
 				return parityPartialViewEnvelope{RecordSet: &parityPartialRecordSet{
 					PathPrefix: "local-path",
 				}}
 			},
-			"compatibility": func(_ map[string]interface{}, help rootplush.HelperContext) (template.HTML, error) {
+			"compatibility": func(_ map[string]any, help rootplush.HelperContext) (template.HTML, error) {
 				body, err := help.Block()
 				return template.HTML(body), err
 			},
@@ -166,7 +166,7 @@ func requireInvalidNestedViewFieldError(t *testing.T, err error) {
 }
 
 func Test_Parity_Phase_12_Partials_Data_Recursion_Layout_And_Yield(t *testing.T) {
-	compareRender(t, `<%= partial("card", {name: "Mido", layout: "shell"}) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("card", {name: "Mido", layout: "shell"}) %>`, contextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			if name == "shell" {
 				return `<main><%= yield %></main>`, nil
@@ -175,7 +175,7 @@ func Test_Parity_Phase_12_Partials_Data_Recursion_Layout_And_Yield(t *testing.T)
 		},
 	}))
 
-	compareRender(t, `<%= partial("count") %><%= number %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("count") %><%= number %>`, contextWith(map[string]any{
 		"number": 3,
 		"partialFeeder": func(string) (string, error) {
 			return `<%= if (number > 0) { %><% let number = number - 1 %><%= partial("count") %><%= number %>, <% } %>`, nil
@@ -199,7 +199,7 @@ func Test_Parity_Partials_Four_Level_Recursive_Loops_Update_Main_Array(t *testin
 	input := `<% let collected = [] %><%= partial("tree.plush.html", {nodes: nodes}) %><%= json_encode(collected) %>`
 	expected := `["enter:root","enter:branch","enter:leaf","enter:tip","exit:tip","exit:leaf","exit:branch","enter:sibling","exit:sibling","exit:root"]`
 
-	comparePlannedRender(t, input, contextWith(map[string]interface{}{
+	comparePlannedRender(t, input, contextWith(map[string]any{
 		"nodes": []parityPartialNode{
 			{
 				Label:   "root",
@@ -230,7 +230,7 @@ func Test_Parity_Partials_Four_Level_Recursive_Loops_Update_Main_Array(t *testin
 			},
 			{Label: "disabled-root", Enabled: false},
 		},
-		"json_encode": func(value interface{}) template.HTML {
+		"json_encode": func(value any) template.HTML {
 			encoded, _ := json.Marshal(value)
 			return template.HTML(encoded)
 		},
@@ -244,7 +244,7 @@ func Test_Parity_Partials_Four_Level_Recursive_Loops_Update_Main_Array(t *testin
 }
 
 func Test_Parity_Partials_Data_Map_Values(t *testing.T) {
-	compareRender(t, `<%= partial("row", {name: first, title: robot.Name}) %>|<%= partial("row", {name: second, title: "literal"}) %>|<%= name %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("row", {name: first, title: robot.Name}) %>|<%= partial("row", {name: second, title: "literal"}) %>|<%= name %>`, contextWith(map[string]any{
 		"name":   "Outer",
 		"first":  "Mido",
 		"second": "Fry",
@@ -258,7 +258,7 @@ func Test_Parity_Partials_Data_Map_Values(t *testing.T) {
 }
 
 func Test_Parity_Partials_Data_Map_Helper_Call_Value(t *testing.T) {
-	compareRender(t, `<%= partial("row", {label: label(record.Name, prefix)}) %>|<%= record.Name %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("row", {label: label(record.Name, prefix)}) %>|<%= record.Name %>`, contextWith(map[string]any{
 		"record": struct {
 			Name string
 		}{Name: "<Bender>"},
@@ -273,7 +273,7 @@ func Test_Parity_Partials_Data_Map_Helper_Call_Value(t *testing.T) {
 }
 
 func Test_Parity_Partial_Assigns_Parent_Binding(t *testing.T) {
-	compareRender(t, `<%= if (currentRoute.PathName == "target") { %><% let lookup = {} %><%= partial("partials/lookup-file.html") %><%= lookup["primary"] %><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= if (currentRoute.PathName == "target") { %><% let lookup = {} %><%= partial("partials/lookup-file.html") %><%= lookup["primary"] %><% } %>`, contextWith(map[string]any{
 		"currentRoute": struct {
 			PathName string
 		}{PathName: "target"},
@@ -285,14 +285,14 @@ func Test_Parity_Partial_Assigns_Parent_Binding(t *testing.T) {
 }
 
 func Test_Parity_Phase_12_Partial_Java_Script_Escaping(t *testing.T) {
-	compareRender(t, `<%= partial("index.html") %>|<%= partial("index.js") %>|<%= partial("index") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("index.html") %>|<%= partial("index.js") %>|<%= partial("index") %>`, contextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `alert('\'Hello\'');`, nil
 		},
 	}))
 
-	compareRender(t, `<%= partial("js_having_html_partial.js") %>|<%= partial("js_having_js_partial.js") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("js_having_html_partial.js") %>|<%= partial("js_having_js_partial.js") %>`, contextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(name string) (string, error) {
 			switch name {
@@ -314,7 +314,7 @@ func Test_Parity_Phase_12_Partial_Java_Script_Escaping(t *testing.T) {
 }
 
 func Test_Parity_Phase_12_Partial_No_Default_Helper_Override(t *testing.T) {
-	compareRender(t, `<%= partial("index") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("index") %>`, contextWith(map[string]any{
 		"truncate": func(s string, opts hctx.Map) string {
 			return s
 		},
@@ -325,13 +325,13 @@ func Test_Parity_Phase_12_Partial_No_Default_Helper_Override(t *testing.T) {
 }
 
 func Test_Parity_Phase_12_Partial_Feeder_Errors(t *testing.T) {
-	compareBothRenderError(t, `<%= partial("missing") %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<%= partial("missing") %>`, contextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			return "", fmt.Errorf("missing %s", name)
 		},
 	}))
 
-	compareBothRenderError(t, `<%= partial("bad") %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<%= partial("bad") %>`, contextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return `<%= missing </div>`, nil
 		},
@@ -345,7 +345,7 @@ func Test_Phase_12_VM_Plush_Cache_Hole_Skeleton_For_Plush_Filenames(t *testing.T
 			rootplush.PlushCacheSetup(cache)
 			defer rootplush.ClearTemplateCache()
 
-			ctx := rootplush.NewContextWith(map[string]interface{}{
+			ctx := rootplush.NewContextWith(map[string]any{
 				"items":  []string{"a", "b"},
 				"suffix": "1",
 			})
@@ -519,7 +519,7 @@ func requireCacheKey(t *testing.T, cache *inmemory.MemoryCache, key string) {
 }
 
 func Test_Parity_Phase_12_Metadata_Normalization(t *testing.T) {
-	compareRender(t, `<%= partial("child.plush.html") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("child.plush.html") %>`, contextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.True(t, strings.HasSuffix(name, ".plush.html"))
 			return `<%= filename() %>`, nil
@@ -528,7 +528,7 @@ func Test_Parity_Phase_12_Metadata_Normalization(t *testing.T) {
 }
 
 func Test_Parity_Phase_12_Partial_Safe_Yield_HTML(t *testing.T) {
-	compareRender(t, `<%= partial("body", {layout: "layout"}) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= partial("body", {layout: "layout"}) %>`, contextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			if name == "layout" {
 				return `<section><%= yield %></section>`, nil

@@ -61,7 +61,7 @@ func structLoopNameArg() compiler.FastValuePlan {
 }
 
 func Test_VM_Fast_Struct_Loop_Direct_Call_Writers(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"prefix": "<pre>"})
+	ctx := plush.NewContextWith(map[string]any{"prefix": "<pre>"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label", "prefix"}}, ctx)
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "<bot>"})
 
@@ -70,7 +70,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Call_Writers(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		raw      interface{}
+		raw      any
 		plan     *fastStructLoopCallPlan
 		expected string
 	}{
@@ -111,7 +111,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Call_Writers(t *testing.T) {
 	secondMissingArgPlan := structLoopCallPlan(t, structLoopNameArg(), compiler.FastValuePlan{Kind: compiler.FastValueName, NameIndex: 99, Value: "missing"})
 	for _, tt := range []struct {
 		name string
-		raw  interface{}
+		raw  any
 		plan *fastStructLoopCallPlan
 	}{
 		{"string_string_second_missing", func(value, prefix string) string { return prefix + value }, secondMissingArgPlan},
@@ -140,7 +140,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Call_Writers(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Call_Arg_Values(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"prefix": "pre"})
+	ctx := plush.NewContextWith(map[string]any{"prefix": "pre"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"prefix"}}, ctx)
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "bot"})
 	accessPlan := structLoopCallPlan(t, structLoopNameArg()).args[0].accessPlan
@@ -167,7 +167,7 @@ func Test_VM_Fast_Struct_Loop_Call_Arg_Values(t *testing.T) {
 	tests := []struct {
 		name     string
 		plan     *fastStructLoopCallArgPlan
-		expected interface{}
+		expected any
 		ok       bool
 	}{
 		{"nil plan", nil, nil, true},
@@ -226,7 +226,7 @@ func Test_VM_Fast_Struct_Loop_Call_Arg_Values(t *testing.T) {
 }
 
 func Test_VM_Fast_Struct_Loop_Value_And_Condition_Edges(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"flag": true, "prefix": "pre"})
+	ctx := plush.NewContextWith(map[string]any{"flag": true, "prefix": "pre"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"flag", "prefix"}}, ctx)
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "bot"})
 	namePlan := structLoopNameArg()
@@ -632,31 +632,31 @@ func Test_VM_Fast_Struct_Loop_Value_And_Condition_Edges(t *testing.T) {
 	require.False(t, ok)
 	require.Empty(t, arg)
 
-	var stringIface interface{} = "iface"
+	var stringIface any = "iface"
 	reflectedString, ok := (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(stringIface)}).stringValue()
 	require.True(t, ok)
 	require.Equal(t, "iface", reflectedString)
 
-	var nilBoolIface interface{}
+	var nilBoolIface any
 	_, ok = (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(&nilBoolIface).Elem()}).boolValue()
 	require.False(t, ok)
 
-	var boolIface interface{} = true
+	var boolIface any = true
 	reflectedBool, ok := (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(boolIface)}).boolValue()
 	require.True(t, ok)
 	require.True(t, reflectedBool)
 
-	var nilStringReflectIface interface{}
+	var nilStringReflectIface any
 	_, ok = (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(&nilStringReflectIface).Elem()}).stringValue()
 	require.False(t, ok)
 
-	var nilStringIface interface{} = (*string)(nil)
+	var nilStringIface any = (*string)(nil)
 	_, ok = (fastConditionOperandValue{hasReflect: true, reflect: reflect.ValueOf(nilStringIface)}).stringValue()
 	require.False(t, ok)
 }
 
 func Test_VM_Fast_Struct_Loop_Writer_Op_Edges(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"label": func(value string) string { return value + "!" },
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, ctx)

@@ -72,14 +72,14 @@ type nameIDEntry struct {
 }
 
 type contextLookup interface {
-	Lookup(string) (interface{}, bool)
+	Lookup(string) (any, bool)
 }
 
 type contextIDLookup interface {
 	InternID(string) int
-	LookupID(int) (interface{}, bool)
-	SetID(int, interface{})
-	UpdateID(int, interface{}) bool
+	LookupID(int) (any, bool)
+	SetID(int, any)
+	UpdateID(int, any) bool
 }
 
 type contextIDBinder interface {
@@ -102,21 +102,21 @@ type Template struct {
 }
 
 var stackPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		stack := make([]object.Object, StackSize)
 		return &stack
 	},
 }
 
 var framesPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		frames := make([]*Frame, MaxFrames)
 		return &frames
 	},
 }
 
 var framePool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		frame := NewFrame(nil, 0)
 		frame.pooled = true
 		return frame
@@ -124,14 +124,14 @@ var framePool = sync.Pool{
 }
 
 var holesPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		holes := make([]plush.HoleMarker, 0, 8)
 		return &holes
 	},
 }
 
 var partialOverlayContextPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		return &partialOverlayContext{}
 	},
 }
@@ -143,11 +143,11 @@ var (
 	stringType                 = reflect.TypeFor[string]()
 	templateHTMLType           = reflect.TypeFor[template.HTML]()
 	boolType                   = reflect.TypeOf(false)
-	emptyInterfaceType         = reflect.TypeOf((*interface{})(nil)).Elem()
+	emptyInterfaceType         = reflect.TypeOf((*any)(nil)).Elem()
 	objectInterfaceType        = reflect.TypeFor[object.Object]()
 	plushHelperContextType     = reflect.TypeFor[plush.HelperContext]()
 	hctxHelperContextInterface = reflect.TypeFor[hctx.HelperContext]()
-	emptyMapType               = reflect.TypeOf(map[string]interface{}{})
+	emptyMapType               = reflect.TypeOf(map[string]any{})
 	callPlanCache              sync.Map
 	propertyLookupCache        sync.Map
 )

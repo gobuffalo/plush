@@ -11,7 +11,7 @@ import (
 
 func Test_Parity_Budget_Enough_Budget(t *testing.T) {
 	compareRender(t, `<%= for (i,v) in items { %><%= v %><% } %>`, func() hctx.Context {
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			"items": []string{"a", "b"},
 		})
 		ctx.WithBudget(rootplush.NewBudget(100))
@@ -41,8 +41,8 @@ func Test_Parity_Phase_11_Budget_Work_Counters(t *testing.T) {
 	costs.ConditionCheck = 5
 	costs.Assignment = 7
 
-	result := compareBudgetRender(t, `<% let message = "start" %><% message = "next" %><%= if (ok) { %><%= for (i,v) in items { %><%= helper(v) %><% } %><% } %><%= message %>`, 100, costs, func() map[string]interface{} {
-		return map[string]interface{}{
+	result := compareBudgetRender(t, `<% let message = "start" %><% message = "next" %><%= if (ok) { %><%= for (i,v) in items { %><%= helper(v) %><% } %><% } %><%= message %>`, 100, costs, func() map[string]any {
+		return map[string]any{
 			"ok":    true,
 			"items": []string{"a", "b"},
 			"helper": func(value string) string {
@@ -69,8 +69,8 @@ func Test_Parity_Phase_11_Function_Cost_Overrides(t *testing.T) {
 		"Greet":     3,
 	}
 
-	result := compareBudgetRender(t, `<% let add = fn(x) { return x + 1 } %><%= expensive() %>|<%= add(2) %>|<%= greeter.Greet() %>`, 100, costs, func() map[string]interface{} {
-		return map[string]interface{}{
+	result := compareBudgetRender(t, `<% let add = fn(x) { return x + 1 } %><%= expensive() %>|<%= add(2) %>|<%= greeter.Greet() %>`, 100, costs, func() map[string]any {
+		return map[string]any{
 			"expensive": func() string { return "x" },
 			"greeter":   phase11BudgetGreeter{},
 		}
@@ -88,8 +88,8 @@ func Test_Parity_Phase_11_Object_Traversal_Budget(t *testing.T) {
 	costs := rootplush.ZeroCosts()
 	costs.ObjectTraversal = 2
 
-	result := compareBudgetRender(t, `<%= robot.Name %>|<%= robots[0].Stats.Count %>`, 100, costs, func() map[string]interface{} {
-		return map[string]interface{}{
+	result := compareBudgetRender(t, `<%= robot.Name %>|<%= robots[0].Stats.Count %>`, 100, costs, func() map[string]any {
+		return map[string]any{
 			"robot":  phase11BudgetRobot{Name: "Bender"},
 			"robots": []phase11BudgetRobot{{Stats: phase11BudgetStats{Count: 3}}},
 		}
@@ -104,8 +104,8 @@ func Test_Parity_Phase_11_Sub_Render_Budget(t *testing.T) {
 	costs := rootplush.ZeroCosts()
 	costs.SubRender = 11
 
-	result := compareBudgetRender(t, `<%= partial("child.plush") %>`, 100, costs, func() map[string]interface{} {
-		return map[string]interface{}{
+	result := compareBudgetRender(t, `<%= partial("child.plush") %>`, 100, costs, func() map[string]any {
+		return map[string]any{
 			"name": "mark",
 			"partialFeeder": func(name string) (string, error) {
 				require.Equal(t, "child.plush", name)
@@ -123,8 +123,8 @@ func Test_Parity_Phase_11_Budget_Exceeded(t *testing.T) {
 	costs := rootplush.ZeroCosts()
 	costs.FunctionCosts = map[string]int64{"expensive": 7}
 
-	result := compareBudgetRender(t, `<%= expensive() %>`, 6, costs, func() map[string]interface{} {
-		return map[string]interface{}{
+	result := compareBudgetRender(t, `<%= expensive() %>`, 6, costs, func() map[string]any {
+		return map[string]any{
 			"expensive": func() string { return "x" },
 		}
 	})
@@ -144,7 +144,7 @@ type budgetRenderResult struct {
 	vmStats          rootplush.BudgetStats
 }
 
-func compareBudgetRender(t *testing.T, input string, limit int64, costs rootplush.BudgetCosts, data func() map[string]interface{}) budgetRenderResult {
+func compareBudgetRender(t *testing.T, input string, limit int64, costs rootplush.BudgetCosts, data func() map[string]any) budgetRenderResult {
 	t.Helper()
 
 	interpreterOut, interpreterErr, interpreterStats := renderInterpreterWithBudget(input, limit, costs, data)
@@ -169,7 +169,7 @@ func compareBudgetRender(t *testing.T, input string, limit int64, costs rootplus
 	}
 }
 
-func renderInterpreterWithBudget(input string, limit int64, costs rootplush.BudgetCosts, data func() map[string]interface{}) (string, error, rootplush.BudgetStats) {
+func renderInterpreterWithBudget(input string, limit int64, costs rootplush.BudgetCosts, data func() map[string]any) (string, error, rootplush.BudgetStats) {
 	budget := rootplush.NewBudgetWithCosts(limit, costs)
 	ctx := rootplush.NewContextWith(data())
 	ctx.WithBudget(budget)
@@ -177,7 +177,7 @@ func renderInterpreterWithBudget(input string, limit int64, costs rootplush.Budg
 	return out, err, budget.Stats()
 }
 
-func renderVMWithBudget(t *testing.T, input string, limit int64, costs rootplush.BudgetCosts, data func() map[string]interface{}) (string, error, rootplush.BudgetStats) {
+func renderVMWithBudget(t *testing.T, input string, limit int64, costs rootplush.BudgetCosts, data func() map[string]any) (string, error, rootplush.BudgetStats) {
 	t.Helper()
 
 	budget := rootplush.NewBudgetWithCosts(limit, costs)

@@ -305,7 +305,7 @@ func Test_Partial_Helper_With_Recursion_Hole(t *testing.T) {
 	ff := inmemory.NewMemoryCache()
 	plush.PlushCacheSetup(ff)
 	name := "index.plush"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: ctx}
 	help.Set("partialFeeder", func(string) (string, error) {
 		return `<%=

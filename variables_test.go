@@ -64,8 +64,8 @@ func Test_Let_Reassignment_Unknown_Ident(t *testing.T) {
 
 func Test_Let_Inside_Helper(t *testing.T) {
 	r := require.New(t)
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"divwrapper": func(opts map[string]interface{}, helper plush.HelperContext) (template.HTML, error) {
+	ctx := plush.NewContextWith(map[string]any{
+		"divwrapper": func(opts map[string]any, helper plush.HelperContext) (template.HTML, error) {
 			body, err := helper.Block()
 			if err != nil {
 				return template.HTML(""), err
@@ -170,7 +170,7 @@ func Test_Render_Let_Array_Asssign_Assignable_To_Array_Interface(t *testing.T) {
 		P string
 	}
 
-	ctx.Set("myArray", []interface{}{tt{P: "t"}, tt{P: "g"}})
+	ctx.Set("myArray", []any{tt{P: "t"}, tt{P: "g"}})
 	input := `<p><% let a = myArray %></p><% a[0] = "HELLO WORLD" %>`
 	_, err := plush.Render(input, ctx)
 	r.NoError(err)
@@ -194,7 +194,7 @@ func Test_Render_Append_Array_Item_Appened_Not_Reflect_Value(t *testing.T) {
 	rr, err := plush.Render(input, ctx)
 	r.NoError(err)
 	r.Equal("122331", rr)
-	val, ok := ctx.Value("a").([]interface{})
+	val, ok := ctx.Value("a").([]any)
 	r.True(ok)
 	r.Equal(reflect.Int, reflect.TypeOf(val[3]).Kind())
 }
@@ -211,7 +211,7 @@ func Test_Render_Append_Array_With_Type_Interface(t *testing.T) {
 	r := require.New(t)
 	ctx := plush.NewContext()
 
-	ctx.Set("myArray", []interface{}{"a", "b"})
+	ctx.Set("myArray", []any{"a", "b"})
 	input := `<% let a = myArray %><% a = a + 1 %><%= a %>`
 	s, err := plush.Render(input, ctx)
 	log.Println(s)

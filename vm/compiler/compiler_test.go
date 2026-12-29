@@ -15,7 +15,7 @@ import (
 
 type compilerTestCase struct {
 	input                string
-	expectedConstants    []interface{}
+	expectedConstants    []any
 	expectedInstructions []code.Instructions
 }
 
@@ -23,7 +23,7 @@ func Test_Integer_Arithmetic(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             "1 + 2",
-			expectedConstants: []interface{}{1, 2},
+			expectedConstants: []any{1, 2},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpConstant, 1),
@@ -33,7 +33,7 @@ func Test_Integer_Arithmetic(t *testing.T) {
 		},
 		{
 			input:             "1 - 2",
-			expectedConstants: []interface{}{1, 2},
+			expectedConstants: []any{1, 2},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpConstant, 1),
@@ -43,7 +43,7 @@ func Test_Integer_Arithmetic(t *testing.T) {
 		},
 		{
 			input:             "-1",
-			expectedConstants: []interface{}{1},
+			expectedConstants: []any{1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpMinus),
@@ -59,7 +59,7 @@ func Test_Comparison_Operand_Optimization(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             "1 < 2",
-			expectedConstants: []interface{}{2, 1},
+			expectedConstants: []any{2, 1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpConstant, 1),
@@ -69,7 +69,7 @@ func Test_Comparison_Operand_Optimization(t *testing.T) {
 		},
 		{
 			input:             "1 <= 2",
-			expectedConstants: []interface{}{2, 1},
+			expectedConstants: []any{2, 1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpConstant, 1),
@@ -79,7 +79,7 @@ func Test_Comparison_Operand_Optimization(t *testing.T) {
 		},
 		{
 			input:             "1 > 2",
-			expectedConstants: []interface{}{1, 2},
+			expectedConstants: []any{1, 2},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpConstant, 1),
@@ -89,7 +89,7 @@ func Test_Comparison_Operand_Optimization(t *testing.T) {
 		},
 		{
 			input:             "1 >= 2",
-			expectedConstants: []interface{}{1, 2},
+			expectedConstants: []any{1, 2},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpConstant, 1),
@@ -1426,7 +1426,7 @@ func Test_Soft_Undefined_Equality_Names(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             `3 == unknown; unknown != 3;`,
-			expectedConstants: []interface{}{3, "unknown", "unknown", 3},
+			expectedConstants: []any{3, "unknown", "unknown", 3},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpGetNameOrNull, 1),
@@ -1459,7 +1459,7 @@ func Test_Conditionals(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             `if (true) { 10 }; 3333;`,
-			expectedConstants: []interface{}{10, 3333},
+			expectedConstants: []any{10, 3333},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpTrue),
 				code.Make(code.OpJumpNotTruthy, 10),
@@ -1472,7 +1472,7 @@ func Test_Conditionals(t *testing.T) {
 		},
 		{
 			input:             `if (true) { 10 } else { 20 }; 3333;`,
-			expectedConstants: []interface{}{10, 20, 3333},
+			expectedConstants: []any{10, 20, 3333},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpTrue),
 				code.Make(code.OpJumpNotTruthy, 10),
@@ -2874,7 +2874,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             `record_listing.Records[0].Name[0]`,
-			expectedConstants: []interface{}{"record_listing", "Records", 0, "Name", 0},
+			expectedConstants: []any{"record_listing", "Records", 0, "Name", 0},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpGetProperty, 1),
@@ -2888,7 +2888,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `robots[0].Stats.Count == 0`,
-			expectedConstants: []interface{}{"robots", 0, "Stats", "Count", 0},
+			expectedConstants: []any{"robots", 0, "Stats", "Count", 0},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetNameOrNull, 0),
 				code.Make(code.OpConstant, 1),
@@ -2902,7 +2902,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `getRobot().Name.Echo()`,
-			expectedConstants: []interface{}{"getRobot", "Name", "Echo"},
+			expectedConstants: []any{"getRobot", "Name", "Echo"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpCall, 0),
@@ -2914,7 +2914,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `getRobots()[0].Name`,
-			expectedConstants: []interface{}{"getRobots", 0, "Name"},
+			expectedConstants: []any{"getRobots", 0, "Name"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpCall, 0),
@@ -2926,7 +2926,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `factory().Robots()[0].Name.Echo()`,
-			expectedConstants: []interface{}{"factory", "Robots", 0, "Name", "Echo"},
+			expectedConstants: []any{"factory", "Robots", 0, "Name", "Echo"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpCall, 0),
@@ -2942,7 +2942,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `robot.Map[key].Name`,
-			expectedConstants: []interface{}{"robot", "Map", "key", "Name"},
+			expectedConstants: []any{"robot", "Map", "key", "Name"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpGetProperty, 1),
@@ -2954,7 +2954,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `robot.Map[key].Name.Echo()`,
-			expectedConstants: []interface{}{"robot", "Map", "key", "Name", "Echo"},
+			expectedConstants: []any{"robot", "Map", "key", "Name", "Echo"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpGetProperty, 1),
@@ -2968,7 +2968,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `robot.Nested.Map[nestedKey].Items[0].Name`,
-			expectedConstants: []interface{}{"robot", "Nested", "Map", "nestedKey", "Items", 0, "Name"},
+			expectedConstants: []any{"robot", "Nested", "Map", "nestedKey", "Items", 0, "Name"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpGetProperty, 1),
@@ -2984,7 +2984,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `robot.Nested.Map[nestedKey].Items[0].Name.Echo()`,
-			expectedConstants: []interface{}{"robot", "Nested", "Map", "nestedKey", "Items", 0, "Name", "Echo"},
+			expectedConstants: []any{"robot", "Nested", "Map", "nestedKey", "Items", 0, "Name", "Echo"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpGetProperty, 1),
@@ -3002,7 +3002,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `robot.GetFriends()[0].Name.Echo()`,
-			expectedConstants: []interface{}{"robot", "GetFriends", 0, "Name", "Echo"},
+			expectedConstants: []any{"robot", "GetFriends", 0, "Name", "Echo"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpGetProperty, 1),
@@ -3017,7 +3017,7 @@ func Test_Indexed_Receiver_Callee_Chain(t *testing.T) {
 		},
 		{
 			input:             `factory().Robots().Name().Echo()`,
-			expectedConstants: []interface{}{"factory", "Robots", "Name", "Echo"},
+			expectedConstants: []any{"factory", "Robots", "Name", "Echo"},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetName, 0),
 				code.Make(code.OpCall, 0),
@@ -3077,7 +3077,7 @@ func Test_Compiler_Hole_Statement(t *testing.T) {
 	testInstructions(t, []code.Instructions{
 		code.Make(code.OpHole, 0),
 	}, bytecode.Instructions)
-	testConstants(t, []interface{}{`<%= "hello" %>`}, bytecode.Constants)
+	testConstants(t, []any{`<%= "hello" %>`}, bytecode.Constants)
 }
 
 func Test_Compiler_Hole_Statement_Inside_Rendered_Template(t *testing.T) {
@@ -3187,7 +3187,7 @@ func Test_Global_Let_Statements(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             `let one = 1; one;`,
-			expectedConstants: []interface{}{1},
+			expectedConstants: []any{1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpSetGlobal, 0),
@@ -3240,7 +3240,7 @@ func Test_Functions(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input: `fn() { 5 + 10 }`,
-			expectedConstants: []interface{}{
+			expectedConstants: []any{
 				5,
 				10,
 				[]code.Instructions{
@@ -3257,7 +3257,7 @@ func Test_Functions(t *testing.T) {
 		},
 		{
 			input: `fn(a) { a }`,
-			expectedConstants: []interface{}{
+			expectedConstants: []any{
 				[]code.Instructions{
 					code.Make(code.OpGetLocal, 0),
 					code.Make(code.OpReturnValue),
@@ -3277,7 +3277,7 @@ func Test_Builtins(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input:             `len;`,
-			expectedConstants: []interface{}{},
+			expectedConstants: []any{},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetBuiltin, 0),
 				code.Make(code.OpPop),
@@ -3285,7 +3285,7 @@ func Test_Builtins(t *testing.T) {
 		},
 		{
 			input:             `len([]); push([], 1);`,
-			expectedConstants: []interface{}{1},
+			expectedConstants: []any{1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpGetBuiltin, 0),
 				code.Make(code.OpArray, 0),
@@ -3435,7 +3435,7 @@ func bytecodeContainsOpcode(bytecode *Bytecode, target code.Opcode) bool {
 	return false
 }
 
-func testConstants(t *testing.T, expected []interface{}, actual []object.Object) {
+func testConstants(t *testing.T, expected []any, actual []object.Object) {
 	t.Helper()
 
 	require.Lenf(t, actual, len(expected), "wrong number of constants. got=%d, want=%d", len(actual), len(expected))

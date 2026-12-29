@@ -255,7 +255,7 @@ func fileOutputScopeLayoutYield(scope *fileOutputSizeScope, filename string, ctx
 	return yieldSize, layoutPass == pass.ID
 }
 
-func buffaloYieldOutputSize(value interface{}) (int, bool) {
+func buffaloYieldOutputSize(value any) (int, bool) {
 	switch value := value.(type) {
 	case template.HTML:
 		return len(value), true

@@ -70,7 +70,7 @@ func Test_Render_Injected_Variable(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= name %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"name": "Mark",
 	}))
 	r.NoError(err)
@@ -142,7 +142,7 @@ func Test_Render_Diagnostics_From_Data_After_Buffalo_Renderer(t *testing.T) {
 	previous := plush.SetRenderMode(plush.RenderModeInterpreter)
 	defer plush.SetRenderMode(previous)
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		meta.TemplateFileKey: "records/show.plush",
 		"renderValue": func() string {
 			time.Sleep(20 * time.Millisecond)
@@ -220,7 +220,7 @@ func Test_Buffalo_Renderer_With_Context_Configures_Context(t *testing.T) {
 	defer plush.SetRenderMode(previous)
 
 	configured := false
-	data := map[string]interface{}{
+	data := map[string]any{
 		meta.TemplateFileKey: "records/show.plush",
 	}
 	rendered, err := plush.BuffaloRendererWithContext(`<%= marker %>`, data, nil, func(ctx *plush.Context) {
@@ -255,10 +255,10 @@ func Test_Buffalo_Renderer_Copy_Back_Concurrent_Context_Keys(t *testing.T) {
 			for i := range iterations {
 				marker := fmt.Sprintf("buffalo_concurrent_marker_%d_%d", worker, i)
 				helper := fmt.Sprintf("buffalo_concurrent_helper_%d_%d", worker, i)
-				data := map[string]interface{}{
+				data := map[string]any{
 					"name": marker,
 				}
-				helpers := map[string]interface{}{
+				helpers := map[string]any{
 					helper: func() string {
 						return "helper"
 					},
@@ -644,7 +644,7 @@ func Test_Render_Has_Block(t *testing.T) {
 
 func Test_Render_Dash_In_Helper(t *testing.T) {
 	r := require.New(t)
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"my-helper": func() string {
 			return "hello"
 		},
@@ -657,10 +657,10 @@ func Test_Render_Dash_In_Helper(t *testing.T) {
 func Test_Buffalo_Renderer(t *testing.T) {
 	r := require.New(t)
 	input := `<%= foo() %><%= name %>`
-	data := map[string]interface{}{
+	data := map[string]any{
 		"name": "Ringo",
 	}
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"foo": func() string {
 			return "George"
 		},
@@ -673,7 +673,7 @@ func Test_Buffalo_Renderer(t *testing.T) {
 func Test_Buffalo_Renderer_Nil_Data(t *testing.T) {
 	r := require.New(t)
 	input := `<%= foo() %>`
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"foo": func() string {
 			return "test"
 		},
@@ -686,8 +686,8 @@ func Test_Buffalo_Renderer_Nil_Data(t *testing.T) {
 func Test_Buffalo_Renderer_Data_Persistence(t *testing.T) {
 	r := require.New(t)
 	input := `<%= contentFor("name") { %>MD<% }  %>`
-	data := map[string]interface{}{}
-	s, err := plush.BuffaloRenderer(input, data, map[string]interface{}{})
+	data := map[string]any{}
+	s, err := plush.BuffaloRenderer(input, data, map[string]any{})
 	r.NoError(err)
 	r.Empty(s)
 	r.Contains(data, "contentFor:name")
@@ -696,7 +696,7 @@ func Test_Buffalo_Renderer_Data_Persistence(t *testing.T) {
 func Test_Helper_Nil_Arg(t *testing.T) {
 	r := require.New(t)
 	input := `<%= foo(nil, "k") %><%= foo(one, "k") %>`
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"one": map[string]string{
 			"k": "test",
 		},

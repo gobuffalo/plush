@@ -885,7 +885,7 @@ func RenderDiagnosticsFromContext(ctx hctx.Context) (RenderDiagnostics, bool) {
 	return renderDiagnosticsFromValue(ctx.Value(renderDiagnosticsKey))
 }
 
-func RenderDiagnosticsFromData(data map[string]interface{}) (RenderDiagnostics, bool) {
+func RenderDiagnosticsFromData(data map[string]any) (RenderDiagnostics, bool) {
 	if data == nil {
 		return RenderDiagnostics{}, false
 	}
@@ -1083,7 +1083,7 @@ func renderDiagnosticsStateFromContext(ctx hctx.Context, create bool) *renderDia
 	return state
 }
 
-func renderDiagnosticsFromValue(value interface{}) (RenderDiagnostics, bool) {
+func renderDiagnosticsFromValue(value any) (RenderDiagnostics, bool) {
 	switch value := value.(type) {
 	case *renderDiagnosticsState:
 		if value == nil {

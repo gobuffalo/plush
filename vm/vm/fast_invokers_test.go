@@ -14,7 +14,7 @@ import (
 type vmRawStringAlias string
 type vmRawBoolAlias bool
 
-func fastArgs(values ...interface{}) *fastCallArgs {
+func fastArgs(values ...any) *fastCallArgs {
 	args := &fastCallArgs{}
 	for _, value := range values {
 		args.Append(value)
@@ -22,14 +22,14 @@ func fastArgs(values ...interface{}) *fastCallArgs {
 	return args
 }
 
-func requireFastBuilderUnsupported(t *testing.T, raw interface{}, args *fastCallArgs) {
+func requireFastBuilderUnsupported(t *testing.T, raw any, args *fastCallArgs) {
 	t.Helper()
 	invoker := writeFastBuilderInvokerForRaw(raw)
 	require.NotNil(t, invoker)
 	require.ErrorIs(t, invoker(&strings.Builder{}, plush.NewContext(), "helper", raw, args), errFastWriteUnsupported)
 }
 
-func requireFastValueUnsupported(t *testing.T, raw interface{}, args *fastCallArgs) {
+func requireFastValueUnsupported(t *testing.T, raw any, args *fastCallArgs) {
 	t.Helper()
 	invoker := valueFastInvokerForRaw(raw)
 	require.NotNil(t, invoker)
@@ -37,7 +37,7 @@ func requireFastValueUnsupported(t *testing.T, raw interface{}, args *fastCallAr
 	require.ErrorIs(t, err, errFastWriteUnsupported)
 }
 
-func requireFastWriteUnsupported(t *testing.T, machine *VM, frame *Frame, raw interface{}, args []object.Object) {
+func requireFastWriteUnsupported(t *testing.T, machine *VM, frame *Frame, raw any, args []object.Object) {
 	t.Helper()
 	invoker := writeFastInvokerForRaw(raw)
 	require.NotNil(t, invoker)
@@ -151,7 +151,7 @@ func Test_VM_Fast_Builder_Invokers_Unsupported_Return_Signatures(t *testing.T) {
 func Test_VM_Fast_Builder_Invokers_For_Common_Signatures(t *testing.T) {
 	tests := []struct {
 		name     string
-		raw      interface{}
+		raw      any
 		args     *fastCallArgs
 		expected string
 	}{
@@ -271,9 +271,9 @@ func Test_VM_Fast_Builder_Invokers_For_Common_Signatures(t *testing.T) {
 func Test_VM_Value_Fast_Invokers_For_Common_Signatures(t *testing.T) {
 	tests := []struct {
 		name     string
-		raw      interface{}
+		raw      any
 		args     *fastCallArgs
-		expected interface{}
+		expected any
 	}{
 		{"no_args_string", func() string { return "ok" }, fastArgs(), "ok"},
 		{"string", func(value string) string { return value + "!" }, fastArgs("name"), "name!"},
@@ -513,7 +513,7 @@ func Test_VM_Write_Fast_Invokers_For_Frame_Output(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		raw      interface{}
+		raw      any
 		args     []object.Object
 		expected string
 	}{

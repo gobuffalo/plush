@@ -27,7 +27,7 @@ func Test_Render_For_Update_Global_Scope(t *testing.T) {
 func Test_Render_For_Hash(t *testing.T) {
 	r := require.New(t)
 	input := `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"myMap": map[string]string{
 			"a": "A",
 			"b": "B",
@@ -41,7 +41,7 @@ func Test_Render_For_Hash(t *testing.T) {
 func Test_Render_For_Global_Scope_Key_Access(t *testing.T) {
 	r := require.New(t)
 	input := `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %> <%= k %>`
-	_, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	_, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"myMap": map[string]string{
 			"a": "A",
 		},
@@ -53,7 +53,7 @@ func Test_Render_For_Global_Scope_Key_Access(t *testing.T) {
 func Test_Render_For_Global_Scope_Value_Access(t *testing.T) {
 	r := require.New(t)
 	input := `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %> <%= v %>`
-	_, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	_, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"myMap": map[string]string{
 			"a": "A",
 		},
@@ -65,7 +65,7 @@ func Test_Render_For_Global_Scope_Value_Access(t *testing.T) {
 func Test_Render_For_Nested_For_With_Same_Iterators_Keys(t *testing.T) {
 	r := require.New(t)
 	input := `<%= for (k,v) in myMap { %><%=  for (k,v) in myMap2 { %><%= k + ":" + v%><% } %>%><%}%>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"myMap": map[string]string{
 			"a": "A",
 		},

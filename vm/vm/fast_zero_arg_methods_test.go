@@ -66,9 +66,9 @@ func Test_Fast_Zero_Arg_Method_Values_And_Fallbacks(t *testing.T) {
 	bindings := fastRenderBindings{ctx: ctx}
 	for _, tt := range []struct {
 		name     string
-		receiver interface{}
+		receiver any
 		method   string
-		expected interface{}
+		expected any
 		error    string
 	}{
 		{name: "value receiver", receiver: zeroArgMethodFixture{items: []string{"a"}}, method: "Value", expected: 1},
@@ -100,7 +100,7 @@ func Test_Fast_Zero_Arg_Method_Preserves_Helper_Override(t *testing.T) {
 	out, err := evalFastPathSteps(fixture, steps, ctx, bindings, nil, nil, false)
 	require.NoError(t, err)
 	require.Equal(t, []string{"original"}, out)
-	SetFastNoContextValueHelper(ctx, "Items", func(FastArgs) (interface{}, error) {
+	SetFastNoContextValueHelper(ctx, "Items", func(FastArgs) (any, error) {
 		return []string{"override"}, nil
 	})
 	out, err = evalFastPathSteps(fixture, steps, ctx, bindings, nil, nil, false)

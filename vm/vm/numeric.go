@@ -37,7 +37,7 @@ func numericValueFromObject(obj object.Object) (numericValue, bool) {
 	}
 }
 
-func numericValueFromGo(value interface{}) (numericValue, bool) {
+func numericValueFromGo(value any) (numericValue, bool) {
 	if value == nil {
 		return numericValue{}, false
 	}

@@ -10,10 +10,10 @@ import (
 	"github.com/gobuffalo/tags/v3"
 )
 
-func writeFastTagsBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker {
+func writeFastTagsBuilderInvokerForRaw(raw any) writeFastBuilderInvoker {
 	switch raw.(type) {
 	case func(tags.Options) *tags.Tag:
-		return func(out *strings.Builder, ctx hctx.Context, _ string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, _ string, raw any, args *fastCallArgs) error {
 			opts, ok := fastTagsOptionsArg(args, 0, true)
 			if !ok || args.Len() > 1 {
 				return errFastWriteUnsupported
@@ -22,7 +22,7 @@ func writeFastTagsBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker 
 			return nil
 		}
 	case func(string, tags.Options) *tags.Tag:
-		return func(out *strings.Builder, ctx hctx.Context, _ string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, ctx hctx.Context, _ string, raw any, args *fastCallArgs) error {
 			if args.Len() < 1 || args.Len() > 2 {
 				return errFastWriteUnsupported
 			}
@@ -38,7 +38,7 @@ func writeFastTagsBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker 
 			return nil
 		}
 	case func(tags.Options) template.HTML:
-		return func(out *strings.Builder, _ hctx.Context, _ string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, _ hctx.Context, _ string, raw any, args *fastCallArgs) error {
 			opts, ok := fastTagsOptionsArg(args, 0, true)
 			if !ok || args.Len() > 1 {
 				return errFastWriteUnsupported
@@ -47,7 +47,7 @@ func writeFastTagsBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker 
 			return nil
 		}
 	case func(string, tags.Options) template.HTML:
-		return func(out *strings.Builder, _ hctx.Context, _ string, raw interface{}, args *fastCallArgs) error {
+		return func(out *strings.Builder, _ hctx.Context, _ string, raw any, args *fastCallArgs) error {
 			if args.Len() < 1 || args.Len() > 2 {
 				return errFastWriteUnsupported
 			}
@@ -67,10 +67,10 @@ func writeFastTagsBuilderInvokerForRaw(raw interface{}) writeFastBuilderInvoker 
 	}
 }
 
-func valueFastTagsInvokerForRaw(raw interface{}) valueFastInvoker {
+func valueFastTagsInvokerForRaw(raw any) valueFastInvoker {
 	switch raw.(type) {
 	case func(tags.Options) *tags.Tag:
-		return func(_ string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(_ string, raw any, args *fastCallArgs) (any, error) {
 			opts, ok := fastTagsOptionsArg(args, 0, true)
 			if !ok || args.Len() > 1 {
 				return nil, errFastWriteUnsupported
@@ -78,7 +78,7 @@ func valueFastTagsInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(tags.Options) *tags.Tag)(opts), nil
 		}
 	case func(string, tags.Options) *tags.Tag:
-		return func(_ string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(_ string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() < 1 || args.Len() > 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -93,7 +93,7 @@ func valueFastTagsInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(string, tags.Options) *tags.Tag)(value, opts), nil
 		}
 	case func(tags.Options) template.HTML:
-		return func(_ string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(_ string, raw any, args *fastCallArgs) (any, error) {
 			opts, ok := fastTagsOptionsArg(args, 0, true)
 			if !ok || args.Len() > 1 {
 				return nil, errFastWriteUnsupported
@@ -101,7 +101,7 @@ func valueFastTagsInvokerForRaw(raw interface{}) valueFastInvoker {
 			return raw.(func(tags.Options) template.HTML)(opts), nil
 		}
 	case func(string, tags.Options) template.HTML:
-		return func(_ string, raw interface{}, args *fastCallArgs) (interface{}, error) {
+		return func(_ string, raw any, args *fastCallArgs) (any, error) {
 			if args.Len() < 1 || args.Len() > 2 {
 				return nil, errFastWriteUnsupported
 			}
@@ -120,10 +120,10 @@ func valueFastTagsInvokerForRaw(raw interface{}) valueFastInvoker {
 	}
 }
 
-func fastTagsBlockInvokerForRaw(raw interface{}) fastBlockInvoker {
+func fastTagsBlockInvokerForRaw(raw any) fastBlockInvoker {
 	switch raw.(type) {
 	case func(tags.Options, hctx.HelperContext) (template.HTML, error):
-		return func(out *strings.Builder, _ hctx.Context, name string, raw interface{}, args *fastCallArgs, helperCtx plush.HelperContext) error {
+		return func(out *strings.Builder, _ hctx.Context, name string, raw any, args *fastCallArgs, helperCtx plush.HelperContext) error {
 			opts, ok := fastTagsOptionsArg(args, 0, true)
 			if !ok || args.Len() > 1 {
 				return errFastWriteUnsupported
@@ -135,8 +135,8 @@ func fastTagsBlockInvokerForRaw(raw interface{}) fastBlockInvoker {
 			out.WriteString(string(value))
 			return nil
 		}
-	case func(interface{}, tags.Options, hctx.HelperContext) (template.HTML, error):
-		return func(out *strings.Builder, _ hctx.Context, name string, raw interface{}, args *fastCallArgs, helperCtx plush.HelperContext) error {
+	case func(any, tags.Options, hctx.HelperContext) (template.HTML, error):
+		return func(out *strings.Builder, _ hctx.Context, name string, raw any, args *fastCallArgs, helperCtx plush.HelperContext) error {
 			if args.Len() < 1 || args.Len() > 2 {
 				return errFastWriteUnsupported
 			}
@@ -145,7 +145,7 @@ func fastTagsBlockInvokerForRaw(raw interface{}) fastBlockInvoker {
 			if !ok {
 				return errFastWriteUnsupported
 			}
-			value, err := raw.(func(interface{}, tags.Options, hctx.HelperContext) (template.HTML, error))(model, opts, helperCtx)
+			value, err := raw.(func(any, tags.Options, hctx.HelperContext) (template.HTML, error))(model, opts, helperCtx)
 			if err != nil {
 				return fmt.Errorf("could not call %s function: %w", name, err)
 			}
@@ -170,7 +170,7 @@ func fastTagsOptionsArg(args *fastCallArgs, index int, optional bool) (tags.Opti
 		return tags.Options{}, true
 	case tags.Options:
 		return value, true
-	case map[string]interface{}:
+	case map[string]any:
 		return tags.Options(value), true
 	default:
 		return nil, false

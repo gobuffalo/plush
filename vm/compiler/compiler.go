@@ -72,7 +72,7 @@ func ParseScript(input string) (*ast.Program, error) {
 	return parser.Parse("<% " + input + " %>")
 }
 
-func (c *Compiler) Compile(node interface{}) error {
+func (c *Compiler) Compile(node any) error {
 	switch node := node.(type) {
 	case *ast.Program:
 		if c.scopeIndex == 0 {
@@ -1057,13 +1057,13 @@ func (c *Compiler) compileCondition(node ast.Expression) error {
 	return c.compileSoft(node)
 }
 
-func (c *Compiler) compileSoft(node interface{}) error {
+func (c *Compiler) compileSoft(node any) error {
 	c.softNames++
 	defer func() { c.softNames-- }()
 	return c.Compile(node)
 }
 
-func (c *Compiler) compileHard(node interface{}) error {
+func (c *Compiler) compileHard(node any) error {
 	softNames := c.softNames
 	c.softNames = 0
 	defer func() { c.softNames = softNames }()

@@ -9,7 +9,7 @@ import (
 )
 
 func Test_Helpers_Without_Data(t *testing.T) {
-	type data map[string]interface{}
+	type data map[string]any
 	r := require.New(t)
 
 	table := []struct {

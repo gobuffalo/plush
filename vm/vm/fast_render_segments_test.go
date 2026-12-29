@@ -17,7 +17,7 @@ type vmSegmentUser struct {
 }
 
 func Test_VM_Render_Fast_Segments_Mixed_Kinds(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"user": vmSegmentUser{Name: "<Bender>"},
 		"upper": func(value string) string {
@@ -78,7 +78,7 @@ func Test_VM_Render_Fast_Segments_Mixed_Kinds(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Segments_Missing_And_Default_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, ctx)
 
 	var out strings.Builder
@@ -101,7 +101,7 @@ func Test_VM_Render_Fast_Segments_Missing_And_Default_Branches(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Mixed_Plan_All_Optimized_Op_Kinds(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"user": vmAccessUser{Profile: &vmAccessProfile{Name: "<Bender>"}},
 		"upper": func(value string) string {
@@ -163,7 +163,7 @@ func Test_VM_Render_Fast_Mixed_Plan_All_Optimized_Op_Kinds(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Mixed_Plan_Error_And_Fallback_Edges(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":   "Mido",
 		"user":   vmAccessUser{Profile: &vmAccessProfile{Name: "<Bender>"}},
 		"hidden": vmFastPropertyUser{hidden: "secret"},
@@ -265,7 +265,7 @@ func Test_VM_Render_Fast_Mixed_Plan_Error_And_Fallback_Edges(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Segments_And_Mixed_Edge_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":        "Mido",
 		"unsupported": &object.Builtin{},
 		"user":        vmSegmentUser{Name: "Bender"},
@@ -440,7 +440,7 @@ func Test_VM_Render_Fast_Data_Partial_Slow_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.ErrorContains(t, err, "could not find partial feeder")
 
-	ctx = plush.NewContextWith(map[string]interface{}{
+	ctx = plush.NewContextWith(map[string]any{
 		"contentType": "application/javascript",
 		"partialFeeder": func(string) (string, error) {
 			return `<span><%= name %></span>`, nil
@@ -459,7 +459,7 @@ func Test_VM_Render_Fast_Data_Partial_Slow_Branches(t *testing.T) {
 	require.True(t, handled)
 	require.Equal(t, template.JSEscapeString("<span>Mido</span>"), out.String())
 
-	ctx = plush.NewContextWith(map[string]interface{}{
+	ctx = plush.NewContextWith(map[string]any{
 		"partialFeeder": func(string) (string, error) {
 			return "", fmt.Errorf("missing")
 		},
@@ -481,7 +481,7 @@ func Test_VM_Fast_Iterable_Len_And_Grow_Size_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, 1, length)
 
-	length, ok = fastIterableLen([]interface{}{"a", "b"})
+	length, ok = fastIterableLen([]any{"a", "b"})
 	require.True(t, ok)
 	require.Equal(t, 2, length)
 
@@ -533,7 +533,7 @@ func Test_VM_Fast_Iterable_Len_And_Grow_Size_Branches(t *testing.T) {
 	}))
 	require.Zero(t, fastLoopPartsGrowSize([]compiler.FastLoopPart{{Kind: compiler.FastLoopPartKind(255)}}))
 
-	ctx := plush.NewContextWith(map[string]interface{}{"items": []string{"a", "b"}})
+	ctx := plush.NewContextWith(map[string]any{"items": []string{"a", "b"}})
 	plan := &compiler.FastRenderPlan{Bindings: []string{"items"}}
 	bindings := newFastRenderBindings(plan, ctx)
 	size := fastOutputGrowSize(&fastMixedPlan{

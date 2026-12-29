@@ -22,6 +22,6 @@ func New() hctx.Map {
 }
 
 // Debug by verbosely printing out using 'pre' tags.
-func Debug(v interface{}) template.HTML {
+func Debug(v any) template.HTML {
 	return template.HTML(fmt.Sprintf("<pre>%s</pre>", Inspect(v)))
 }

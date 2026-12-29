@@ -15,7 +15,7 @@ import (
 )
 
 func Test_Render_Uses_Compiled_VM_Path(t *testing.T) {
-	ctx := rootplush.NewContextWith(map[string]interface{}{
+	ctx := rootplush.NewContextWith(map[string]any{
 		"name": "mark",
 	})
 
@@ -31,14 +31,14 @@ func Test_Render_Uses_Compiled_VM_Path(t *testing.T) {
 func Test_Root_Render_And_VM_Render_Coexist(t *testing.T) {
 	input := `<%= name %>`
 
-	rootOut, rootErr := rootplush.Render(input, rootplush.NewContextWith(map[string]interface{}{
+	rootOut, rootErr := rootplush.Render(input, rootplush.NewContextWith(map[string]any{
 		"name": "root",
 	}))
 	if rootErr != nil {
 		t.Fatalf("root Render returned error: %s", rootErr)
 	}
 
-	vmOut, vmErr := vmplush.Render(input, rootplush.NewContextWith(map[string]interface{}{
+	vmOut, vmErr := vmplush.Render(input, rootplush.NewContextWith(map[string]any{
 		"name": "vm",
 	}))
 	if vmErr != nil {
@@ -55,9 +55,9 @@ func Test_Root_Render_And_VM_Render_Coexist(t *testing.T) {
 
 func Test_Set_Fast_Helper_Custom_Fast_Render_And_Fallback(t *testing.T) {
 	fallbackCalls := 0
-	ctx := rootplush.NewContextWith(map[string]interface{}{
+	ctx := rootplush.NewContextWith(map[string]any{
 		"amount": 12.5,
-		"money": func(value interface{}) string {
+		"money": func(value any) string {
 			fallbackCalls++
 			return fmt.Sprintf("fallback:%v", value)
 		},
@@ -85,9 +85,9 @@ func Test_Set_Fast_Helper_Custom_Fast_Render_And_Fallback(t *testing.T) {
 
 func Test_Set_Fast_Helper_Custom_Bytecode_Path(t *testing.T) {
 	fallbackCalls := 0
-	ctx := rootplush.NewContextWith(map[string]interface{}{
+	ctx := rootplush.NewContextWith(map[string]any{
 		"amount": int32(7),
-		"money": func(value interface{}) string {
+		"money": func(value any) string {
 			fallbackCalls++
 			return fmt.Sprintf("fallback:%v", value)
 		},
@@ -108,10 +108,10 @@ func Test_Set_Fast_Helper_Custom_Bytecode_Path(t *testing.T) {
 }
 
 func Test_Set_Fast_No_Context_Value_Helper(t *testing.T) {
-	ctx := rootplush.NewContextWith(map[string]interface{}{
+	ctx := rootplush.NewContextWith(map[string]any{
 		"decorate": func(value string) string { return "fallback:" + value },
 	})
-	vmplush.SetFastNoContextValueHelper(ctx, "decorate", func(args vmplush.FastArgs) (interface{}, error) {
+	vmplush.SetFastNoContextValueHelper(ctx, "decorate", func(args vmplush.FastArgs) (any, error) {
 		value, ok := args.String(0)
 		if !ok || args.Len() != 1 {
 			return nil, vmplush.ErrFastUnsupported
@@ -125,12 +125,12 @@ func Test_Set_Fast_No_Context_Value_Helper(t *testing.T) {
 }
 
 func Test_Set_Fast_Read_Only_Value_Helper(t *testing.T) {
-	ctx := rootplush.NewContextWith(map[string]interface{}{
+	ctx := rootplush.NewContextWith(map[string]any{
 		"prefix":   "read-only",
 		"decorate": func(value string) string { return "fallback:" + value },
 	})
-	vmplush.SetFastReadOnlyValueHelper(ctx, "decorate", func(callCtx vmplush.FastReadOnlyContext, args vmplush.FastArgs) (interface{}, error) {
-		_, writable := interface{}(callCtx).(hctx.Context)
+	vmplush.SetFastReadOnlyValueHelper(ctx, "decorate", func(callCtx vmplush.FastReadOnlyContext, args vmplush.FastArgs) (any, error) {
+		_, writable := any(callCtx).(hctx.Context)
 		require.False(t, writable)
 		value, ok := args.String(0)
 		if !ok || args.Len() != 1 {
@@ -156,19 +156,19 @@ func Test_Buffalo_Renderer_VM_Partial_Sees_Top_Level_Let_From_Layout(t *testing.
 		Value settingValue
 	}
 	type record struct {
-		Attributes map[string]interface{}
+		Attributes map[string]any
 	}
 
-	data := map[string]interface{}{
-		"viewData": map[string]interface{}{
+	data := map[string]any{
+		"viewData": map[string]any{
 			"Current": record{
-				Attributes: map[string]interface{}{
+				Attributes: map[string]any{
 					"primary": setting{Value: settingValue{Text: "#123456"}},
 				},
 			},
 		},
 	}
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/color-token.plush.html", name)
 			return `<span class="token"><%= activeRecord.Attributes["primary"].Value.Text %></span>`, nil
@@ -195,11 +195,11 @@ func Test_Buffalo_Renderer_VM_Cached_Layout_Partial_Sees_Top_Level_Let(t *testin
 		Value settingValue
 	}
 	type record struct {
-		Attributes map[string]interface{}
+		Attributes map[string]any
 	}
 
 	input := `<% let activeRecord = viewData.Current %><%= partial("partials/color-token.plush.html") %>`
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/color-token.plush.html", name)
 			return `color: <%= activeRecord.Attributes["primary"].Value.Text %>;`, nil
@@ -207,10 +207,10 @@ func Test_Buffalo_Renderer_VM_Cached_Layout_Partial_Sees_Top_Level_Let(t *testin
 	}
 
 	for _, color := range []string{"#123456", "#abcdef"} {
-		data := map[string]interface{}{
-			"viewData": map[string]interface{}{
+		data := map[string]any{
+			"viewData": map[string]any{
 				"Current": record{
-					Attributes: map[string]interface{}{
+					Attributes: map[string]any{
 						"primary": setting{Value: settingValue{Text: color}},
 					},
 				},
@@ -239,14 +239,14 @@ func Test_Buffalo_Renderer_VM_Cached_Layout_Partial_Sees_Top_Level_Let_Alias_Fro
 		Value settingValue
 	}
 	type record struct {
-		Attributes map[string]interface{}
+		Attributes map[string]any
 	}
 	type pageConfig struct {
 		Current *record
 	}
 
 	input := `<% let layoutState = pageConfig %><% let activeRecord = layoutState.Current %><%= partial("partials/color-token.plush.html") %>`
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/color-token.plush.html", name)
 			return `color: <%= activeRecord.Attributes["primary"].Value.Text %>;`, nil
@@ -254,10 +254,10 @@ func Test_Buffalo_Renderer_VM_Cached_Layout_Partial_Sees_Top_Level_Let_Alias_Fro
 	}
 
 	for _, color := range []string{"#123456", "#abcdef"} {
-		data := map[string]interface{}{
+		data := map[string]any{
 			"pageConfig": &pageConfig{
 				Current: &record{
-					Attributes: map[string]interface{}{
+					Attributes: map[string]any{
 						"primary": setting{Value: settingValue{Text: color}},
 					},
 				},
@@ -282,7 +282,7 @@ func Test_Buffalo_Renderer_VM_Cached_Branch_Partial_Assigns_Parent_Binding(t *te
 	defer rootplush.ClearTemplateCache()
 
 	input := `<%= if (currentRoute.PathName == "target") { %><% let registry = {} %><%= partial("partials/registry-file.html") %><%= registry["primary"] %><% } %>`
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/registry-file.html", name)
 			return `<% registry = {"primary": entryID} %>`, nil
@@ -290,7 +290,7 @@ func Test_Buffalo_Renderer_VM_Cached_Branch_Partial_Assigns_Parent_Binding(t *te
 	}
 
 	for _, id := range []string{"first-id", "second-id"} {
-		data := map[string]interface{}{
+		data := map[string]any{
 			"currentRoute": struct {
 				PathName string
 			}{PathName: "target"},
@@ -315,14 +315,14 @@ func Test_Buffalo_Renderer_VM_Generic_Partial_Sees_Branch_Let(t *testing.T) {
 	defer rootplush.ClearTemplateCache()
 
 	input := `<% let done = false %><% done = {"value": true} %><%= if (currentRoute.PathName == "target") { %><% let registry = {} %><%= partial("partials/registry-file.html") %><%= registry["primary"] %><% } %>`
-	helpers := map[string]interface{}{
+	helpers := map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/registry-file.html", name)
 			return `<% registry = {"primary": entryID} %>`, nil
 		},
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"currentRoute": struct {
 			PathName string
 		}{PathName: "target"},
@@ -342,9 +342,9 @@ func Test_Buffalo_Renderer_VM_Generic_Partial_Sees_Branch_Let(t *testing.T) {
 func Test_Clear_Fast_Helper_Removes_Custom_Fast_Render(t *testing.T) {
 	fastCalls := 0
 	fallbackCalls := 0
-	ctx := rootplush.NewContextWith(map[string]interface{}{
+	ctx := rootplush.NewContextWith(map[string]any{
 		"name": "plush",
-		"label": func(value interface{}) string {
+		"label": func(value any) string {
 			fallbackCalls++
 			return fmt.Sprintf("fallback:%v", value)
 		},

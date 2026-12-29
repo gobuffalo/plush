@@ -23,7 +23,7 @@ type parityRecursiveNode struct {
 	Children []parityRecursiveNode
 }
 
-func parityRecursiveJSON(value interface{}) template.HTML {
+func parityRecursiveJSON(value any) template.HTML {
 	encoded, _ := json.Marshal(value)
 	return template.HTML(encoded)
 }
@@ -56,8 +56,8 @@ func parityRecursiveArrayPartial(next string) string {
 		`<% } %>`
 }
 
-func parityRecursiveContext(nodes interface{}, partials map[string]string) hctx.Context {
-	return rootplush.NewContextWith(map[string]interface{}{
+func parityRecursiveContext(nodes any, partials map[string]string) hctx.Context {
+	return rootplush.NewContextWith(map[string]any{
 		"nodes":         nodes,
 		"json_encode":   parityRecursiveJSON,
 		"partialFeeder": parityRecursivePartialFeeder(partials),
@@ -277,7 +277,7 @@ func Test_Parity_Partials_Recursive_Error_Trace_Recovers_With_Cached_Bytecode(t 
 	}
 	input := `<%= partial("error-one.plush.html") %>`
 	newContext := func(fail bool) hctx.Context {
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			"partialFeeder": parityRecursivePartialFeeder(partials),
 			"fail_deep": func() (string, error) {
 				if fail {
@@ -427,7 +427,7 @@ func Test_Parity_Partials_Recursive_Children_Edge_Matrix(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		nodes    interface{}
+		nodes    any
 		source   string
 		expected string
 	}{
@@ -443,7 +443,7 @@ func Test_Parity_Partials_Recursive_Children_Edge_Matrix(t *testing.T) {
 		},
 		{
 			name: "missing map children key",
-			nodes: []map[string]interface{}{
+			nodes: []map[string]any{
 				{"Label": "missing", "Enabled": true},
 			},
 			source:   mapPartialSource,
@@ -506,7 +506,7 @@ func Test_Parity_Partials_Recursive_Update_Escapes_Helper_Block(t *testing.T) {
 		`<% } %>|<%= json_encode(collected) %>`
 	expected := `[scope:["scope:root","scope:child"]]|["scope:root","scope:child"]`
 
-	comparePlannedRender(t, input, contextWith(map[string]interface{}{
+	comparePlannedRender(t, input, contextWith(map[string]any{
 		"nodes":         nodes,
 		"json_encode":   parityRecursiveJSON,
 		"partialFeeder": parityRecursivePartialFeeder(partials),

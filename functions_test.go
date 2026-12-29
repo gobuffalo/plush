@@ -18,7 +18,7 @@ func Test_Render_Function_Call(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f() %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func() string {
 			return "hi!"
 		},
@@ -39,7 +39,7 @@ func Test_Render_Function_Call_With_Arg(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f("mark") %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func(s string) string {
 			return fmt.Sprintf("hi %s!", s)
 		},
@@ -52,7 +52,7 @@ func Test_Render_Function_Call_With_Variable_Arg(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f(name) %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func(s string) string {
 			return fmt.Sprintf("hi %s!", s)
 		},
@@ -67,7 +67,7 @@ func Test_Render_Function_Call_With_Value_For_Pointer_Arg(t *testing.T) {
 
 	input := `<p><%= f(section) %></p>`
 	section := functionPointerArgSection{Name: "hero"}
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"section": section,
 		"f": func(s *functionPointerArgSection) string {
 			return s.Name
@@ -82,8 +82,8 @@ func Test_Render_Function_Call_With_Hash(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f({name: name}) %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
-		"f": func(m map[string]interface{}) string {
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
+		"f": func(m map[string]any) string {
 			return fmt.Sprintf("hi %s!", m["name"])
 		},
 		"name": "mark",
@@ -96,8 +96,8 @@ func Test_Render_Function_Call_With_Syntax_Error_Hash(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f({name: name) %></p>`
-	_, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
-		"f": func(m map[string]interface{}) string {
+	_, err := plush.Render(input, plush.NewContextWith(map[string]any{
+		"f": func(m map[string]any) string {
 			return fmt.Sprintf("hi %s!", m["name"])
 		},
 		"name": "mark",
@@ -110,7 +110,7 @@ func Test_Render_Function_Call_With_Error(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f() %></p>`
-	_, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	_, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func() (string, error) {
 			return "hi!", errors.New("oops")
 		},
@@ -122,7 +122,7 @@ func Test_Render_Function_Call_With_Block(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f() { %>hello<% } %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func(h plush.HelperContext) string {
 			s, _ := h.Block()
 			return s
@@ -136,7 +136,7 @@ func Test_Render_Function_Call_With_Block_Update_Global_Scope(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><% let i = "hello-world" <%= f() { i = "bye" } %><%= i %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func(h plush.HelperContext) string {
 			s, _ := h.Block()
 			return s
@@ -150,7 +150,7 @@ func Test_Render_Function_Call_With_Block_Update_Local_Scope(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= f() { let i = "hello-world" } %><%= i %></p>`
-	_, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	_, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"f": func(h plush.HelperContext) string {
 			s, _ := h.Block()
 			return s
@@ -171,7 +171,7 @@ func Test_Render_Function_Call_On_Callee(t *testing.T) {
 	r := require.New(t)
 
 	input := `<p><%= g.Greet("mark") %></p>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"g": greeter{},
 	}))
 	r.NoError(err)
@@ -181,11 +181,11 @@ func Test_Render_Function_Call_On_Callee(t *testing.T) {
 func Test_Render_Function_Optional_Map(t *testing.T) {
 	r := require.New(t)
 	input := `<%= foo() %>|<%= bar({a: "A"}) %>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
-		"foo": func(opts map[string]interface{}, help plush.HelperContext) string {
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
+		"foo": func(opts map[string]any, help plush.HelperContext) string {
 			return "foo"
 		},
-		"bar": func(opts map[string]interface{}) string {
+		"bar": func(opts map[string]any) string {
 			return opts["a"].(string)
 		},
 	}))
@@ -233,7 +233,7 @@ func Test_Render_Function_With_Backticks_And_Quotes(t *testing.T) {
 	  LEFT JOIN papers on a.id=papers.id
 	 WHERE (papers.doc_status = ANY (ARRAY[1, 3])) AND papers.status = 1
    WITH DATA`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"raw": func(arg string) template.HTML {
 			return template.HTML(arg)
 		},

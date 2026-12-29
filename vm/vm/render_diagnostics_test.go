@@ -78,7 +78,7 @@ func Test_Render_Diagnostics_Fast_Render_Plan_Stats(t *testing.T) {
 }
 
 func Test_Render_Diagnostics_Context_Expose_Fast_Render_Plan_Stats(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"slow": func() string {
 			time.Sleep(20 * time.Millisecond)
@@ -107,7 +107,7 @@ func Test_Render_Diagnostics_Context_Expose_Output_Size_Stats(t *testing.T) {
 	tmpl, err := Compile(`<h1><%= name %></h1>`)
 	require.NoError(t, err)
 
-	firstCtx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	firstCtx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	firstOut, err := tmpl.Render(firstCtx)
 	require.NoError(t, err)
 	require.Equal(t, "<h1>Mido</h1>", firstOut)
@@ -129,7 +129,7 @@ func Test_Render_Diagnostics_Context_Expose_Output_Size_Stats(t *testing.T) {
 	require.GreaterOrEqual(t, firstDiagnostics.OutputSize.CapacityFinal, firstDiagnostics.OutputSize.Actual)
 	require.Equal(t, firstDiagnostics.OutputSize.CapacityFinal-firstDiagnostics.OutputSize.Actual, firstDiagnostics.OutputSize.UnusedCapacity)
 
-	secondCtx := plush.NewContextWith(map[string]interface{}{"name": "Leela"})
+	secondCtx := plush.NewContextWith(map[string]any{"name": "Leela"})
 	secondOut, err := tmpl.Render(secondCtx)
 	require.NoError(t, err)
 	require.Equal(t, "<h1>Leela</h1>", secondOut)
@@ -145,7 +145,7 @@ func Test_Render_Diagnostics_Context_Expose_Output_Size_Stats(t *testing.T) {
 }
 
 func Test_Render_Diagnostics_Caches_Fast_Render_Plan_Stats_On_Bytecode(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 	})
 
@@ -168,7 +168,7 @@ func Test_Render_Diagnostics_Caches_Fast_Render_Plan_Stats_On_Bytecode(t *testin
 }
 
 func Test_Render_Diagnostics_VM_Hotspots_Record_Fast_Helper_And_Partial(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"label": func(value string) string {
 			time.Sleep(20 * time.Millisecond)
@@ -206,7 +206,7 @@ func Test_Render_Diagnostics_VM_Hotspots_Record_Fast_Helper_And_Partial(t *testi
 }
 
 func Test_Render_Diagnostics_Nested_Partial_Does_Not_Overwrite_Top_Template(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"partialFeeder": func(string) (string, error) {
 			return `<%= name %>`, nil

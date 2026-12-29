@@ -55,7 +55,7 @@ func Test_VM_Runtime_And_Property_Remaining_Edge_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, ordered)
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": struct{ Value string }{Value: "slow"}})
+	ctx := plush.NewContextWith(map[string]any{"name": struct{ Value string }{Value: "slow"}})
 	machine = newRuntimeHelperTestVM(ctx)
 	var frame Frame
 	require.NoError(t, machine.writeName(&frame, 0, false))
@@ -136,7 +136,7 @@ func Test_VM_Execute_For_Remaining_Output_And_Stop_Branches(t *testing.T) {
 	require.Equal(t, template.HTML("7"), object.ToGo(reflectArray.Elements[0]))
 
 	result, err = newExecuteForTestVM().executeFor(
-		&object.Native{Value: &vmForIterator{values: []interface{}{"first", "second"}}},
+		&object.Native{Value: &vmForIterator{values: []any{"first", "second"}}},
 		breakBlock,
 		"i",
 		"item",
@@ -155,7 +155,7 @@ func Test_VM_Partial_Remaining_Error_Branches(t *testing.T) {
 		plush.PlushCacheSetup(nil)
 	}()
 
-	fallbackCtx := newVMFallbackContext(map[string]interface{}{
+	fallbackCtx := newVMFallbackContext(map[string]any{
 		vmPartialFeederName:          func(string) (string, error) { return "never", nil },
 		meta.TemplateBaseFileNameKey: "index",
 		meta.TemplateExtensionKey:    "plush",
@@ -198,7 +198,7 @@ func Test_VM_Partial_Remaining_Error_Branches(t *testing.T) {
 		}},
 		Line: 44,
 	}
-	errorCtx := plush.NewContextWith(map[string]interface{}{"echo": func() string { return "never" }}).WithBudget(plush.NewBudget(0))
+	errorCtx := plush.NewContextWith(map[string]any{"echo": func() string { return "never" }}).WithBudget(plush.NewBudget(0))
 	errorBindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"echo"}}, errorCtx)
 	overlay := borrowPartialOverlayContext(errorCtx)
 	err = applyFastPartialDataSlow(overlay, errorDataPartial, errorCtx, errorBindings)
@@ -207,7 +207,7 @@ func Test_VM_Partial_Remaining_Error_Branches(t *testing.T) {
 
 	inlineErrorName := "edge_no_data_inline_compile_error.plush"
 	plush.CacheVMBytecodeForCleanFilenameWithSource(inlineErrorName, vmCoverageBadProgram(), "not-bytecode", "ignored")
-	noDataCtx := plush.NewContextWith(map[string]interface{}{
+	noDataCtx := plush.NewContextWith(map[string]any{
 		vmPartialFeederName: func(string) (string, error) { return "ignored", nil },
 	})
 	handled, err = renderFastNoDataPartialInto(&strings.Builder{}, inlineErrorName, noDataCtx, 55)
@@ -215,7 +215,7 @@ func Test_VM_Partial_Remaining_Error_Branches(t *testing.T) {
 	require.ErrorContains(t, err, "line 55")
 	require.ErrorContains(t, err, "unknown operator ??")
 
-	parseErrorCtx := plush.NewContextWith(map[string]interface{}{
+	parseErrorCtx := plush.NewContextWith(map[string]any{
 		vmPartialFeederName: func(string) (string, error) { return `<%=`, nil },
 	})
 	handled, err = renderFastNoDataPartialInto(&strings.Builder{}, "edge_no_data_inline_parse_error.plush", parseErrorCtx, 56)
@@ -235,7 +235,7 @@ func Test_VM_Partial_Remaining_Error_Branches(t *testing.T) {
 			}},
 		},
 	}, slowInlineErrorSource)
-	slowInlineCtx := plush.NewContextWith(map[string]interface{}{
+	slowInlineCtx := plush.NewContextWith(map[string]any{
 		vmPartialFeederName: func(string) (string, error) { return slowInlineErrorSource, nil },
 	})
 	handled, err = renderFastNoDataPartialInto(&strings.Builder{}, slowInlineErrorName, slowInlineCtx, 58)
@@ -258,7 +258,7 @@ func Test_VM_Partial_Remaining_Error_Branches(t *testing.T) {
 	attachDataPlan := buildFastPartialDataBindingPlan(attachErrorPartial)
 	attachBytecode := requireCompiledBytecode(t, `<%= name %>`)
 	plush.CacheVMBytecodeForCleanFilename(attachErrorPartial.Name, nil, attachBytecode)
-	attachCtx := plush.NewContextWith(map[string]interface{}{
+	attachCtx := plush.NewContextWith(map[string]any{
 		"echo": func() string { return "never" },
 		vmPartialFeederName: func(string) (string, error) {
 			return `<%= name %>`, nil
@@ -330,14 +330,14 @@ func Test_VM_Native_Call_Remaining_Edge_Branches(t *testing.T) {
 	require.False(t, entry.matches("anything"))
 }
 
-type namedVMCoverageMap map[string]interface{}
+type namedVMCoverageMap map[string]any
 
 func Test_VM_Fast_Render_And_Value_Remaining_Edge_Branches(t *testing.T) {
 	handled, err := renderFastSimplePlanInlineSafe(nil, plush.NewContext(), fastRenderBindings{}, nil)
 	require.NoError(t, err)
 	require.False(t, handled)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"label": func(value string) string { return value },
 		"user":  struct{}{},
 	})
@@ -404,7 +404,7 @@ func Test_VM_Fast_Render_And_Value_Remaining_Edge_Branches(t *testing.T) {
 	require.False(t, handled)
 
 	var nilPointer *int
-	var iface interface{} = nilPointer
+	var iface any = nilPointer
 	_, numericOK := numericValueFromReflectValue(reflect.ValueOf(&iface).Elem())
 	require.False(t, numericOK)
 
@@ -416,7 +416,7 @@ func Test_VM_Fast_Render_And_Value_Remaining_Edge_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Call_Segment_General_Argument_Error_Branch(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"format": func() string { return "never" },
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"format"}}, ctx)
@@ -434,7 +434,7 @@ func Test_VM_Fast_Call_Segment_General_Argument_Error_Branch(t *testing.T) {
 }
 
 func Test_VM_Fast_Mixed_Render_Remaining_Error_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": vmFastValueHiddenChild{child: vmFastPropertyChild{Name: "hidden"}},
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"user"}}, ctx)
@@ -487,7 +487,7 @@ func Test_VM_Fast_Mixed_Render_Remaining_Error_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Call_And_Loop_Call_Remaining_Error_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"label": func(int) string { return "never" },
 		"user":  struct{}{},
 	})
@@ -513,7 +513,7 @@ func Test_VM_Fast_Call_And_Loop_Call_Remaining_Error_Branches(t *testing.T) {
 	err := writeFastCallSegment(&strings.Builder{}, ctx, bindings, call)
 	require.ErrorContains(t, err, `line 84`)
 
-	badCtx := plush.NewContextWith(map[string]interface{}{"label": 12})
+	badCtx := plush.NewContextWith(map[string]any{"label": 12})
 	badBindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, badCtx)
 	err = writeFastLoopCallPart(&strings.Builder{}, badCtx, badBindings, nil, &compiler.FastCallPlan{
 		Name:      "label",
@@ -531,7 +531,7 @@ func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 	require.Equal(t, fastStructLoopCallArgFloat, floatArg.kind)
 	require.Equal(t, 1.25, floatArg.floatVal)
 
-	helperCtx := plush.NewContextWith(map[string]interface{}{
+	helperCtx := plush.NewContextWith(map[string]any{
 		"label": func(string) string { return "slow" },
 		vmFastHelpersKey: &fastHelperRegistry{helpers: map[string]FastHelperFunc{
 			"label": func(FastWriter, FastArgs) error {
@@ -570,7 +570,7 @@ func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 		singleResolvedCall: &fastStructLoopResolvedCall{
 			raw: func(int) string { return "never" },
 			entry: &fastBuilderCallCacheEntry{
-				invoker: func(*strings.Builder, hctx.Context, string, interface{}, *fastCallArgs) error {
+				invoker: func(*strings.Builder, hctx.Context, string, any, *fastCallArgs) error {
 					return nil
 				},
 			},
@@ -587,7 +587,7 @@ func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 		singleResolvedCall: &fastStructLoopResolvedCall{
 			raw: func() string { return "never" },
 			entry: &fastBuilderCallCacheEntry{
-				invoker: func(*strings.Builder, hctx.Context, string, interface{}, *fastCallArgs) error {
+				invoker: func(*strings.Builder, hctx.Context, string, any, *fastCallArgs) error {
 					return errors.New("entry direct boom")
 				},
 			},
@@ -631,8 +631,8 @@ func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 	}, plush.NewContext(), fastRenderBindings{}, 0, reflect.ValueOf(vmFastValueHiddenChild{child: vmFastPropertyChild{Name: "hidden"}}), &fastCallArgs{})
 	require.ErrorContains(t, err, `line 78`)
 
-	hiddenHelperCtx := plush.NewContextWith(map[string]interface{}{
-		"label": func(interface{}) string { return "never" },
+	hiddenHelperCtx := plush.NewContextWith(map[string]any{
+		"label": func(any) string { return "never" },
 		vmFastHelpersKey: &fastHelperRegistry{helpers: map[string]FastHelperFunc{
 			"label": func(FastWriter, FastArgs) error {
 				return nil
@@ -661,7 +661,7 @@ func Test_VM_Fast_Struct_Loop_Call_Remaining_State_Branches(t *testing.T) {
 			entry: &fastBuilderCallCacheEntry{
 				rt:   reflect.TypeOf(func() string { return "" }),
 				plan: cachedCallPlan(reflect.TypeOf(func() string { return "" })),
-				invoker: func(*strings.Builder, hctx.Context, string, interface{}, *fastCallArgs) error {
+				invoker: func(*strings.Builder, hctx.Context, string, any, *fastCallArgs) error {
 					return errFastWriteUnsupported
 				},
 			},
@@ -729,7 +729,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Writer_And_String_Arg_Remaining_Branches(t 
 
 	for _, tt := range []struct {
 		name string
-		raw  interface{}
+		raw  any
 	}{
 		{"string_string", func(value, prefix string) string { return prefix + value }},
 		{"string_string_error", func(value, prefix string) (string, error) { return prefix + value, nil }},
@@ -847,7 +847,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Writer_And_String_Arg_Remaining_Branches(t 
 }
 
 func Test_VM_Fast_Struct_Loop_Value_Remaining_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"fail": func() string { return "never" }})
+	ctx := plush.NewContextWith(map[string]any{"fail": func() string { return "never" }})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"fail"}}, ctx)
 	item := reflect.ValueOf(vmStructLoopRecord{Name: "bot"})
 
@@ -860,9 +860,9 @@ func Test_VM_Fast_Struct_Loop_Value_Remaining_Branches(t *testing.T) {
 	require.False(t, truthy)
 	require.False(t, ok)
 
-	var objectIface interface{} = object.TrueObject
+	var objectIface any = object.TrueObject
 	require.True(t, isTruthyFastReflectValue(reflect.ValueOf(&objectIface).Elem()))
-	var stringIface interface{} = "hello"
+	var stringIface any = "hello"
 	require.True(t, isTruthyFastReflectValue(reflect.ValueOf(&stringIface).Elem()))
 
 	value, ok, err := evalFastStructLoopPathValue(&compiler.FastValuePlan{
@@ -886,11 +886,11 @@ func Test_VM_Fast_Struct_Loop_Value_Remaining_Branches(t *testing.T) {
 			Call: &compiler.FastCallPlan{Name: "fail", NameIndex: 0, Line: 91},
 		},
 		Right: &compiler.FastValuePlan{Kind: compiler.FastValueBool, BoolValue: true},
-	}, plush.NewContextWith(map[string]interface{}{"fail": func() string { return "never" }}).WithBudget(plush.NewBudget(0)), bindings, 0, item)
+	}, plush.NewContextWith(map[string]any{"fail": func() string { return "never" }}).WithBudget(plush.NewBudget(0)), bindings, 0, item)
 	require.ErrorContains(t, err, "line 91")
 	require.True(t, ok)
 
-	var nilIface interface{}
+	var nilIface any
 	conditionValue := reflect.ValueOf(&nilIface).Elem()
 	boolValue, boolOK := fastConditionOperandValue{hasReflect: true, reflect: conditionValue}.boolValue()
 	require.False(t, boolValue)

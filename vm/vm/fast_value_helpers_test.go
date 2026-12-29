@@ -19,10 +19,10 @@ import (
 )
 
 type vmFastValueInterface struct {
-	value interface{}
+	value any
 }
 
-func (v vmFastValueInterface) Interface() interface{} {
+func (v vmFastValueInterface) Interface() any {
 	return v.value
 }
 
@@ -38,7 +38,7 @@ func (s vmFastOutputStringer) String() string {
 	return "stringer:" + string(s)
 }
 
-var fastLoopCallValueBenchmarkSink interface{}
+var fastLoopCallValueBenchmarkSink any
 var registeredFastValueHelperBenchmarkSink object.Object
 
 func Benchmark_VM_Registered_Fast_Value_Helper_With_Frame_Locals(b *testing.B) {
@@ -56,7 +56,7 @@ func Benchmark_VM_Registered_Fast_Value_Helper_With_Frame_Locals(b *testing.B) {
 				ctx.InternID(name)
 			}
 
-			SetFastValueHelper(ctx, "identity", func(_ hctx.Context, args FastArgs) (interface{}, error) {
+			SetFastValueHelper(ctx, "identity", func(_ hctx.Context, args FastArgs) (any, error) {
 				value, ok := args.Object(0)
 				if !ok {
 					return nil, ErrFastUnsupported
@@ -100,7 +100,7 @@ func Test_VM_Registered_Fast_Value_Helper_Releases_Scoped_Frame_Context_After_Sy
 	machine.sp = 2
 
 	var helperCtx *partialOverlayContext
-	SetFastValueHelper(ctx, "update", func(callCtx hctx.Context, args FastArgs) (interface{}, error) {
+	SetFastValueHelper(ctx, "update", func(callCtx hctx.Context, args FastArgs) (any, error) {
 		var ok bool
 		helperCtx, ok = callCtx.(*partialOverlayContext)
 		require.True(t, ok)
@@ -121,7 +121,7 @@ func Test_VM_Registered_Fast_Value_Helper_Releases_Scoped_Frame_Context_After_Sy
 }
 
 func Benchmark_VM_Eval_Fast_Loop_Call_Value(b *testing.B) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"format": func(value string) string { return value },
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"format"}}, ctx)
@@ -153,7 +153,7 @@ func Benchmark_VM_Eval_Fast_Loop_Call_Value(b *testing.B) {
 }
 
 func Test_VM_Eval_Fast_Loop_Call_Value_Keeps_Nested_Args_Isolated(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"outer": func(string) string { return "fallback" },
 		"inner": func(string) string { return "inner" },
 	})
@@ -163,7 +163,7 @@ func Test_VM_Eval_Fast_Loop_Call_Value_Keeps_Nested_Args_Isolated(t *testing.T) 
 		NameIndex: 1,
 		Args:      []compiler.FastValuePlan{{Kind: compiler.FastValueString, Value: "nested"}},
 	}
-	SetFastValueHelper(ctx, "outer", func(_ hctx.Context, args FastArgs) (interface{}, error) {
+	SetFastValueHelper(ctx, "outer", func(_ hctx.Context, args FastArgs) (any, error) {
 		before, ok := args.String(0)
 		require.True(t, ok)
 
@@ -194,7 +194,7 @@ type vmFastValueHiddenChild struct {
 }
 
 func Test_VM_Eval_Fast_Value_Edge_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"say":  func() string { return "hello" },
 		"user": vmAccessUser{
@@ -211,7 +211,7 @@ func Test_VM_Eval_Fast_Value_Edge_Branches(t *testing.T) {
 	tests := []struct {
 		name     string
 		plan     compiler.FastValuePlan
-		expected interface{}
+		expected any
 		ok       bool
 	}{
 		{"name nil", compiler.FastValuePlan{Kind: compiler.FastValueName, Value: "nil"}, nil, true},
@@ -317,7 +317,7 @@ func Test_VM_Eval_Fast_Value_Edge_Branches(t *testing.T) {
 			Call: &compiler.FastCallPlan{Name: "say", NameIndex: 1, Line: 7},
 		},
 		Right: &compiler.FastValuePlan{Kind: compiler.FastValueString, Value: "hello"},
-	}, plush.NewContextWith(map[string]interface{}{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
+	}, plush.NewContextWith(map[string]any{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
 	require.ErrorContains(t, err, "line 7")
 	require.True(t, ok)
 
@@ -329,7 +329,7 @@ func Test_VM_Eval_Fast_Value_Edge_Branches(t *testing.T) {
 			Kind: compiler.FastValueCall,
 			Call: &compiler.FastCallPlan{Name: "say", NameIndex: 1, Line: 8},
 		},
-	}, plush.NewContextWith(map[string]interface{}{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
+	}, plush.NewContextWith(map[string]any{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
 	require.ErrorContains(t, err, "line 8")
 	require.True(t, ok)
 
@@ -350,7 +350,7 @@ func Test_VM_Eval_Fast_Value_Edge_Branches(t *testing.T) {
 			Call: &compiler.FastCallPlan{Name: "say", NameIndex: 1, Line: 11},
 		},
 		Right: &compiler.FastValuePlan{Kind: compiler.FastValueBool, BoolValue: true},
-	}, plush.NewContextWith(map[string]interface{}{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
+	}, plush.NewContextWith(map[string]any{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
 	require.ErrorContains(t, err, "line 11")
 	require.True(t, ok)
 
@@ -361,7 +361,7 @@ func Test_VM_Eval_Fast_Value_Edge_Branches(t *testing.T) {
 			Kind: compiler.FastValueCall,
 			Call: &compiler.FastCallPlan{Name: "say", NameIndex: 1, Line: 12},
 		},
-	}, plush.NewContextWith(map[string]interface{}{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
+	}, plush.NewContextWith(map[string]any{"say": func() string { return "hello" }}).WithBudget(plush.NewBudget(0)), bindings, nil, nil, nil, false)
 	require.ErrorContains(t, err, "line 12")
 	require.True(t, ok)
 
@@ -549,7 +549,7 @@ func Test_VM_Fast_Index_Value_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "seven", mapValue)
 
-	mapInterfaceValue, err := fastIndexValue(map[interface{}]string{8: "eight"}, 8)
+	mapInterfaceValue, err := fastIndexValue(map[any]string{8: "eight"}, 8)
 	require.NoError(t, err)
 	require.Equal(t, "eight", mapInterfaceValue)
 
@@ -597,7 +597,7 @@ func Test_VM_Fast_String_Index_Value_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 5, mapValue)
 
-	mapInterfaceValue, err := fastStringIndexValue(map[interface{}]string{"name": "Mido"}, "name")
+	mapInterfaceValue, err := fastStringIndexValue(map[any]string{"name": "Mido"}, "name")
 	require.NoError(t, err)
 	require.Equal(t, "Mido", mapInterfaceValue)
 
@@ -621,14 +621,14 @@ func Test_VM_Fast_String_Index_Value_Branches(t *testing.T) {
 func Test_VM_Fast_Direct_Map_Index_Helpers(t *testing.T) {
 	tests := []struct {
 		name     string
-		raw      interface{}
+		raw      any
 		kind     fastMapDirectKind
 		expected string
 	}{
 		{"string", map[string]string{"key": "<value>"}, fastMapDirectStringString, "&lt;value&gt;"},
 		{"int", map[string]int{"key": 12}, fastMapDirectStringInt, "12"},
 		{"uint32", map[string]uint32{"key": 13}, fastMapDirectStringUint32, "13"},
-		{"interface", map[string]interface{}{"key": template.HTML("<b>")}, fastMapDirectStringInterface, "<b>"},
+		{"interface", map[string]any{"key": template.HTML("<b>")}, fastMapDirectStringInterface, "<b>"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -677,12 +677,12 @@ func Test_VM_Fast_Direct_Map_Index_Helpers(t *testing.T) {
 	require.False(t, found)
 	require.False(t, value.IsValid())
 
-	value, found, handled = fastAccessDirectMapIndex(reflect.ValueOf(map[string]interface{}{}), &fastAccessChainStep{mapString: "missing", mapDirect: fastMapDirectStringInterface})
+	value, found, handled = fastAccessDirectMapIndex(reflect.ValueOf(map[string]any{}), &fastAccessChainStep{mapString: "missing", mapDirect: fastMapDirectStringInterface})
 	require.True(t, handled)
 	require.False(t, found)
 	require.False(t, value.IsValid())
 
-	value, found, handled = fastAccessDirectMapIndex(reflect.ValueOf(map[string]interface{}{"nil": nil}), &fastAccessChainStep{mapString: "nil", mapDirect: fastMapDirectStringInterface})
+	value, found, handled = fastAccessDirectMapIndex(reflect.ValueOf(map[string]any{"nil": nil}), &fastAccessChainStep{mapString: "nil", mapDirect: fastMapDirectStringInterface})
 	require.True(t, handled)
 	require.True(t, found)
 	require.True(t, value.IsValid())
@@ -731,7 +731,7 @@ func Test_VM_Fast_Direct_Map_Index_Helpers(t *testing.T) {
 	require.True(t, handled)
 	require.Empty(t, missingOut.String())
 
-	handled, err = writeFastDirectMapIndexOutput(&missingOut, nil, reflect.ValueOf(map[string]interface{}{}), &fastAccessChainStep{mapString: "missing", mapDirect: fastMapDirectStringInterface})
+	handled, err = writeFastDirectMapIndexOutput(&missingOut, nil, reflect.ValueOf(map[string]any{}), &fastAccessChainStep{mapString: "missing", mapDirect: fastMapDirectStringInterface})
 	require.NoError(t, err)
 	require.True(t, handled)
 	require.Empty(t, missingOut.String())
@@ -751,7 +751,7 @@ func Test_VM_Write_Fast_Reflect_And_Go_Values(t *testing.T) {
 	require.NoError(t, writeFastReflectValue(&out, ctx, reflect.ValueOf(vmFastOutputStringer("value"))))
 	require.Equal(t, "<b>&lt;str&gt;true341.5stringer:value", out.String())
 
-	var nilInterface interface{}
+	var nilInterface any
 	require.Nil(t, fastReflectInterface(reflect.ValueOf(&nilInterface).Elem()))
 	require.NoError(t, writeFastReflectValue(&out, ctx, reflect.ValueOf(&nilInterface).Elem()))
 
@@ -759,7 +759,7 @@ func Test_VM_Write_Fast_Reflect_And_Go_Values(t *testing.T) {
 	machine.writeGoValue(&out, vmHole{input: `"hole"`})
 	machine.writeGoValue(&out, vmFastValueInterface{value: "<iface>"})
 	machine.writeGoValue(&out, vmHTMLValue("<safe>"))
-	machine.writeGoValue(&out, []interface{}{"<x>", template.HTML("<y>")})
+	machine.writeGoValue(&out, []any{"<x>", template.HTML("<y>")})
 	machine.writeGoValue(&out, [2]int{1, 2})
 	require.Contains(t, out.String(), plush.PunchHoleMarkerName(0))
 	require.Contains(t, out.String(), "&lt;iface&gt;")
@@ -772,15 +772,15 @@ func Test_VM_Can_Write_Fast_Go_Value_Branches(t *testing.T) {
 	require.True(t, canWriteFastGoValue(nil))
 	require.True(t, canWriteFastGoValue(template.HTML("<b>")))
 	require.True(t, canWriteFastGoValue(vmFastValueInterface{value: "<iface>"}))
-	require.True(t, canWriteFastGoValue([]interface{}{"x", 1, template.HTML("<b>")}))
+	require.True(t, canWriteFastGoValue([]any{"x", 1, template.HTML("<b>")}))
 	require.True(t, canWriteFastGoValue([]string{"a", "b"}))
 	require.True(t, canWriteFastGoValue(&object.String{Value: "ok"}))
 	require.False(t, canWriteFastGoValue(&object.Builtin{}))
-	require.False(t, canWriteFastGoValue([]interface{}{&object.Builtin{}}))
+	require.False(t, canWriteFastGoValue([]any{&object.Builtin{}}))
 }
 
 func Test_VM_Write_Fast_Go_Value_Output_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"TIME_FORMAT": "2006"})
+	ctx := plush.NewContextWith(map[string]any{"TIME_FORMAT": "2006"})
 	when := time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)
 	var out strings.Builder
 
@@ -821,7 +821,7 @@ func Test_VM_Write_Fast_Go_Value_Output_Branches(t *testing.T) {
 	require.Contains(t, rendered, "stringer:value&lt;a&gt;bx&lt;y&gt;")
 
 	out.Reset()
-	require.False(t, writeFastGoValue(&out, ctx, []interface{}{"ok", &object.Builtin{}}))
+	require.False(t, writeFastGoValue(&out, ctx, []any{"ok", &object.Builtin{}}))
 	require.Equal(t, "ok", out.String())
 }
 
@@ -852,7 +852,7 @@ func Test_VM_Write_Fast_Object_Output_Branches(t *testing.T) {
 }
 
 func Test_VM_Write_Go_Value_Output_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"TIME_FORMAT": "2006-01-02"})
+	ctx := plush.NewContextWith(map[string]any{"TIME_FORMAT": "2006-01-02"})
 	machine := newRuntimeHelperTestVM(ctx)
 	when := time.Date(2025, 2, 3, 4, 5, 6, 0, time.UTC)
 	var out strings.Builder
@@ -881,7 +881,7 @@ func Test_VM_Write_Go_Value_Output_Branches(t *testing.T) {
 	machine.writeGoValue(&out, float32(1.25))
 	machine.writeGoValue(&out, vmFastOutputStringer("value"))
 	machine.writeGoValue(&out, []string{"<x>", "y"})
-	machine.writeGoValue(&out, []interface{}{template.HTML("<z>"), "<w>"})
+	machine.writeGoValue(&out, []any{template.HTML("<z>"), "<w>"})
 	machine.writeGoValue(&out, [2]uint8{1, 2})
 	machine.writeGoValue(&out, struct{ Name string }{Name: "ignored"})
 

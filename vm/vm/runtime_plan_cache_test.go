@@ -46,7 +46,7 @@ func Test_VM_Runtime_Plan_Cache_Is_Replaced_With_Recompiled_Bytecode(t *testing.
 	first, err := Compile(source)
 	require.NoError(t, err)
 	firstCache := fastRuntimePlanCacheFor(first.bytecode.FastRenderPlan)
-	firstOutput, err := first.Render(rootplush.NewContextWith(map[string]interface{}{
+	firstOutput, err := first.Render(rootplush.NewContextWith(map[string]any{
 		"record": record{Profile: profile{Name: "first"}},
 	}))
 	require.NoError(t, err)
@@ -59,7 +59,7 @@ func Test_VM_Runtime_Plan_Cache_Is_Replaced_With_Recompiled_Bytecode(t *testing.
 	second, err := Compile(source)
 	require.NoError(t, err)
 	secondCache := fastRuntimePlanCacheFor(second.bytecode.FastRenderPlan)
-	secondOutput, err := second.Render(rootplush.NewContextWith(map[string]interface{}{
+	secondOutput, err := second.Render(rootplush.NewContextWith(map[string]any{
 		"record": record{Profile: profile{Name: "second"}},
 	}))
 	require.NoError(t, err)

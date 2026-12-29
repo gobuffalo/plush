@@ -43,13 +43,13 @@ func (i *chainedLoopItems) GetItems() []string {
 }
 
 type chainedLoopDynamicContainer struct {
-	items interface{}
+	items any
 }
 
-func (c *chainedLoopDynamicContainer) GetItems() interface{} { return c.items }
+func (c *chainedLoopDynamicContainer) GetItems() any { return c.items }
 
 type chainedLoopDynamicFields struct {
-	Containers interface{}
+	Containers any
 }
 
 func Test_Parity_Loops_Chained_NonIterable(t *testing.T) {
@@ -58,25 +58,25 @@ func Test_Parity_Loops_Chained_NonIterable(t *testing.T) {
 
 	for _, tt := range []struct {
 		name, expression string
-		data             func(middle, leaf interface{}) map[string]interface{}
+		data             func(middle, leaf any) map[string]any
 	}{
-		{"methods", "container.GetItems().GetItems()", func(middle, leaf interface{}) map[string]interface{} {
+		{"methods", "container.GetItems().GetItems()", func(middle, leaf any) map[string]any {
 			if middle == nil {
 				middle = &chainedLoopDynamicContainer{items: leaf}
 			}
-			return map[string]interface{}{"container": &chainedLoopDynamicContainer{items: middle}}
+			return map[string]any{"container": &chainedLoopDynamicContainer{items: middle}}
 		}},
-		{"fields", "container.Containers.Containers", func(middle, leaf interface{}) map[string]interface{} {
+		{"fields", "container.Containers.Containers", func(middle, leaf any) map[string]any {
 			if middle == nil {
 				middle = &chainedLoopDynamicFields{Containers: leaf}
 			}
-			return map[string]interface{}{"container": &chainedLoopDynamicFields{Containers: middle}}
+			return map[string]any{"container": &chainedLoopDynamicFields{Containers: middle}}
 		}},
-		{"method then field", "container.GetItems().Containers", func(middle, leaf interface{}) map[string]interface{} {
+		{"method then field", "container.GetItems().Containers", func(middle, leaf any) map[string]any {
 			if middle == nil {
 				middle = &chainedLoopDynamicFields{Containers: leaf}
 			}
-			return map[string]interface{}{"container": &chainedLoopDynamicContainer{items: middle}}
+			return map[string]any{"container": &chainedLoopDynamicContainer{items: middle}}
 		}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -93,7 +93,7 @@ func Test_Parity_Loops_Chained_NonIterable(t *testing.T) {
 			// shapes, then recover. Cached accessors must not retain old values.
 			for _, tc := range []struct {
 				name         string
-				middle, leaf interface{}
+				middle, leaf any
 				wantError    bool
 			}{
 				{"warm valid chain", nil, []string{"first"}, false},
@@ -148,7 +148,7 @@ func Test_Concurrent_Compiled_Chained_Loop(t *testing.T) {
 				render := func(worker, iteration int) error {
 					marker := fmt.Sprintf("request-%d-%d", worker, iteration)
 					values := []string{marker + "-a", marker + "-b"}
-					var items interface{} = values
+					var items any = values
 					want := values[0] + ";" + values[1] + ";" + marker
 					switch iteration % 3 {
 					case 1:
@@ -157,11 +157,11 @@ func Test_Concurrent_Compiled_Chained_Loop(t *testing.T) {
 						items = []string(nil)
 						want = marker
 					}
-					var container interface{} = &chainedLoopDynamicContainer{items: &chainedLoopDynamicContainer{items: items}}
+					var container any = &chainedLoopDynamicContainer{items: &chainedLoopDynamicContainer{items: items}}
 					if expression == "container.Containers.Containers" {
 						container = &chainedLoopDynamicFields{Containers: &chainedLoopDynamicFields{Containers: items}}
 					}
-					ctx := rootplush.NewContextWith(map[string]interface{}{"container": container, "marker": marker})
+					ctx := rootplush.NewContextWith(map[string]any{"container": container, "marker": marker})
 					got, err := tmpl.Render(ctx)
 					if err != nil {
 						return err
@@ -197,7 +197,7 @@ func Test_Concurrent_Compiled_Chained_Loop(t *testing.T) {
 }
 
 func Test_Parity_Loops_Chained_Method_Calls(t *testing.T) {
-	factory := contextWith(map[string]interface{}{
+	factory := contextWith(map[string]any{
 		"container": &chainedLoopContainer{items: &chainedLoopItems{items: []string{"first", "second"}}},
 	})
 	for _, tt := range []struct {
@@ -246,7 +246,7 @@ func Test_Parity_Loops_Chained_Method_Calls_Empty(t *testing.T) {
 		{name: "nil slice", items: nil},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			factory := contextWith(map[string]interface{}{
+			factory := contextWith(map[string]any{
 				"container": &chainedLoopContainer{items: &chainedLoopItems{items: tt.items}},
 			})
 			input := `before|<%= for (item) in container.GetItems().GetItems() { %>unexpected:<%= item %>;<% } %>|<%= "after" %>`
@@ -257,7 +257,7 @@ func Test_Parity_Loops_Chained_Method_Calls_Empty(t *testing.T) {
 
 func Test_Parity_Loops_Chained_Method_Calls_FastPath(t *testing.T) {
 	input := `<%= for (item) in container.GetItems().GetItems() { %><%= item %>;<% } %>`
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"container": &chainedLoopContainer{items: &chainedLoopItems{items: []string{"first", "second"}}},
 	})()
 
@@ -274,7 +274,7 @@ func Test_Parity_Loops_Chained_Method_Calls_FastPath(t *testing.T) {
 
 func Test_Parity_Loops_Chained_Method_Calls_Bytecode(t *testing.T) {
 	input := `<%= for (item) in container.GetItems().GetItems() { %><%= item %>;<% } %><%= "after" %>`
-	factory := contextWith(map[string]interface{}{
+	factory := contextWith(map[string]any{
 		"container": &chainedLoopContainer{items: &chainedLoopItems{items: []string{"first", "second"}}},
 	})
 
@@ -308,7 +308,7 @@ func Test_Parity_Loops_Repeated_Field_Names(t *testing.T) {
 		{name: "nil slice", items: nil, expected: ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			factory := contextWith(map[string]interface{}{
+			factory := contextWith(map[string]any{
 				"b": &chainedLoopFields{Containers: &chainedLoopFieldItems{Containers: tt.items}},
 			})
 			interpreterOut, err := renderInterpreter(input, factory)

@@ -29,7 +29,7 @@ func (e *ErrUnknownIdentifier) Error() string {
 }
 
 var builderPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		return new(strings.Builder)
 	},
 }
@@ -55,7 +55,7 @@ func (c *compiler) compile() (string, error) {
 	defer builderPool.Put(bb)
 
 	for _, stmt := range c.program.Statements {
-		var res interface{}
+		var res any
 		var err error
 
 		switch node := stmt.(type) {
@@ -107,7 +107,7 @@ func (c *compiler) compile() (string, error) {
 	return content, nil
 }
 
-func (c *compiler) write(bb *strings.Builder, i interface{}) {
+func (c *compiler) write(bb *strings.Builder, i any) {
 	switch t := i.(type) {
 	case *ast.HoleStatement:
 		res, _ := c.evalHoleStatement(t)
@@ -148,7 +148,7 @@ func (c *compiler) write(bb *strings.Builder, i interface{}) {
 		for _, ii := range t {
 			c.write(bb, ii)
 		}
-	case []interface{}:
+	case []any:
 		for _, ii := range t {
 			c.write(bb, ii)
 		}
@@ -164,7 +164,7 @@ func (c *compiler) evalHoleStatement(node *ast.HoleStatement) (template.HTML, er
 	return template.HTML(res), nil
 }
 
-func (c *compiler) evalExpression(node ast.Expression) (interface{}, error) {
+func (c *compiler) evalExpression(node ast.Expression) (any, error) {
 	switch s := node.(type) {
 	case *ast.HTMLLiteral:
 		return template.HTML(s.Value), nil
@@ -208,7 +208,7 @@ func (c *compiler) evalExpression(node ast.Expression) (interface{}, error) {
 	return nil, fmt.Errorf("could not evaluate node %T", node)
 }
 
-func (c *compiler) evalAssignExpression(node *ast.AssignExpression) (interface{}, error) {
+func (c *compiler) evalAssignExpression(node *ast.AssignExpression) (any, error) {
 	if err := c.budget().SpendAssignment(); err != nil {
 		return nil, err
 	}
@@ -226,7 +226,7 @@ func (c *compiler) evalAssignExpression(node *ast.AssignExpression) (interface{}
 	return nil, nil
 }
 
-func (c *compiler) evalUserFunction(node *userFunction, args []ast.Expression) (interface{}, error) {
+func (c *compiler) evalUserFunction(node *userFunction, args []ast.Expression) (any, error) {
 	octx := c.ctx
 	defer func() { c.ctx = octx }()
 
@@ -244,13 +244,13 @@ func (c *compiler) evalUserFunction(node *userFunction, args []ast.Expression) (
 	return c.evalBlockStatement(node.Block)
 }
 
-func (c *compiler) evalFunctionLiteral(node *ast.FunctionLiteral) (interface{}, error) {
+func (c *compiler) evalFunctionLiteral(node *ast.FunctionLiteral) (any, error) {
 	params := node.Parameters
 	block := node.Block
 	return &userFunction{Parameters: params, Block: block}, nil
 }
 
-func (c *compiler) evalPrefixExpression(node *ast.PrefixExpression) (interface{}, error) {
+func (c *compiler) evalPrefixExpression(node *ast.PrefixExpression) (any, error) {
 	res, err := c.evalExpression(node.Right)
 	if err != nil {
 		if _, ok := err.(*ErrUnknownIdentifier); !ok {
@@ -262,7 +262,7 @@ func (c *compiler) evalPrefixExpression(node *ast.PrefixExpression) (interface{}
 	case "!":
 		return !c.isTruthy(res), nil
 	case "-":
-		var rV interface{}
+		var rV any
 		switch res := res.(type) {
 
 		case int64:
@@ -280,7 +280,7 @@ func (c *compiler) evalPrefixExpression(node *ast.PrefixExpression) (interface{}
 	return nil, fmt.Errorf("unknown operator %s", node.Operator)
 }
 
-func (c *compiler) evalIfExpression(node *ast.IfExpression) (interface{}, error) {
+func (c *compiler) evalIfExpression(node *ast.IfExpression) (any, error) {
 	if err := c.budget().SpendCondition(); err != nil {
 		return nil, err
 	}
@@ -304,8 +304,8 @@ func (c *compiler) evalIfExpression(node *ast.IfExpression) (interface{}, error)
 	return c.evalElseAndElseIfExpressions(node)
 }
 
-func (c *compiler) evalElseAndElseIfExpressions(node *ast.IfExpression) (interface{}, error) {
-	var r interface{}
+func (c *compiler) evalElseAndElseIfExpressions(node *ast.IfExpression) (any, error) {
+	var r any
 	for _, eiNode := range node.ElseIf {
 		eiCon, err := c.evalExpression(eiNode.Condition)
 		if err != nil {
@@ -326,7 +326,7 @@ func (c *compiler) evalElseAndElseIfExpressions(node *ast.IfExpression) (interfa
 	return r, nil
 }
 
-func (c *compiler) isTruthy(i interface{}) bool {
+func (c *compiler) isTruthy(i any) bool {
 	if i == nil {
 		return false
 	}
@@ -339,7 +339,7 @@ func (c *compiler) isTruthy(i interface{}) bool {
 	case template.HTML:
 		return t != ""
 	default:
-		if reflect.ValueOf(i).Kind() == reflect.Ptr && reflect.ValueOf(i).IsNil() {
+		if reflect.ValueOf(i).Kind() == reflect.Pointer && reflect.ValueOf(i).IsNil() {
 			return false
 		}
 
@@ -347,7 +347,7 @@ func (c *compiler) isTruthy(i interface{}) bool {
 	}
 }
 
-func (c *compiler) evalIndexExpression(node *ast.IndexExpression) (interface{}, error) {
+func (c *compiler) evalIndexExpression(node *ast.IndexExpression) (any, error) {
 	index, err := c.evalExpression(node.Index)
 	if err != nil {
 		return nil, err
@@ -358,7 +358,7 @@ func (c *compiler) evalIndexExpression(node *ast.IndexExpression) (interface{}, 
 		return nil, err
 	}
 
-	var value interface{}
+	var value any
 
 	if node.Value != nil {
 		value, err = c.evalExpression(node.Value)
@@ -372,7 +372,7 @@ func (c *compiler) evalIndexExpression(node *ast.IndexExpression) (interface{}, 
 	return c.evalAccessIndex(left, index, node)
 }
 
-func (c *compiler) evalUpdateIndex(left, index, value interface{}) error {
+func (c *compiler) evalUpdateIndex(left, index, value any) error {
 	var err error
 	rv := reflect.ValueOf(left)
 	switch rv.Kind() {
@@ -404,8 +404,8 @@ func (c *compiler) evalUpdateIndex(left, index, value interface{}) error {
 	return err
 }
 
-func (c *compiler) evalAccessIndex(left, index interface{}, node *ast.IndexExpression) (interface{}, error) {
-	var returnValue interface{}
+func (c *compiler) evalAccessIndex(left, index any, node *ast.IndexExpression) (any, error) {
+	var returnValue any
 	var err error
 	rv := reflect.ValueOf(left)
 	switch rv.Kind() {
@@ -450,8 +450,8 @@ func (c *compiler) evalAccessIndex(left, index interface{}, node *ast.IndexExpre
 	return returnValue, err
 }
 
-func (c *compiler) evalHashLiteral(node *ast.HashLiteral) (interface{}, error) {
-	m := map[string]interface{}{}
+func (c *compiler) evalHashLiteral(node *ast.HashLiteral) (any, error) {
+	m := map[string]any{}
 	for ke, ve := range node.Pairs {
 		v, err := c.evalExpression(ve)
 		if err != nil {
@@ -464,7 +464,7 @@ func (c *compiler) evalHashLiteral(node *ast.HashLiteral) (interface{}, error) {
 	return m, nil
 }
 
-func (c *compiler) evalLetStatement(node *ast.LetStatement) (interface{}, error) {
+func (c *compiler) evalLetStatement(node *ast.LetStatement) (any, error) {
 	if err := c.budget().SpendAssignment(); err != nil {
 		return nil, err
 	}
@@ -477,7 +477,7 @@ func (c *compiler) evalLetStatement(node *ast.LetStatement) (interface{}, error)
 	return nil, nil
 }
 
-func (c *compiler) evalIdentifier(node *ast.Identifier) (interface{}, error) {
+func (c *compiler) evalIdentifier(node *ast.Identifier) (any, error) {
 	if node.Callee != nil {
 		if err := c.budget().SpendObjectTraversal(1); err != nil {
 			return nil, err
@@ -492,7 +492,7 @@ func (c *compiler) evalIdentifier(node *ast.Identifier) (interface{}, error) {
 			return nil, nil
 		}
 
-		if rv.Kind() == reflect.Ptr {
+		if rv.Kind() == reflect.Pointer {
 			rv = rv.Elem()
 		}
 
@@ -501,7 +501,7 @@ func (c *compiler) evalIdentifier(node *ast.Identifier) (interface{}, error) {
 		}
 
 		f := rv.FieldByName(node.Value)
-		if f.Kind() == reflect.Ptr {
+		if f.Kind() == reflect.Pointer {
 			if f.IsNil() {
 				return nil, nil
 			}
@@ -538,7 +538,7 @@ func (c *compiler) evalIdentifier(node *ast.Identifier) (interface{}, error) {
 	}
 }
 
-func (c *compiler) evalInfixExpression(node *ast.InfixExpression) (interface{}, error) {
+func (c *compiler) evalInfixExpression(node *ast.InfixExpression) (any, error) {
 	lres, err := c.evalExpression(node.Left)
 	if err != nil &&
 		node.Operator != "==" && node.Operator != "!=" &&
@@ -603,7 +603,7 @@ func (c *compiler) evalInfixExpression(node *ast.InfixExpression) (interface{}, 
 	return nil, fmt.Errorf("unable to operate (%s) on %T and %T ", node.Operator, lres, rres)
 }
 
-func (c *compiler) arrayOperator(l, r interface{}, op string) (interface{}, error) {
+func (c *compiler) arrayOperator(l, r any, op string) (any, error) {
 	switch op {
 	case "+":
 		lv := reflect.ValueOf(l)
@@ -630,7 +630,7 @@ func (c *compiler) arrayOperator(l, r interface{}, op string) (interface{}, erro
 	}
 }
 
-func (c *compiler) nilsOperator(l interface{}, r interface{}, op string) (interface{}, error) {
+func (c *compiler) nilsOperator(l any, r any, op string) (any, error) {
 	switch op {
 	case "!=":
 		return l != r, nil
@@ -641,7 +641,7 @@ func (c *compiler) nilsOperator(l interface{}, r interface{}, op string) (interf
 	}
 }
 
-func (c *compiler) boolsOperator(l interface{}, r interface{}, op string) (interface{}, error) {
+func (c *compiler) boolsOperator(l any, r any, op string) (any, error) {
 	lt := c.isTruthy(l)
 	rt := c.isTruthy(r)
 
@@ -659,7 +659,7 @@ func (c *compiler) boolsOperator(l interface{}, r interface{}, op string) (inter
 	}
 }
 
-func (c *compiler) intsOperator(l int, r int, op string) (interface{}, error) {
+func (c *compiler) intsOperator(l int, r int, op string) (any, error) {
 	switch op {
 	case "+":
 		return l + r, nil
@@ -688,7 +688,7 @@ func (c *compiler) intsOperator(l int, r int, op string) (interface{}, error) {
 	return nil, fmt.Errorf("unknown operator for integer %s", op)
 }
 
-func (c *compiler) floatsOperator(l float64, r float64, op string) (interface{}, error) {
+func (c *compiler) floatsOperator(l float64, r float64, op string) (any, error) {
 	switch op {
 	case "+":
 		return l + r, nil
@@ -717,7 +717,7 @@ func (c *compiler) floatsOperator(l float64, r float64, op string) (interface{},
 	return nil, fmt.Errorf("unknown operator for float %s", op)
 }
 
-func (c *compiler) stringsOperator(node *ast.InfixExpression, l string, r interface{}) (interface{}, error) {
+func (c *compiler) stringsOperator(node *ast.InfixExpression, l string, r any) (any, error) {
 	rr := fmt.Sprint(r)
 	op := node.Operator
 
@@ -746,7 +746,7 @@ func (c *compiler) stringsOperator(node *ast.InfixExpression, l string, r interf
 	return nil, fmt.Errorf("unknown operator for string %s", op)
 }
 
-func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, error) {
+func (c *compiler) evalCallExpression(node *ast.CallExpression) (any, error) {
 	funcName := node.Function.String()
 	if i, ok := node.Function.(*ast.Identifier); ok {
 		funcName = i.Value
@@ -769,7 +769,7 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 		}
 
 		rv = rc.MethodByName(mname)
-		if !rv.IsValid() && rc.Type().Kind() != reflect.Ptr {
+		if !rv.IsValid() && rc.Type().Kind() != reflect.Pointer {
 			ptr := reflect.New(reflect.TypeOf(c))
 			ptr.Elem().Set(rc)
 			rv = ptr.MethodByName(mname)
@@ -801,7 +801,7 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 		rv = reflect.ValueOf(f)
 	}
 
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		rv = rv.Elem()
 	}
 
@@ -838,8 +838,8 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 		}
 
 		hc := func(arg reflect.Type) {
-			hhc := reflect.TypeOf((*hctx.HelperContext)(nil)).Elem()
-			if arg.ConvertibleTo(reflect.TypeOf(HelperContext{})) || arg.Implements(hhc) {
+			hhc := reflect.TypeFor[hctx.HelperContext]()
+			if arg.ConvertibleTo(reflect.TypeFor[HelperContext]()) || arg.Implements(hhc) {
 				hargs := HelperContext{
 					Context:  c.ctx,
 					compiler: c,
@@ -850,8 +850,8 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 				return
 			}
 
-			if arg.ConvertibleTo(reflect.TypeOf(map[string]interface{}{})) {
-				args = append(args, reflect.ValueOf(map[string]interface{}{}))
+			if arg.ConvertibleTo(reflect.TypeOf(map[string]any{})) {
+				args = append(args, reflect.ValueOf(map[string]any{}))
 				return
 			}
 
@@ -955,7 +955,7 @@ func (c *compiler) evalCallExpression(node *ast.CallExpression) (interface{}, er
 	return nil, nil
 }
 
-func reflectValueForCallArgument(value interface{}, expected reflect.Type) (reflect.Value, bool) {
+func reflectValueForCallArgument(value any, expected reflect.Type) (reflect.Value, bool) {
 	arg := reflect.ValueOf(value)
 	if !arg.IsValid() {
 		return reflect.New(expected).Elem(), true
@@ -966,7 +966,7 @@ func reflectValueForCallArgument(value interface{}, expected reflect.Type) (refl
 	if arg.Type().ConvertibleTo(expected) {
 		return arg.Convert(expected), true
 	}
-	if expected.Kind() == reflect.Ptr {
+	if expected.Kind() == reflect.Pointer {
 		elem := expected.Elem()
 		if arg.Type().AssignableTo(elem) {
 			ptr := reflect.New(elem)
@@ -982,7 +982,7 @@ func reflectValueForCallArgument(value interface{}, expected reflect.Type) (refl
 	return reflect.Value{}, false
 }
 
-func (c *compiler) evalForExpression(node *ast.ForExpression) (interface{}, error) {
+func (c *compiler) evalForExpression(node *ast.ForExpression) (any, error) {
 	octx := c.ctx
 	defer func() {
 		c.ctx = octx
@@ -995,15 +995,15 @@ func (c *compiler) evalForExpression(node *ast.ForExpression) (interface{}, erro
 	}
 
 	riter := reflect.ValueOf(iter)
-	if riter.Kind() == reflect.Ptr {
+	if riter.Kind() == reflect.Pointer {
 		riter = riter.Elem()
 	}
 
-	ret := []interface{}{}
+	ret := []any{}
 	switch riter.Kind() {
 	case reflect.Map:
 		keys := riter.MapKeys()
-		for i := 0; i < len(keys); i++ {
+		for i := range keys {
 			if err := c.budget().SpendLoop(); err != nil {
 				return nil, err
 			}
@@ -1111,8 +1111,8 @@ func (c *compiler) evalForExpression(node *ast.ForExpression) (interface{}, erro
 	return ret, nil
 }
 
-func (c *compiler) evalBlockStatement(node *ast.BlockStatement) (interface{}, error) {
-	res := []interface{}{}
+func (c *compiler) evalBlockStatement(node *ast.BlockStatement) (any, error) {
+	res := []any{}
 	for _, s := range node.Statements {
 		i, err := c.evalStatement(s)
 		if err != nil {
@@ -1125,7 +1125,7 @@ func (c *compiler) evalBlockStatement(node *ast.BlockStatement) (interface{}, er
 				res = append(res, i)
 			}
 		} else {
-			var resValue interface{}
+			var resValue any
 			switch obj := val.(type) {
 			case continueObject:
 				obj = continueObject{Value: append(res, obj.Value...)}
@@ -1146,7 +1146,7 @@ func (c *compiler) evalBlockStatement(node *ast.BlockStatement) (interface{}, er
 	return res, nil
 }
 
-func (c *compiler) evalStatement(node ast.Statement) (interface{}, error) {
+func (c *compiler) evalStatement(node ast.Statement) (any, error) {
 	c.curStmt = node
 
 	switch t := node.(type) {
@@ -1169,7 +1169,7 @@ func (c *compiler) evalStatement(node ast.Statement) (interface{}, error) {
 	return nil, fmt.Errorf("could not eval statement %T", node)
 }
 
-func (c *compiler) evalReturnStatement(node *ast.ReturnStatement) (interface{}, error) {
+func (c *compiler) evalReturnStatement(node *ast.ReturnStatement) (any, error) {
 	res, err := c.evalExpression(node.ReturnValue)
 	if err != nil {
 		return nil, err
@@ -1184,8 +1184,8 @@ func (c *compiler) evalReturnStatement(node *ast.ReturnStatement) (interface{}, 
 	return res, nil
 }
 
-func (c *compiler) evalArrayLiteral(node *ast.ArrayLiteral) (interface{}, error) {
-	res := []interface{}{}
+func (c *compiler) evalArrayLiteral(node *ast.ArrayLiteral) (any, error) {
+	res := []any{}
 
 	for _, e := range node.Elements {
 		i, err := c.evalExpression(e)
@@ -1199,7 +1199,7 @@ func (c *compiler) evalArrayLiteral(node *ast.ArrayLiteral) (interface{}, error)
 	return res, nil
 }
 
-func (c *compiler) evalIndexCallee(rv reflect.Value, node *ast.IndexExpression) (interface{}, error) {
+func (c *compiler) evalIndexCallee(rv reflect.Value, node *ast.IndexExpression) (any, error) {
 	octx := c.ctx
 	defer func() {
 		c.ctx = octx

@@ -46,7 +46,7 @@ func Test_VM_Runtime_Plan_Cache_Is_Replaced_With_Recompiled_Bytecode(t *testing.
 	first, err := Compile(source)
 	require.NoError(t, err)
 	firstCache := fastRuntimePlanCacheFor(first.bytecode.FastRenderPlan)
-	firstOutput, err := first.Render(rootplush.NewContextWith(map[string]interface{}{
+	firstOutput, err := first.Render(rootplush.NewContextWith(map[string]any{
 		"record": record{Profile: profile{Name: "first"}},
 	}))
 	require.NoError(t, err)
@@ -59,7 +59,7 @@ func Test_VM_Runtime_Plan_Cache_Is_Replaced_With_Recompiled_Bytecode(t *testing.
 	second, err := Compile(source)
 	require.NoError(t, err)
 	secondCache := fastRuntimePlanCacheFor(second.bytecode.FastRenderPlan)
-	secondOutput, err := second.Render(rootplush.NewContextWith(map[string]interface{}{
+	secondOutput, err := second.Render(rootplush.NewContextWith(map[string]any{
 		"record": record{Profile: profile{Name: "second"}},
 	}))
 	require.NoError(t, err)
@@ -76,17 +76,15 @@ func Test_VM_Runtime_Plan_Cache_Is_Replaced_With_Recompiled_Bytecode(t *testing.
 func Test_VM_Runtime_Plan_Cache_Concurrent_First_Writer_Wins(t *testing.T) {
 	cache := &fastRuntimePlanCache{}
 	valuePlan := &compiler.FastValuePlan{Kind: compiler.FastValuePath}
-	key := fastAccessChainPlanKey{plan: valuePlan, typ: reflect.TypeOf(map[string]string{})}
+	key := fastAccessChainPlanKey{plan: valuePlan, typ: reflect.TypeFor[map[string]string]()}
 
 	const workers = 64
 	results := make(chan *fastAccessChainPlan, workers)
 	var wg sync.WaitGroup
-	for index := 0; index < workers; index++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			results <- cache.storeAccessChainPlan(key, &fastAccessChainPlan{})
-		}()
+		})
 	}
 	wg.Wait()
 	close(results)
@@ -111,13 +109,11 @@ func Test_VM_Runtime_Plan_Cache_Concurrent_Preparation_Uses_One_Owner(t *testing
 	results := make(chan *fastRuntimePlanCache, workers)
 	start := make(chan struct{})
 	var wg sync.WaitGroup
-	for index := 0; index < workers; index++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			<-start
 			results <- fastRuntimePlanCacheFor(plan)
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()

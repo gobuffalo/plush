@@ -20,7 +20,7 @@ type fastRenderBindings struct {
 	ids          []int
 	inlineIDs    [8]int
 	localOK      []bool
-	localVals    []interface{}
+	localVals    []any
 }
 
 type fastRenderBindingPlan struct {
@@ -111,7 +111,7 @@ func (p *fastRenderBindingPlan) matches(names []string) bool {
 	return true
 }
 
-func (b fastRenderBindings) value(index int) (interface{}, bool) {
+func (b fastRenderBindings) value(index int) (any, bool) {
 	if index < 0 || index >= len(b.names) {
 		return nil, false
 	}
@@ -130,7 +130,7 @@ func (b fastRenderBindings) value(index int) (interface{}, bool) {
 	return fastContextValue(b.ctx, b.names[index])
 }
 
-func (b *fastRenderBindings) setLocal(index int, value interface{}) {
+func (b *fastRenderBindings) setLocal(index int, value any) {
 	if b == nil || index < 0 || index >= len(b.names) {
 		return
 	}
@@ -139,7 +139,7 @@ func (b *fastRenderBindings) setLocal(index int, value interface{}) {
 	b.localVals[index] = value
 }
 
-func (b *fastRenderBindings) setLocalAndContext(index int, value interface{}) {
+func (b *fastRenderBindings) setLocalAndContext(index int, value any) {
 	if b == nil || index < 0 || index >= len(b.names) {
 		return
 	}
@@ -152,7 +152,7 @@ func (b *fastRenderBindings) setLocalAndContext(index int, value interface{}) {
 			overlay.setLocalWithID(b.names[index], id, value)
 			return
 		}
-		if setter, ok := b.ctx.(interface{ SetID(int, interface{}) }); ok {
+		if setter, ok := b.ctx.(interface{ SetID(int, any) }); ok {
 			setter.SetID(id, value)
 			return
 		}
@@ -160,7 +160,7 @@ func (b *fastRenderBindings) setLocalAndContext(index int, value interface{}) {
 	b.ctx.Set(b.names[index], value)
 }
 
-func (b *fastRenderBindings) assignExistingLocalAndContext(index int, value interface{}) bool {
+func (b *fastRenderBindings) assignExistingLocalAndContext(index int, value any) bool {
 	if b == nil || index < 0 || index >= len(b.names) {
 		return false
 	}
@@ -169,7 +169,7 @@ func (b *fastRenderBindings) assignExistingLocalAndContext(index int, value inte
 		return true
 	}
 	if id, ok := b.bindingID(index); ok {
-		if updater, ok := b.ctx.(interface{ UpdateID(int, interface{}) bool }); ok && updater.UpdateID(id, value) {
+		if updater, ok := b.ctx.(interface{ UpdateID(int, any) bool }); ok && updater.UpdateID(id, value) {
 			b.setLocal(index, value)
 			return true
 		}
@@ -224,7 +224,7 @@ func (b *fastRenderBindings) ensureLocalCapacity() {
 		return
 	}
 	ok := make([]bool, len(b.names))
-	vals := make([]interface{}, len(b.names))
+	vals := make([]any, len(b.names))
 	copy(ok, b.localOK)
 	copy(vals, b.localVals)
 	b.localOK = ok
@@ -253,10 +253,10 @@ func fastRenderScopedBindings(ctx hctx.Context, bindings fastRenderBindings) (hc
 
 type fastPartialLocalStorage struct {
 	ok   [8]bool
-	vals [8]interface{}
+	vals [8]any
 }
 
-func fastContextValue(ctx hctx.Context, name string) (interface{}, bool) {
+func fastContextValue(ctx hctx.Context, name string) (any, bool) {
 	if ctx == nil {
 		return nil, false
 	}
@@ -318,8 +318,8 @@ func promoteFastWrappedLineError(err error) (error, bool) {
 			continue
 		}
 		message := detail
-		if strings.HasSuffix(outerMessage, causeMessage) {
-			message = strings.TrimSpace(strings.TrimSuffix(outerMessage, causeMessage) + detail)
+		if before, ok0 := strings.CutSuffix(outerMessage, causeMessage); ok0 {
+			message = strings.TrimSpace(before + detail)
 		}
 		return &fastPromotedLineError{line: line, message: message, cause: err}, true
 	}

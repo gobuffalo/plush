@@ -10,7 +10,7 @@ import (
 func Test_Len(t *testing.T) {
 	var nilSlicePtr *[]string
 	table := []struct {
-		in  interface{}
+		in  any
 		out int
 	}{
 		{"foo", 3},

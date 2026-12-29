@@ -75,7 +75,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "variable_interpolation",
 			input: `<p>Hello <%= name %></p><p><%= title %></p>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{"name": "Mido", "title": "Engineer"})
+				return rootplush.NewContextWith(map[string]any{"name": "Mido", "title": "Engineer"})
 			},
 			reuse: true,
 		},
@@ -83,7 +83,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "helper_heavy",
 			input: `<%= greet(name) %><%= greet(name) %><%= greet(name) %><%= greet(name) %><%= greet(name) %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"name": "Mido",
 					"greet": func(name string) string {
 						return "hi " + name
@@ -96,7 +96,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "name_lookup_heavy",
 			input: strings.Repeat(`<%= name %>|`, 40),
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{"name": "Mido"})
+				return rootplush.NewContextWith(map[string]any{"name": "Mido"})
 			},
 			reuse: true,
 		},
@@ -110,7 +110,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "regex_match",
 			input: `<%= name ~= "^Mi.*o$" %><%= name ~= "^Mi.*o$" %><%= name ~= "^Mi.*o$" %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{"name": "Mido"})
+				return rootplush.NewContextWith(map[string]any{"name": "Mido"})
 			},
 			reuse: true,
 		},
@@ -118,7 +118,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "mixed_numeric_operators",
 			input: `<%= i32 == 0 %>|<%= u32 == 0 %>|<%= u64one == 1.0 %>|<%= f32i == 3 %>|<%= f64i == i32v %>|<%= robot.Score == 3.0 %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"i32":    int32(0),
 					"i32v":   int32(3),
 					"u32":    uint32(0),
@@ -138,7 +138,7 @@ func benchmarkScenarios() []benchmarkScenario {
 				for i := range items {
 					items[i] = fmt.Sprintf("item-%d", i)
 				}
-				return rootplush.NewContextWith(map[string]interface{}{"items": items})
+				return rootplush.NewContextWith(map[string]any{"items": items})
 			},
 			reuse: true,
 		},
@@ -150,7 +150,7 @@ func benchmarkScenarios() []benchmarkScenario {
 				for i := range records {
 					records[i] = benchmarkRobot{Name: benchmarkName(fmt.Sprintf("record-%d", i))}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{"records": records})
+				return rootplush.NewContextWith(map[string]any{"records": records})
 			},
 			reuse: true,
 		},
@@ -165,7 +165,7 @@ func benchmarkScenarios() []benchmarkScenario {
 						Count: i + 1,
 					}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{"records": records})
+				return rootplush.NewContextWith(map[string]any{"records": records})
 			},
 			reuse: true,
 		},
@@ -173,7 +173,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "nested_flash_loop",
 			input: `<%= for (k, messages) in flash { %><%= for (msg) in messages { %><%= if (len(messages) && messages[0] != "skip") { %><%= k %>:<%= msg %>;<% } %><% } %><% } %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"flash": map[string][]string{
 						"notice": {"Hello", "Bye", "Ready"},
 					},
@@ -185,7 +185,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "nested_struct_property",
 			input: `<%= record.Category.Label %>:<%= record.Name %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"record": benchmarkRecord{
 						Name:     "Bender",
 						Category: benchmarkCategory{Label: "Robot"},
@@ -205,7 +205,7 @@ func benchmarkScenarios() []benchmarkScenario {
 						Category: benchmarkCategory{Label: "robot"},
 					}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{"records": records})
+				return rootplush.NewContextWith(map[string]any{"records": records})
 			},
 			reuse: true,
 		},
@@ -217,7 +217,7 @@ func benchmarkScenarios() []benchmarkScenario {
 				for i := range records {
 					records[i] = benchmarkRobot{Name: benchmarkName(fmt.Sprintf("record-%d", i))}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"prefix":  "record",
 					"records": records,
 					"label": func(name benchmarkName, prefix string) string {
@@ -235,7 +235,7 @@ func benchmarkScenarios() []benchmarkScenario {
 				for i := range records {
 					records[i] = benchmarkRecord{Name: fmt.Sprintf("record-%d", i)}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"prefix":  "record",
 					"records": records,
 					"label": func(name string, prefix string) string {
@@ -253,7 +253,7 @@ func benchmarkScenarios() []benchmarkScenario {
 				for i := range records {
 					records[i] = benchmarkRecord{Name: fmt.Sprintf("record-%d", i)}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"suffix":  "items",
 					"records": records,
 					"label": func(index int, suffix string) string {
@@ -274,7 +274,7 @@ func benchmarkScenarios() []benchmarkScenario {
 						Enabled: i%2 == 0,
 					}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{"records": records})
+				return rootplush.NewContextWith(map[string]any{"records": records})
 			},
 			reuse: true,
 		},
@@ -289,7 +289,7 @@ func benchmarkScenarios() []benchmarkScenario {
 						Score: uint32(i % 5),
 					}
 				}
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"min":     uint64(2),
 					"records": records,
 				})
@@ -300,7 +300,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "struct_chain_heavy",
 			input: `<%= robot.Name.Echo() %>|<%= robot.GetFriends()[0].Name.Echo() %>|<%= robot.GetFriends()[1].Name.Echo() %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"robot": benchmarkRobot{
 						Name: benchmarkName("bender"),
 						Friends: []benchmarkRobot{
@@ -316,7 +316,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "nested_access",
 			input: `<%= robots[0].Name %>|<%= robots[1].Name %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"robots": []benchmarkRobot{
 						{Name: benchmarkName("bender")},
 						{Name: benchmarkName("fry")},
@@ -329,7 +329,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "typed_map_access",
 			input: `<%= labels["status"] %>|<%= counts["active"] %>|<%= robots["bender"].Name %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"labels": map[string]string{"status": "ready"},
 					"counts": map[string]uint32{"active": 7},
 					"robots": map[string]benchmarkRobot{
@@ -343,7 +343,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "partial_heavy",
 			input: `<%= partial("row.plush") %><%= partial("row.plush") %><%= partial("row.plush") %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"name": "Mido",
 					"partialFeeder": func(string) (string, error) {
 						return `<span><%= name %></span>`, nil
@@ -356,7 +356,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "partial_data_map",
 			input: `<%= partial("row.plush", {name: first, title: robot.Name}) %><%= partial("row.plush", {name: second, title: "literal"}) %><%= partial("row.plush", {name: third, title: robot.Name}) %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"first":  "Mido",
 					"second": "Fry",
 					"third":  "Leela",
@@ -372,7 +372,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "partial_data_helper_map",
 			input: `<%= partial("row.plush", {label: label(record.Name, prefix)}) %><%= partial("row.plush", {label: label(record.Name, prefix)}) %><%= partial("row.plush", {label: label(record.Name, prefix)}) %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"record": benchmarkRecord{Name: "Bender"},
 					"prefix": "robot",
 					"label": func(name string, prefix string) string {
@@ -389,7 +389,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "partial_simple_access",
 			input: `<%= partial("row.plush") %><%= partial("row.plush") %><%= partial("row.plush") %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"robot":  benchmarkRobot{Name: benchmarkName("Bender")},
 					"labels": map[string]string{"status": "ready"},
 					"count":  uint32(1),
@@ -415,7 +415,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "optional_parentheses",
 			input: `<%= if enabled { %>yes<% } else if fallback { %>fallback<% } else { %>no<% } %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{"enabled": false, "fallback": true})
+				return rootplush.NewContextWith(map[string]any{"enabled": false, "fallback": true})
 			},
 			reuse: true,
 		},
@@ -423,7 +423,7 @@ func benchmarkScenarios() []benchmarkScenario {
 			name:  "conditional_simple_access",
 			input: `<%= if robot.Score > min { %><%= robot.Name %><% } else if fallback { %><%= labels["status"] %>:<%= count == 1 %><% } else { %>no<% } %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"robot":    benchmarkRobot{Name: benchmarkName("Bender"), Score: 0},
 					"min":      uint32(0),
 					"fallback": true,
@@ -441,7 +441,7 @@ func benchmarkScenarios() []benchmarkScenario {
 <ul><%= for (i, item) in items { %><li><%= i %>: <%= item.Name.Echo() %></li><% } %></ul>
 </article>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"title": "Robots",
 					"user":  benchmarkRobot{Name: benchmarkName("Mido")},
 					"items": []benchmarkRobot{
@@ -472,14 +472,14 @@ func benchmarkScenarios() []benchmarkScenario {
 <% } %>
 <% } %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"hidden": false,
 					"dataset": benchmarkDataset{Records: []benchmarkWorkspaceRecord{
 						{Name: "Bender", Score: 3, Friends: []benchmarkWorkspacePeer{{Name: "Fry"}, {Name: "Leela"}}},
 						{Name: "Zoidberg", Score: 0, Friends: []benchmarkWorkspacePeer{{Name: "Hermes"}, {Name: "stop"}, {Name: "Amy"}}},
 						{Name: "Nibbler", Score: 1, Friends: []benchmarkWorkspacePeer{{Name: "Mido"}}},
 					}},
-					"wrap": func(data map[string]interface{}, help rootplush.HelperContext) (template.HTML, error) {
+					"wrap": func(data map[string]any, help rootplush.HelperContext) (template.HTML, error) {
 						body, err := help.Block()
 						if err != nil {
 							return "", err
@@ -632,7 +632,7 @@ func BenchmarkVMTrustedPartialBytecodeCache(b *testing.B) {
 		b.Fatal(err)
 	}
 	newContext := func(trusted bool) hctx.Context {
-		ctx := rootplush.NewContextWith(map[string]interface{}{
+		ctx := rootplush.NewContextWith(map[string]any{
 			"records": records,
 			"partialFeeder": func(name string) (string, error) {
 				if name != partialName {
@@ -741,7 +741,7 @@ func BenchmarkRenderSourceBytecodeCache(b *testing.B) {
 			name:  "variable_snippet",
 			input: `<script>window.origin = "<%= originURL %>"; window.page = "<%= page %>";</script>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"originURL": "example.test",
 					"page":      "record",
 				})
@@ -752,7 +752,7 @@ func BenchmarkRenderSourceBytecodeCache(b *testing.B) {
 			name:  "helper_snippet",
 			input: `<%= assetTag("app.js") %><%= assetTag("app.css") %><%= assetTag(name + ".js") %>`,
 			ctx: func() hctx.Context {
-				return rootplush.NewContextWith(map[string]interface{}{
+				return rootplush.NewContextWith(map[string]any{
 					"name": "record",
 					"assetTag": func(name string) template.HTML {
 						return template.HTML(`<script src="/assets/` + name + `"></script>`)

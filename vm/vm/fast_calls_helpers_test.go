@@ -17,7 +17,7 @@ var fastValueHelperLookupBenchmarkSink FastValueHelperFunc
 
 func Benchmark_VM_Fast_Value_Helper_Lookup_Through_Partial_Context(b *testing.B) {
 	root := plush.NewContext()
-	helper := func(hctx.Context, FastArgs) (interface{}, error) { return nil, nil }
+	helper := func(hctx.Context, FastArgs) (any, error) { return nil, nil }
 	SetFastValueHelper(root, "helper", helper)
 	ctx := newPartialOverlayContext(newPartialOverlayContext(root))
 
@@ -39,20 +39,20 @@ func Benchmark_VM_Fast_Value_Helper_Lookup_Through_Partial_Context(b *testing.B)
 func Test_VM_Fast_Helper_Registry_Uses_Typed_Lookup_With_Value_Fallback(t *testing.T) {
 	registry := &fastHelperRegistry{helpers: map[string]FastHelperFunc{}}
 
-	typed := newLookupTestContext(map[string]interface{}{vmFastHelpersKey: registry})
+	typed := newLookupTestContext(map[string]any{vmFastHelpersKey: registry})
 	require.Same(t, registry, fastHelperRegistryForContext(typed, false))
 	require.Equal(t, 1, typed.lookup)
 	require.Zero(t, typed.has)
 	require.Zero(t, typed.value)
 
-	fallback := newVMFallbackContext(map[string]interface{}{vmFastHelpersKey: registry})
+	fallback := newVMFallbackContext(map[string]any{vmFastHelpersKey: registry})
 	require.Same(t, registry, fastHelperRegistryForContext(fallback, false))
 	require.Zero(t, fallback.has)
 	require.Equal(t, 1, fallback.value)
 }
 
 func Test_VM_Write_Fast_Direct_String_Call_Segment_Modes(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "<Mido>"})
+	ctx := plush.NewContextWith(map[string]any{"name": "<Mido>"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, ctx)
 	call := &compiler.FastCallPlan{
 		Name: "helper",
@@ -62,7 +62,7 @@ func Test_VM_Write_Fast_Direct_String_Call_Segment_Modes(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		raw      interface{}
+		raw      any
 		expected string
 	}{
 		{"string", func(value string) string { return value + "!" }, "&lt;Mido&gt;!"},
@@ -132,7 +132,7 @@ func Test_VM_Registered_Fast_Value_Helper_Direct_For_Fast_Render_Value_Calls(t *
 	require.NoError(t, err)
 	require.NotNil(t, tmpl.bytecode.FastRenderPlan)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"replace": func(s, oldValue, newValue string, count int, help plush.HelperContext) string {
 			return strings.Replace(s, oldValue, newValue, count)
 		},
@@ -140,7 +140,7 @@ func Test_VM_Registered_Fast_Value_Helper_Direct_For_Fast_Render_Value_Calls(t *
 			return strings.Split(value, sep)
 		},
 	})
-	SetFastValueHelper(ctx, "replace", func(ctx hctx.Context, args FastArgs) (interface{}, error) {
+	SetFastValueHelper(ctx, "replace", func(ctx hctx.Context, args FastArgs) (any, error) {
 		if args.Len() != 4 {
 			return nil, ErrFastUnsupported
 		}
@@ -162,7 +162,7 @@ func Test_VM_Registered_Fast_Value_Helper_Direct_For_Fast_Render_Value_Calls(t *
 		}
 		return strings.Replace(value, oldValue, newValue, int(count)), nil
 	})
-	SetFastValueHelper(ctx, "split_string", func(ctx hctx.Context, args FastArgs) (interface{}, error) {
+	SetFastValueHelper(ctx, "split_string", func(ctx hctx.Context, args FastArgs) (any, error) {
 		if args.Len() != 2 {
 			return nil, ErrFastUnsupported
 		}
@@ -193,7 +193,7 @@ func Test_VM_Registered_Fast_Value_Helper_Direct_For_Bytecode_Value_Calls(t *tes
 	type namedString string
 
 	ctx := plush.NewContext()
-	SetFastValueHelper(ctx, "decorate", func(ctx hctx.Context, args FastArgs) (interface{}, error) {
+	SetFastValueHelper(ctx, "decorate", func(ctx hctx.Context, args FastArgs) (any, error) {
 		value, ok := args.String(0)
 		if !ok || args.Len() != 1 {
 			return nil, ErrFastUnsupported
@@ -231,7 +231,7 @@ func Test_VM_Fast_Writer_Write_Go_Value_Edges(t *testing.T) {
 
 func Test_VM_Write_Fast_Call_Segment_Branches(t *testing.T) {
 	var out strings.Builder
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"registered": "raw",
 		"direct":     func(value string) string { return value + "!" },
 		"fallback":   func(value string) template.HTML { return template.HTML("<" + value + ">") },
@@ -294,7 +294,7 @@ func Test_VM_Write_Fast_Call_Segment_Branches(t *testing.T) {
 	err = writeFastCallSegment(&out, ctx, bindings, &compiler.FastCallPlan{Name: "missing", NameIndex: 99, Line: 6})
 	require.ErrorContains(t, err, `line 6: "missing": unknown identifier`)
 
-	budgetCtx := plush.NewContextWith(map[string]interface{}{
+	budgetCtx := plush.NewContextWith(map[string]any{
 		"direct": func(value string) string { return value },
 		"name":   "Mido",
 	}).WithBudget(plush.NewBudget(0))
@@ -339,7 +339,7 @@ func Test_VM_Write_Fast_Call_Segment_Branches(t *testing.T) {
 }
 
 func Test_VM_Eval_Fast_Call_Args_Into_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido", "count": 3})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido", "count": 3})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name", "count"}}, ctx)
 
 	args, err := evalFastCallArgsInto([]compiler.FastValuePlan{
@@ -367,7 +367,7 @@ func Test_VM_Eval_Fast_Call_Args_Into_Branches(t *testing.T) {
 		Kind: compiler.FastValueCall,
 		Call: &compiler.FastCallPlan{Name: "name", NameIndex: 0, Line: 6},
 		Line: 6,
-	}}, plush.NewContextWith(map[string]interface{}{"name": func() string { return "blocked" }}).WithBudget(plush.NewBudget(0)), bindings, nil)
+	}}, plush.NewContextWith(map[string]any{"name": func() string { return "blocked" }}).WithBudget(plush.NewBudget(0)), bindings, nil)
 	require.ErrorContains(t, err, "line 6")
 }
 
@@ -379,7 +379,7 @@ func Test_VM_Fast_Call_Args_Reset_And_String_Arg_Branches(t *testing.T) {
 	require.Nil(t, nilArgs.Objects())
 
 	args := &fastCallArgs{}
-	for i := 0; i < len(args.inline)+2; i++ {
+	for i := range len(args.inline) + 2 {
 		args.Append(i)
 	}
 	require.Equal(t, len(args.inline)+2, args.Len())
@@ -392,7 +392,7 @@ func Test_VM_Fast_Call_Args_Reset_And_String_Arg_Branches(t *testing.T) {
 	require.Empty(t, args.extra)
 	require.Nil(t, args.objects)
 
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido", "count": 3})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido", "count": 3})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name", "count"}}, ctx)
 	value, ok, err := evalFastCallStringArg(&compiler.FastValuePlan{Kind: compiler.FastValueName, NameIndex: 0, Value: "name", Line: 8}, ctx, bindings)
 	require.NoError(t, err)
@@ -411,7 +411,7 @@ func Test_VM_Fast_Call_Args_Reset_And_String_Arg_Branches(t *testing.T) {
 		Kind: compiler.FastValueCall,
 		Call: &compiler.FastCallPlan{Name: "name", NameIndex: 0, Line: 11},
 		Line: 11,
-	}, plush.NewContextWith(map[string]interface{}{"name": func() string { return "blocked" }}).WithBudget(plush.NewBudget(0)), bindings)
+	}, plush.NewContextWith(map[string]any{"name": func() string { return "blocked" }}).WithBudget(plush.NewBudget(0)), bindings)
 	require.ErrorContains(t, err, "line 11")
 }
 

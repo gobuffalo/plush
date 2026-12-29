@@ -22,7 +22,7 @@ func Test_Parity_Phase_13_Exact_Runtime_Errors(t *testing.T) {
 	tests := []struct {
 		name  string
 		input string
-		data  map[string]interface{}
+		data  map[string]any
 	}{
 		{name: "unknown identifier", input: `<%= missing %>`},
 		{name: "unknown function", input: `<%= missing() %>`},
@@ -31,19 +31,19 @@ func Test_Parity_Phase_13_Exact_Runtime_Errors(t *testing.T) {
 		{name: "call field as method", input: `<%= robot.Name() %>`, data: phase13Data()},
 		{name: "unknown chained method", input: `<%= robot.Name.Missing() %>`, data: phase13Data()},
 		{name: "unexported field", input: `<%= robot.hidden %>`, data: phase13Data()},
-		{name: "invalid helper argument", input: `<%= one("x") %>`, data: map[string]interface{}{
+		{name: "invalid helper argument", input: `<%= one("x") %>`, data: map[string]any{
 			"one": func(int) string { return "" },
 		}},
-		{name: "helper returned error", input: `<%= fail() %>`, data: map[string]interface{}{
+		{name: "helper returned error", input: `<%= fail() %>`, data: map[string]any{
 			"fail": func() (string, error) { return "", fmt.Errorf("helper boom") },
 		}},
-		{name: "map key type", input: `<%= lookup["bad"] %>`, data: map[string]interface{}{
+		{name: "map key type", input: `<%= lookup["bad"] %>`, data: map[string]any{
 			"lookup": map[int]string{1: "one"},
 		}},
-		{name: "slice index type", input: `<%= items["bad"] %>`, data: map[string]interface{}{
+		{name: "slice index type", input: `<%= items["bad"] %>`, data: map[string]any{
 			"items": []string{"a"},
 		}},
-		{name: "slice out of bounds", input: `<%= items[3] %>`, data: map[string]interface{}{
+		{name: "slice out of bounds", input: `<%= items[3] %>`, data: map[string]any{
 			"items": []string{"a"},
 		}},
 		{name: "invalid assignment", input: `<% missing = "x" %>`},
@@ -63,7 +63,7 @@ func Test_Parity_Phase_13_Line_Numbers(t *testing.T) {
 	tests := []struct {
 		name  string
 		input string
-		data  map[string]interface{}
+		data  map[string]any
 		line  string
 	}{
 		{
@@ -87,7 +87,7 @@ func Test_Parity_Phase_13_Line_Numbers(t *testing.T) {
 <%= for (n) in numbers { %>
 <%= n.Foo %>
 <% } %>`,
-			data: map[string]interface{}{"numbers": []int{1}},
+			data: map[string]any{"numbers": []int{1}},
 			line: "line 3:",
 		},
 		{
@@ -100,7 +100,7 @@ func Test_Parity_Phase_13_Line_Numbers(t *testing.T) {
 <%=  (n) in numbers { %>
 <%= n %>
 <% } %>`,
-			data: map[string]interface{}{"numbers": []int{1}},
+			data: map[string]any{"numbers": []int{1}},
 			line: "line 6:",
 		},
 	}
@@ -122,13 +122,13 @@ func Test_Parity_Phase_13_Parser_And_EOF_Syntax_Errors(t *testing.T) {
 	compareExactRenderError(t, "<%# first line\nsecond line", emptyContext)
 	compareExactRenderError(t, `<% let = %>`, emptyContext)
 	compareBothRenderError(t, `<%= if true %>bad<% } %>`, emptyContext)
-	compareBothRenderError(t, `<%= foo("unterminated) %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<%= foo("unterminated) %>`, contextWith(map[string]any{
 		"foo": func(string) string { return "" },
 	}))
 }
 
-func phase13Data() map[string]interface{} {
-	return map[string]interface{}{
+func phase13Data() map[string]any {
+	return map[string]any{
 		"robot": phase13Robot{
 			Name:    "bender",
 			Friends: []phase13Robot{{Name: "fry"}},

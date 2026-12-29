@@ -47,7 +47,7 @@ func (c *Context) New() hctx.Context {
 }
 
 // Set a value onto the context
-func (c *Context) Set(key string, value interface{}) {
+func (c *Context) Set(key string, value any) {
 	c.moot.Lock()
 	defer c.moot.Unlock()
 	c.data.Declare(key, value)
@@ -72,26 +72,26 @@ func (c *Context) InternIDs(keys []string, ids []int) {
 	}
 }
 
-func (c *Context) SetID(id int, value interface{}) {
+func (c *Context) SetID(id int, value any) {
 	c.moot.Lock()
 	defer c.moot.Unlock()
 	c.data.DeclareID(id, value)
 }
 
-func (c *Context) Update(key string, value interface{}) bool {
+func (c *Context) Update(key string, value any) bool {
 	c.moot.Lock()
 	defer c.moot.Unlock()
 	return c.data.Assign(key, value)
 }
 
-func (c *Context) UpdateID(id int, value interface{}) bool {
+func (c *Context) UpdateID(id int, value any) bool {
 	c.moot.Lock()
 	defer c.moot.Unlock()
 	return c.data.AssignID(id, value)
 }
 
 // Value from the context, or it's parent's context if one exists.
-func (c *Context) Value(key interface{}) interface{} {
+func (c *Context) Value(key any) any {
 	c.moot.RLock()
 	defer c.moot.RUnlock()
 
@@ -111,7 +111,7 @@ func (c *Context) Value(key interface{}) interface{} {
 	return c.Context.Value(key)
 }
 
-func (c *Context) Lookup(key string) (interface{}, bool) {
+func (c *Context) Lookup(key string) (any, bool) {
 	c.moot.RLock()
 	defer c.moot.RUnlock()
 	if value, ok := c.data.Resolve(key); ok {
@@ -123,7 +123,7 @@ func (c *Context) Lookup(key string) (interface{}, bool) {
 	return nil, false
 }
 
-func (c *Context) LookupID(id int) (interface{}, bool) {
+func (c *Context) LookupID(id int) (any, bool) {
 	c.moot.RLock()
 	defer c.moot.RUnlock()
 	if value, ok := c.data.ResolveID(id); ok {
@@ -151,7 +151,7 @@ func (c *Context) Has(key string) bool {
 	return false
 }
 
-func (c *Context) localDataSnapshot() map[string]interface{} {
+func (c *Context) localDataSnapshot() map[string]any {
 	if c == nil || c.data == nil {
 		return nil
 	}
@@ -167,7 +167,7 @@ func NewContext() *Context {
 
 // NewContextWith returns a fully formed context using the data
 // provided.
-func NewContextWith(data map[string]interface{}) *Context {
+func NewContextWith(data map[string]any) *Context {
 	c := &Context{
 		Context: context.Background(),
 		data:    newRootScopeFromMap(data),
@@ -181,7 +181,7 @@ func NewContextWith(data map[string]interface{}) *Context {
 // NewContextWith returns a fully formed context using the data
 // provided and setting the outer context with the passed
 // seccond argument.
-func NewContextWithOuter(data map[string]interface{}, out *Context) *Context {
+func NewContextWithOuter(data map[string]any, out *Context) *Context {
 	c := &Context{
 		Context: context.Background(),
 		data:    newScopeWithCapacity(out.data, len(data)),

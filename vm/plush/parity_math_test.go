@@ -106,7 +106,7 @@ func Test_Parity_Math_Division_By_Zero_Errors(t *testing.T) {
 }
 
 func Test_Parity_Math_Renders_Many_Numeric_Types(t *testing.T) {
-	compareRender(t, `<%= i32 %> <%= u32 %> <%= i8 %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= i32 %> <%= u32 %> <%= i8 %>`, contextWith(map[string]any{
 		"i32": int32(1),
 		"u32": uint32(2),
 		"i8":  int8(3),
@@ -116,33 +116,33 @@ func Test_Parity_Math_Renders_Many_Numeric_Types(t *testing.T) {
 func Test_Parity_Math_Unary_Minus_Identifier_With_Digits(t *testing.T) {
 	tests := []struct {
 		input    string
-		values   map[string]interface{}
+		values   map[string]any
 		expected string
 	}{
 		{
 			input: `<%= -my123greet %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet": float64(5.5),
 			},
 			expected: "-5.5",
 		},
 		{
 			input: `<%= -my123greet + 10 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet": float64(5.5),
 			},
 			expected: "4.5",
 		},
 		{
 			input: `<%= -my123greet - 10 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet": float64(5.5),
 			},
 			expected: "-15.5",
 		},
 		{
 			input: `<%= -my123greet + my123greet2 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet":  float64(5.5),
 				"my123greet2": int64(-10),
 			},
@@ -150,7 +150,7 @@ func Test_Parity_Math_Unary_Minus_Identifier_With_Digits(t *testing.T) {
 		},
 		{
 			input: `<%= -my123greet + my123greet2 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123greet":  int64(10),
 				"my123greet2": float64(5.5),
 			},
@@ -158,14 +158,14 @@ func Test_Parity_Math_Unary_Minus_Identifier_With_Digits(t *testing.T) {
 		},
 		{
 			input: `<%= -my123int %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123int": int(4),
 			},
 			expected: "-4",
 		},
 		{
 			input: `<%= -my123count + 1 %>`,
-			values: map[string]interface{}{
+			values: map[string]any{
 				"my123count": int64(6),
 			},
 			expected: "-5",
@@ -180,7 +180,7 @@ func Test_Parity_Math_Unary_Minus_Identifier_With_Digits(t *testing.T) {
 }
 
 func Test_Parity_Math_Safe_Mixed_Numeric_Comparisons(t *testing.T) {
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"i32":     int32(0),
 		"i32v":    int32(3),
 		"neg":     int32(-1),

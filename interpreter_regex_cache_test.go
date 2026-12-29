@@ -26,7 +26,7 @@ func Test_Interpreter_Regex_Cache_Follows_Cached_AST_Lifetime(t *testing.T) {
 	const filename = "interpreter-regex-cache.plush"
 	const firstSource = `<%= path ~= pattern %>`
 	const categoryPattern = `^/categories/[^/]+/?$`
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"path":    "/categories/books/",
 		"pattern": categoryPattern,
 	})

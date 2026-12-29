@@ -27,7 +27,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "identifier truthy",
 			input:    `<%= if name { %><%= name %><% } %>`,
 			expected: "mark",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"name": "mark",
 			}),
 		},
@@ -35,7 +35,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "bang identifier",
 			input:    `<%= if !name { %>empty<% } %>`,
 			expected: "empty",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"name": "",
 			}),
 		},
@@ -43,7 +43,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "equality",
 			input:    `<%= if name == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"name": "mark",
 			}),
 		},
@@ -51,7 +51,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "or expression",
 			input:    `<%= if name == "mark" || admin { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"name":  "ringo",
 				"admin": true,
 			}),
@@ -60,7 +60,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "grouped expression with or",
 			input:    `<%= if (name == "mark") || admin { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"name":  "ringo",
 				"admin": true,
 			}),
@@ -75,7 +75,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "else if expression",
 			input:    `<%= if false { %>no<% } else if name == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"name": "mark",
 			}),
 		},
@@ -83,7 +83,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "indexed struct field",
 			input:    `<%= if robots[0].Name == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"robots": []phase9Robot{{Name: "mark"}},
 			}),
 		},
@@ -91,7 +91,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "indexed array compare identifier",
 			input:    `<%= if robots[0] == mark { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"robots": []string{"mark"},
 				"mark":   "mark",
 			}),
@@ -100,7 +100,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "indexed map compare string",
 			input:    `<%= if robots["TESTING"] == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"robots": map[string]string{"TESTING": "mark"},
 			}),
 		},
@@ -120,7 +120,7 @@ func Test_Parity_Phase_9_Optional_If_Parentheses(t *testing.T) {
 			name:     "missing helper call uses else",
 			input:    `<%= if(optional(record.Limit)) { %>set<% } else { %>fallback<% } %>`,
 			expected: "fallback",
-			factory: contextWith(map[string]interface{}{
+			factory: contextWith(map[string]any{
 				"record": phase9Record{Limit: 5},
 			}),
 		},

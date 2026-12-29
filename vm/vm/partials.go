@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -50,7 +51,7 @@ func useInterpreterPartialHelper(ctx hctx.Context) func() {
 	}
 }
 
-func sameFunction(left, right interface{}) bool {
+func sameFunction(left, right any) bool {
 	lv := reflect.ValueOf(left)
 	rv := reflect.ValueOf(right)
 	if !lv.IsValid() || !rv.IsValid() || lv.Kind() != reflect.Func || rv.Kind() != reflect.Func {
@@ -59,7 +60,7 @@ func sameFunction(left, right interface{}) bool {
 	return lv.Pointer() == rv.Pointer()
 }
 
-func (vm *VM) tryWriteLiteralPartialNameCall(name string, raw interface{}, numArgs int) (bool, error) {
+func (vm *VM) tryWriteLiteralPartialNameCall(name string, raw any, numArgs int) (bool, error) {
 	if name != "partial" || numArgs != 1 || !sameFunction(raw, vmPartialHelper) {
 		return false, nil
 	}
@@ -107,7 +108,7 @@ type partialOverlayContext struct {
 type partialOverlayValue struct {
 	key   string
 	id    int
-	value interface{}
+	value any
 }
 
 func newPartialOverlayContext(parent hctx.Context) *partialOverlayContext {
@@ -224,7 +225,7 @@ func (c *partialOverlayContext) Err() error {
 	return c.parent.Err()
 }
 
-func (c *partialOverlayContext) Value(key interface{}) interface{} {
+func (c *partialOverlayContext) Value(key any) any {
 	if c == nil {
 		return nil
 	}
@@ -253,7 +254,7 @@ func (c *partialOverlayContext) Has(key string) bool {
 	return c.parent != nil && c.parent.Has(key)
 }
 
-func (c *partialOverlayContext) Lookup(key string) (interface{}, bool) {
+func (c *partialOverlayContext) Lookup(key string) (any, bool) {
 	if c == nil {
 		return nil, false
 	}
@@ -310,7 +311,7 @@ func (c *partialOverlayContext) InternIDs(keys []string, ids []int) {
 	}
 }
 
-func (c *partialOverlayContext) LookupID(id int) (interface{}, bool) {
+func (c *partialOverlayContext) LookupID(id int) (any, bool) {
 	if c == nil {
 		return nil, false
 	}
@@ -328,7 +329,7 @@ func (c *partialOverlayContext) LookupID(id int) (interface{}, bool) {
 	return nil, false
 }
 
-func (c *partialOverlayContext) SetID(id int, value interface{}) {
+func (c *partialOverlayContext) SetID(id int, value any) {
 	if c == nil || value == nil {
 		return
 	}
@@ -336,7 +337,7 @@ func (c *partialOverlayContext) SetID(id int, value interface{}) {
 	c.setLocalWithID(name, id, value)
 }
 
-func (c *partialOverlayContext) UpdateID(id int, value interface{}) bool {
+func (c *partialOverlayContext) UpdateID(id int, value any) bool {
 	if c == nil {
 		return false
 	}
@@ -352,7 +353,7 @@ func (c *partialOverlayContext) UpdateID(id int, value interface{}) bool {
 	return false
 }
 
-func (c *partialOverlayContext) Update(key string, value interface{}) bool {
+func (c *partialOverlayContext) Update(key string, value any) bool {
 	if c == nil {
 		return false
 	}
@@ -365,7 +366,7 @@ func (c *partialOverlayContext) Update(key string, value interface{}) bool {
 	return false
 }
 
-func (c *partialOverlayContext) Set(key string, value interface{}) {
+func (c *partialOverlayContext) Set(key string, value any) {
 	if c == nil || value == nil {
 		return
 	}
@@ -382,7 +383,7 @@ func (c *partialOverlayContext) Budget() *plush.Budget {
 	return nil
 }
 
-func (c *partialOverlayContext) localValue(key string) (interface{}, bool) {
+func (c *partialOverlayContext) localValue(key string) (any, bool) {
 	for i := 0; i < c.count; i++ {
 		if c.inline[i].key == key {
 			return c.inline[i].value, true
@@ -398,7 +399,7 @@ func (c *partialOverlayContext) localValue(key string) (interface{}, bool) {
 	return nil, false
 }
 
-func (c *partialOverlayContext) localValueID(id int) (interface{}, bool) {
+func (c *partialOverlayContext) localValueID(id int) (any, bool) {
 	for i := 0; i < c.count; i++ {
 		if c.inline[i].id == id {
 			return c.inline[i].value, true
@@ -412,7 +413,7 @@ func (c *partialOverlayContext) localValueID(id int) (interface{}, bool) {
 	return nil, false
 }
 
-func (c *partialOverlayContext) setLocalExisting(key string, value interface{}) bool {
+func (c *partialOverlayContext) setLocalExisting(key string, value any) bool {
 	for i := 0; i < c.count; i++ {
 		if c.inline[i].key == key {
 			c.inline[i].value = value
@@ -430,7 +431,7 @@ func (c *partialOverlayContext) setLocalExisting(key string, value interface{}) 
 	return false
 }
 
-func (c *partialOverlayContext) setLocalIDExisting(id int, value interface{}) bool {
+func (c *partialOverlayContext) setLocalIDExisting(id int, value any) bool {
 	for i := 0; i < c.count; i++ {
 		if c.inline[i].id == id {
 			c.inline[i].value = value
@@ -446,7 +447,7 @@ func (c *partialOverlayContext) setLocalIDExisting(id int, value interface{}) bo
 	return false
 }
 
-func (c *partialOverlayContext) setLocal(key string, value interface{}) {
+func (c *partialOverlayContext) setLocal(key string, value any) {
 	if c == nil {
 		return
 	}
@@ -457,7 +458,7 @@ func (c *partialOverlayContext) setLocal(key string, value interface{}) {
 	c.setLocalWithID(key, id, value)
 }
 
-func (c *partialOverlayContext) setLocalWithID(key string, id int, value interface{}) {
+func (c *partialOverlayContext) setLocalWithID(key string, id int, value any) {
 	if key != "" && c.setLocalExisting(key, value) {
 		c.setLocalIDExisting(id, value)
 		return
@@ -703,24 +704,14 @@ func fastPartialDataCanDirect(plan *fastPartialDataBindingPlan) bool {
 	if plan == nil {
 		return false
 	}
-	for _, key := range plan.keys {
-		if fastPartialSpecialBindingName(key) {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(plan.keys, fastPartialSpecialBindingName)
 }
 
 func fastPartialRenderPlanCanDirect(plan *compiler.FastRenderPlan) bool {
 	if plan == nil {
 		return false
 	}
-	for _, name := range plan.Bindings {
-		if fastPartialSpecialBindingName(name) {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(plan.Bindings, fastPartialSpecialBindingName)
 }
 
 func fastPartialSpecialBindingName(name string) bool {
@@ -742,7 +733,7 @@ func evalFastPartialDataLocalValues(plan *fastPartialDataBindingPlan, ctx hctx.C
 	return nil
 }
 
-func evalFastPartialDataPairValue(pair *fastPartialDataBindingPair, ctx hctx.Context, bindings fastRenderBindings) (interface{}, error) {
+func evalFastPartialDataPairValue(pair *fastPartialDataBindingPair, ctx hctx.Context, bindings fastRenderBindings) (any, error) {
 	if pair == nil {
 		return nil, nil
 	}
@@ -790,7 +781,7 @@ func prepareFastPartialLocalStorage(bindings *fastRenderBindings, storage *fastP
 		return
 	}
 	bindings.localOK = make([]bool, len(bindings.names))
-	bindings.localVals = make([]interface{}, len(bindings.names))
+	bindings.localVals = make([]any, len(bindings.names))
 }
 
 func fastPartialTemplateFilename(ctx hctx.Context, name string) (string, error) {
@@ -902,7 +893,7 @@ func renderFastNoDataPartialInto(out *strings.Builder, name string, ctx hctx.Con
 // WriteSourcePartial renders caller-provided Plush source as a named partial
 // directly into the active VM output. The partial inherits the current render
 // context; an optional data map adds values scoped to this partial render.
-func (w FastWriter) WriteSourcePartial(name, source string, data ...map[string]interface{}) error {
+func (w FastWriter) WriteSourcePartial(name, source string, data ...map[string]any) error {
 	if w.out == nil || w.ctx == nil {
 		return ErrFastUnsupported
 	}
@@ -912,7 +903,7 @@ func (w FastWriter) WriteSourcePartial(name, source string, data ...map[string]i
 	if len(data) > 1 {
 		return fmt.Errorf("WriteSourcePartial accepts at most one data map")
 	}
-	var locals map[string]interface{}
+	var locals map[string]any
 	if len(data) == 1 {
 		locals = data[0]
 	}
@@ -922,7 +913,7 @@ func (w FastWriter) WriteSourcePartial(name, source string, data ...map[string]i
 // RenderSourcePartial renders caller-provided Plush source as a named partial
 // value. It is the compatibility form for nested expressions where no active
 // FastWriter is available; direct output helpers should prefer WriteSourcePartial.
-func RenderSourcePartial(ctx hctx.Context, name, source string, data ...map[string]interface{}) (template.HTML, error) {
+func RenderSourcePartial(ctx hctx.Context, name, source string, data ...map[string]any) (template.HTML, error) {
 	if ctx == nil {
 		return "", ErrFastUnsupported
 	}
@@ -932,7 +923,7 @@ func RenderSourcePartial(ctx hctx.Context, name, source string, data ...map[stri
 	if len(data) > 1 {
 		return "", fmt.Errorf("RenderSourcePartial accepts at most one data map")
 	}
-	var locals map[string]interface{}
+	var locals map[string]any
 	if len(data) == 1 {
 		locals = data[0]
 	}
@@ -943,7 +934,7 @@ func RenderSourcePartial(ctx hctx.Context, name, source string, data ...map[stri
 	return template.HTML(out.String()), nil
 }
 
-func renderFastSourcePartialInto(out *strings.Builder, name, source string, data map[string]interface{}, ctx hctx.Context, line int) error {
+func renderFastSourcePartialInto(out *strings.Builder, name, source string, data map[string]any, ctx hctx.Context, line int) error {
 	if out == nil || ctx == nil {
 		return ErrFastUnsupported
 	}
@@ -1072,7 +1063,7 @@ func rememberFastSourcePartialPlan(links *partialBytecodeLinkCache, key sourcePa
 	})
 }
 
-func renderFastSourcePartialPlanInto(out *strings.Builder, plan *sourcePartialPlan, data map[string]interface{}, ctx hctx.Context, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (bool, error) {
+func renderFastSourcePartialPlanInto(out *strings.Builder, plan *sourcePartialPlan, data map[string]any, ctx hctx.Context, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (bool, error) {
 	if out == nil || plan == nil || plan.link == nil || !directPartialBytecodeLinkCanRender(plan.link.bytecode) {
 		return false, nil
 	}
@@ -1096,7 +1087,7 @@ func renderFastSourcePartialPlanInto(out *strings.Builder, plan *sourcePartialPl
 	return ok, err
 }
 
-func attachFastSourcePartialDataLocals(bindings *fastRenderBindings, data map[string]interface{}, storage *fastPartialLocalStorage) {
+func attachFastSourcePartialDataLocals(bindings *fastRenderBindings, data map[string]any, storage *fastPartialLocalStorage) {
 	if bindings == nil || len(data) == 0 || len(bindings.names) == 0 {
 		return
 	}
@@ -1637,7 +1628,7 @@ func setupPartialNesting(ctx hctx.Context, name string) {
 	ctx.Set(meta.TemplateExtensionKey, strings.TrimPrefix(extNm, "."))
 }
 
-func vmPartialHelper(name string, data map[string]interface{}, help plush.HelperContext) (template.HTML, error) {
+func vmPartialHelper(name string, data map[string]any, help plush.HelperContext) (template.HTML, error) {
 	if plush.InterpreterPartialRenderEnabled(help.Context) {
 		return plush.PartialHelper(name, data, help)
 	}
@@ -1710,7 +1701,7 @@ func vmPartialHelper(name string, data map[string]interface{}, help plush.Helper
 		}
 		part := cachedOut.String()
 		if layout, ok := data["layout"].(string); ok {
-			return vmPartialHelper(layout, map[string]interface{}{"yield": template.HTML(part)}, help)
+			return vmPartialHelper(layout, map[string]any{"yield": template.HTML(part)}, help)
 		}
 		return template.HTML(part), nil
 	}
@@ -1734,7 +1725,7 @@ func vmPartialHelper(name string, data map[string]interface{}, help plush.Helper
 	}
 
 	if layout, ok := data["layout"].(string); ok {
-		return vmPartialHelper(layout, map[string]interface{}{"yield": template.HTML(part)}, help)
+		return vmPartialHelper(layout, map[string]any{"yield": template.HTML(part)}, help)
 	}
 
 	return template.HTML(part), nil

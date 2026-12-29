@@ -11,7 +11,7 @@ type parityPointerArgSection struct {
 }
 
 func Test_Parity_Functions_Helper_Call(t *testing.T) {
-	compareRender(t, `<%= greet(name) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= greet(name) %>`, contextWith(map[string]any{
 		"name": "mark",
 		"greet": func(name string) string {
 			return "hello " + name
@@ -20,7 +20,7 @@ func Test_Parity_Functions_Helper_Call(t *testing.T) {
 }
 
 func Test_Parity_Functions_Helper_Call_With_Value_For_Pointer_Arg(t *testing.T) {
-	compareRender(t, `<%= render_section(section) %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= render_section(section) %>`, contextWith(map[string]any{
 		"section": parityPointerArgSection{Name: "hero"},
 		"render_section": func(section *parityPointerArgSection) string {
 			return section.Name
@@ -37,7 +37,7 @@ func Test_Parity_Functions_Unknown_Function_Errors(t *testing.T) {
 }
 
 func Test_Parity_Functions_Helper_Error_Return(t *testing.T) {
-	compareBothRenderError(t, `<p><%= fail() %></p>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<p><%= fail() %></p>`, contextWith(map[string]any{
 		"fail": func() (string, error) {
 			return "hi", errors.New("oops")
 		},
@@ -45,7 +45,7 @@ func Test_Parity_Functions_Helper_Error_Return(t *testing.T) {
 }
 
 func Test_Parity_Functions_Nil_Arg(t *testing.T) {
-	compareRender(t, `<%= lookup(nil, "k") %><%= lookup(one, "k") %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= lookup(nil, "k") %><%= lookup(one, "k") %>`, contextWith(map[string]any{
 		"one": map[string]string{
 			"k": "test",
 		},
@@ -59,7 +59,7 @@ func Test_Parity_Functions_Nil_Arg(t *testing.T) {
 }
 
 func Test_Parity_Functions_Undefined_Arg_Errors(t *testing.T) {
-	compareBothRenderError(t, `<%= foo(bar) %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<%= foo(bar) %>`, contextWith(map[string]any{
 		"foo": func(string) {},
 	}))
 }
@@ -102,7 +102,7 @@ let print = fn(obj) {
 }
 %>You are: <%= print(data) %>.`
 
-	cases := []map[string]interface{}{
+	cases := []map[string]any{
 		{"data": paritySecretData{Secret: true, String: "your royal highness"}},
 		{"data": paritySecretData{Secret: true, GiveHint: true, String: "your royal highness"}},
 		{"data": paritySecretData{Secret: false, String: "your royal highness"}},
@@ -114,24 +114,24 @@ let print = fn(obj) {
 }
 
 func Test_Parity_Functions_Method_Call_On_Callee(t *testing.T) {
-	compareRender(t, `<p><%= g.Greet("mark") %></p>`, contextWith(map[string]interface{}{
+	compareRender(t, `<p><%= g.Greet("mark") %></p>`, contextWith(map[string]any{
 		"g": parityGreeter{},
 	}))
 }
 
 func Test_Parity_Functions_Optional_Map_Arg(t *testing.T) {
-	compareRender(t, `<%= foo() %>|<%= bar({a: "A"}) %>`, contextWith(map[string]interface{}{
-		"foo": func(opts map[string]interface{}) string {
+	compareRender(t, `<%= foo() %>|<%= bar({a: "A"}) %>`, contextWith(map[string]any{
+		"foo": func(opts map[string]any) string {
 			return "foo"
 		},
-		"bar": func(opts map[string]interface{}) string {
+		"bar": func(opts map[string]any) string {
 			return opts["a"].(string)
 		},
 	}))
 }
 
 func Test_Parity_Functions_Dash_In_Helper(t *testing.T) {
-	compareRender(t, `<%= my-helper() %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= my-helper() %>`, contextWith(map[string]any{
 		"my-helper": func() string {
 			return "hello"
 		},
@@ -154,7 +154,7 @@ func Test_Parity_Functions_Recursion(t *testing.T) {
 }
 
 func Test_Parity_Functions_Backtick_String(t *testing.T) {
-	compareRender(t, "<%= raw(`CREATE VIEW x AS SELECT \"name\" FROM things`) %>", contextWith(map[string]interface{}{
+	compareRender(t, "<%= raw(`CREATE VIEW x AS SELECT \"name\" FROM things`) %>", contextWith(map[string]any{
 		"raw": func(value string) template.HTML {
 			return template.HTML(value)
 		},

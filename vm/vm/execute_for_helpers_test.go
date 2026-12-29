@@ -17,11 +17,11 @@ type vmForRecord struct {
 }
 
 type vmForIterator struct {
-	values []interface{}
+	values []any
 	index  int
 }
 
-func (i *vmForIterator) Next() interface{} {
+func (i *vmForIterator) Next() any {
 	if i.index >= len(i.values) {
 		return nil
 	}
@@ -73,7 +73,7 @@ func Test_VM_Execute_For_Iterable_Branches(t *testing.T) {
 	tests := []struct {
 		name     string
 		iterable object.Object
-		expected []interface{}
+		expected []any
 	}{
 		{
 			name:     "nil iterable",
@@ -83,37 +83,37 @@ func Test_VM_Execute_For_Iterable_Branches(t *testing.T) {
 		{
 			name:     "string slice",
 			iterable: &object.Native{Value: []string{"a", "b"}},
-			expected: []interface{}{"a", "b"},
+			expected: []any{"a", "b"},
 		},
 		{
 			name:     "interface slice",
-			iterable: &object.Native{Value: []interface{}{"x", 2}},
-			expected: []interface{}{"x", 2},
+			iterable: &object.Native{Value: []any{"x", 2}},
+			expected: []any{"x", 2},
 		},
 		{
 			name:     "object slice",
 			iterable: &object.Native{Value: []object.Object{&object.String{Value: "obj"}, &object.Integer{Value: 4}}},
-			expected: []interface{}{"obj", 4},
+			expected: []any{"obj", 4},
 		},
 		{
 			name:     "reflect slice",
 			iterable: &object.Native{Value: []int{5, 6}},
-			expected: []interface{}{5, 6},
+			expected: []any{5, 6},
 		},
 		{
 			name:     "pointer to slice",
 			iterable: &object.Native{Value: &[]string{"ptr"}},
-			expected: []interface{}{"ptr"},
+			expected: []any{"ptr"},
 		},
 		{
 			name:     "array",
 			iterable: &object.Native{Value: [2]string{"aa", "bb"}},
-			expected: []interface{}{"aa", "bb"},
+			expected: []any{"aa", "bb"},
 		},
 		{
 			name:     "iterator",
-			iterable: &object.Native{Value: &vmForIterator{values: []interface{}{"next", 7}}},
-			expected: []interface{}{"next", 7},
+			iterable: &object.Native{Value: &vmForIterator{values: []any{"next", 7}}},
+			expected: []any{"next", 7},
 		},
 	}
 
@@ -250,13 +250,13 @@ func Test_VM_Execute_For_Raw_Local_Property_Error_And_Iterator_Branches(t *testi
 	), 2)
 
 	machine := newExecuteForTestVM(&object.String{Value: "Name"})
-	result, err := machine.executeFor(&object.Native{Value: []interface{}{vmForRecord{Name: "<fry>"}}}, rawNameBlock, "i", "record")
+	result, err := machine.executeFor(&object.Native{Value: []any{vmForRecord{Name: "<fry>"}}}, rawNameBlock, "i", "record")
 	require.NoError(t, err)
 	array := result.(*object.Array)
 	require.Len(t, array.Elements, 1)
 	require.Equal(t, template.HTML("&lt;fry&gt;"), object.ToGo(array.Elements[0]))
 
-	result, err = machine.executeFor(&object.Native{Value: &vmForIterator{values: []interface{}{vmForRecord{Name: "<zoidberg>"}}}}, rawNameBlock, "i", "record")
+	result, err = machine.executeFor(&object.Native{Value: &vmForIterator{values: []any{vmForRecord{Name: "<zoidberg>"}}}}, rawNameBlock, "i", "record")
 	require.NoError(t, err)
 	array = result.(*object.Array)
 	require.Len(t, array.Elements, 1)

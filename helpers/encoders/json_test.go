@@ -18,7 +18,7 @@ func Test_To_JSON(t *testing.T) {
 	f := func() {}
 
 	table := []struct {
-		in  interface{}
+		in  any
 		out string
 		err bool
 	}{

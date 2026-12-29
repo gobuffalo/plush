@@ -191,7 +191,7 @@ func renderFastLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderB
 			}
 		}
 		return true, nil
-	case []interface{}:
+	case []any:
 		for i, value := range iter {
 			stop, err := renderFastLoopIterationOrControl(out, ctx, bindings, loop, i, value)
 			if err != nil {
@@ -218,7 +218,7 @@ func renderFastLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderB
 	}
 
 	rv := reflect.ValueOf(iter)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return true, nil
 		}
@@ -268,7 +268,7 @@ func renderFastLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderB
 	}
 }
 
-func fastLoopIterableValue(loop *compiler.FastLoopPlan, ctx hctx.Context, bindings fastRenderBindings) (interface{}, bool, error) {
+func fastLoopIterableValue(loop *compiler.FastLoopPlan, ctx hctx.Context, bindings fastRenderBindings) (any, bool, error) {
 	if loop == nil {
 		return nil, false, nil
 	}
@@ -279,7 +279,7 @@ func fastLoopIterableValue(loop *compiler.FastLoopPlan, ctx hctx.Context, bindin
 	return value, ok, nil
 }
 
-func renderFastLoopIterationOrControl(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value interface{}) (bool, error) {
+func renderFastLoopIterationOrControl(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value any) (bool, error) {
 	err := renderFastLoopIteration(out, ctx, bindings, loop, key, value)
 	switch err {
 	case nil:
@@ -295,7 +295,7 @@ func renderFastLoopIterationOrControl(out *strings.Builder, ctx hctx.Context, bi
 	}
 }
 
-func renderFastLoopIteration(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value interface{}) error {
+func renderFastLoopIteration(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value any) error {
 	if err := spendFastLoop(ctx, loop.Line); err != nil {
 		return err
 	}
@@ -303,7 +303,7 @@ func renderFastLoopIteration(out *strings.Builder, ctx hctx.Context, bindings fa
 	return renderFastLoopParts(out, ctx, bindings, loop, loop.Parts, key, value)
 }
 
-func renderFastLoopParts(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, parts []compiler.FastLoopPart, key, value interface{}) error {
+func renderFastLoopParts(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, parts []compiler.FastLoopPart, key, value any) error {
 	currentKey := key
 	currentValue := value
 	for i := range parts {
@@ -403,7 +403,7 @@ func renderFastLoopParts(out *strings.Builder, ctx hctx.Context, bindings fastRe
 	return nil
 }
 
-func assignFastLoopIteratorPartValue(ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, part *compiler.FastLoopPart, key, value *interface{}) (bool, error) {
+func assignFastLoopIteratorPartValue(ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, part *compiler.FastLoopPart, key, value *any) (bool, error) {
 	if loop == nil || part == nil || part.AssignTarget == nil || part.AssignTarget.Kind != compiler.FastAssignTargetName {
 		return false, nil
 	}
@@ -429,7 +429,7 @@ func assignFastLoopIteratorPartValue(ctx hctx.Context, bindings fastRenderBindin
 	return true, nil
 }
 
-func assignFastLoopPartValue(ctx hctx.Context, bindings *fastRenderBindings, part *compiler.FastLoopPart, key, loopValue interface{}) error {
+func assignFastLoopPartValue(ctx hctx.Context, bindings *fastRenderBindings, part *compiler.FastLoopPart, key, loopValue any) error {
 	if part == nil {
 		return nil
 	}
@@ -439,7 +439,7 @@ func assignFastLoopPartValue(ctx hctx.Context, bindings *fastRenderBindings, par
 	return assignFastLoopIndexValue(ctx, bindings, part.AssignTarget, &part.ValuePlan, part.Line, key, loopValue)
 }
 
-func assignFastLoopValue(ctx hctx.Context, bindings *fastRenderBindings, name string, nameIndex int, valuePlan *compiler.FastValuePlan, line int, key, loopValue interface{}) error {
+func assignFastLoopValue(ctx hctx.Context, bindings *fastRenderBindings, name string, nameIndex int, valuePlan *compiler.FastValuePlan, line int, key, loopValue any) error {
 	if bindings == nil {
 		return fastLineError(line, fmt.Errorf("%q: unknown identifier", name))
 	}
@@ -462,7 +462,7 @@ func assignFastLoopValue(ctx hctx.Context, bindings *fastRenderBindings, name st
 	return nil
 }
 
-func assignFastLoopIndexValue(ctx hctx.Context, bindings *fastRenderBindings, target *compiler.FastAssignTarget, valuePlan *compiler.FastValuePlan, line int, key, loopValue interface{}) error {
+func assignFastLoopIndexValue(ctx hctx.Context, bindings *fastRenderBindings, target *compiler.FastAssignTarget, valuePlan *compiler.FastValuePlan, line int, key, loopValue any) error {
 	if bindings == nil || target == nil || target.Kind != compiler.FastAssignTargetIndex {
 		return fastLineError(line, fmt.Errorf("unsupported assignment target"))
 	}
@@ -496,7 +496,7 @@ func assignFastLoopIndexValue(ctx hctx.Context, bindings *fastRenderBindings, ta
 	return nil
 }
 
-func renderFastLoopPartialPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, partial *compiler.FastPartialPlan, key, value interface{}) error {
+func renderFastLoopPartialPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, partial *compiler.FastPartialPlan, key, value any) error {
 	if partial == nil {
 		return nil
 	}
@@ -515,7 +515,7 @@ func renderFastLoopPartialPart(out *strings.Builder, ctx hctx.Context, bindings 
 	return renderFastPartialSegment(out, scopedCtx, scopedBindings, partial)
 }
 
-func renderFastLoopConditional(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, conditional *compiler.FastLoopConditionalPlan, key, value interface{}) error {
+func renderFastLoopConditional(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, conditional *compiler.FastLoopConditionalPlan, key, value any) error {
 	if conditional == nil {
 		return nil
 	}
@@ -544,7 +544,7 @@ func renderFastLoopConditional(out *strings.Builder, ctx hctx.Context, bindings 
 	return nil
 }
 
-func renderFastScopedLoopParts(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, parts []compiler.FastLoopPart, plan compiler.FastBindingSyncPlan, key, value interface{}) error {
+func renderFastScopedLoopParts(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, parts []compiler.FastLoopPart, plan compiler.FastBindingSyncPlan, key, value any) error {
 	outerBindings := bindings
 	branchCtx, branchBindings, bindingUndo, scope := fastRenderLoopPartScopeForLet(ctx, bindings, parts, plan)
 	defer scope.release()
@@ -555,7 +555,7 @@ func renderFastScopedLoopParts(out *strings.Builder, ctx hctx.Context, bindings 
 	return err
 }
 
-func renderFastLoopConditionalSilently(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, conditional *compiler.FastLoopConditionalPlan, key, value interface{}) error {
+func renderFastLoopConditionalSilently(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, conditional *compiler.FastLoopConditionalPlan, key, value any) error {
 	if conditional == nil {
 		return nil
 	}
@@ -713,7 +713,7 @@ func cloneFastLoopSyncNames(names map[string]struct{}) map[string]struct{} {
 	return clone
 }
 
-func fastLoopBindingsWithCurrentLocals(bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value interface{}) (fastRenderBindings, fastBindingUndo) {
+func fastLoopBindingsWithCurrentLocals(bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value any) (fastRenderBindings, fastBindingUndo) {
 	var undo fastBindingUndo
 	if loop == nil || len(bindings.names) == 0 {
 		return bindings, undo
@@ -728,7 +728,7 @@ func fastLoopBindingsWithCurrentLocals(bindings fastRenderBindings, loop *compil
 	return scoped, undo
 }
 
-func setFastTemporaryLocal(bindings *fastRenderBindings, undo *fastBindingUndo, name string, value interface{}) {
+func setFastTemporaryLocal(bindings *fastRenderBindings, undo *fastBindingUndo, name string, value any) {
 	if bindings == nil {
 		return
 	}
@@ -742,7 +742,7 @@ func setFastTemporaryLocal(bindings *fastRenderBindings, undo *fastBindingUndo, 
 	bindings.setLocal(index, value)
 }
 
-func renderFastNestedLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, parent, nested *compiler.FastLoopPlan, key, value interface{}) (bool, error) {
+func renderFastNestedLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, parent, nested *compiler.FastLoopPlan, key, value any) (bool, error) {
 	nestedBindings, bindingUndo := fastLoopBindingsWithCurrentLocals(bindings, parent, key, value)
 	defer bindingUndo.restore(&nestedBindings)
 	handled, err := renderFastLoop(out, ctx, nestedBindings, nested)
@@ -757,7 +757,7 @@ func fastRenderBindingsWithLocalCopy(bindings fastRenderBindings) fastRenderBind
 		return bindings
 	}
 	localOK := make([]bool, len(bindings.localOK))
-	localVals := make([]interface{}, len(bindings.localVals))
+	localVals := make([]any, len(bindings.localVals))
 	copy(localOK, bindings.localOK)
 	copy(localVals, bindings.localVals)
 	bindings.localOK = localOK
@@ -878,7 +878,7 @@ func fastRenderLoopPartScopeForLet(ctx hctx.Context, bindings fastRenderBindings
 	return childCtx, scopedBindings, undo, scope
 }
 
-func (b *fastRenderBindings) setLocalByName(name string, value interface{}) bool {
+func (b *fastRenderBindings) setLocalByName(name string, value any) bool {
 	if b == nil || !fastLoopBindingName(name) {
 		return false
 	}
@@ -903,7 +903,7 @@ func fastLoopBindingName(name string) bool {
 	return name != "" && name != "_"
 }
 
-func writeFastLoopCallPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, call *compiler.FastCallPlan, loopKey, loopValue interface{}) error {
+func writeFastLoopCallPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, call *compiler.FastCallPlan, loopKey, loopValue any) error {
 	if call == nil {
 		return nil
 	}
@@ -947,7 +947,7 @@ func writeFastLoopCallPart(out *strings.Builder, ctx hctx.Context, bindings fast
 	return nil
 }
 
-func evalFastLoopCallArgsInto(plans []compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue interface{}, args *fastCallArgs) (*fastCallArgs, error) {
+func evalFastLoopCallArgsInto(plans []compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey, loopValue any, args *fastCallArgs) (*fastCallArgs, error) {
 	if len(plans) == 0 {
 		return nil, nil
 	}

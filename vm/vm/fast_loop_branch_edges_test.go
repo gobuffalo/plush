@@ -12,7 +12,7 @@ import (
 )
 
 func Test_VM_Render_Fast_Conditional_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"flag": false})
+	ctx := plush.NewContextWith(map[string]any{"flag": false})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"flag"}}, ctx)
 	var out strings.Builder
 
@@ -46,7 +46,7 @@ func Test_VM_Render_Fast_Conditional_Branches(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Conditional_Error_And_Empty_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"user": struct{}{}})
+	ctx := plush.NewContextWith(map[string]any{"user": struct{}{}})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"user"}}, ctx)
 	conditional := &compiler.FastConditionalPlan{
 		Branches: []compiler.FastConditionalBranch{{
@@ -79,8 +79,8 @@ func Test_VM_Render_Fast_Conditional_Error_And_Empty_Branches(t *testing.T) {
 }
 
 func Test_VM_Render_Fast_Loop_Error_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
-		"items": []interface{}{"a"},
+	ctx := plush.NewContextWith(map[string]any{
+		"items": []any{"a"},
 		"objs":  &object.Array{Elements: []object.Object{&object.String{Value: "<obj>"}}},
 	})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"items", "objs"}}, ctx)
@@ -191,7 +191,7 @@ func Test_VM_Eval_Fast_Loop_Call_Args_Empty_And_Missing(t *testing.T) {
 }
 
 func Test_VM_Write_Fast_Loop_Call_Part_Error_And_Fast_Helper_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"label": func(value string) string { return "slow:" + value },
 	})
 	SetFastHelper(ctx, "label", func(w FastWriter, args FastArgs) error {
@@ -230,7 +230,7 @@ func Test_VM_Write_Fast_Loop_Call_Part_Error_And_Fast_Helper_Branches(t *testing
 	err = writeFastLoopCallPart(&strings.Builder{}, ctx, bindings, nil, badArg, 0, "item")
 	require.ErrorContains(t, err, `line 8`)
 
-	slowCtx := plush.NewContextWith(map[string]interface{}{
+	slowCtx := plush.NewContextWith(map[string]any{
 		"label": func(value string) string { return value },
 	})
 	slowBindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"label"}}, slowCtx)

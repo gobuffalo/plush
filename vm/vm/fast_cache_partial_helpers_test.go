@@ -23,16 +23,16 @@ func Test_VM_Clone_Fast_Top_Level_Access_Cache_Branches(t *testing.T) {
 	fieldPlan := &fastFieldChainPlan{}
 	chainPlan := &fastAccessChainPlan{}
 	head := &fastTopLevelAccessCacheEntry{
-		typ:        reflect.TypeOf(""),
+		typ:        reflect.TypeFor[string](),
 		kind:       fastTopLevelAccessMethodCall,
 		method:     methodPlan,
 		fieldChain: fieldPlan,
 		chain:      chainPlan,
 		next: &fastTopLevelAccessCacheEntry{
-			typ:  reflect.TypeOf(1),
+			typ:  reflect.TypeFor[int](),
 			kind: fastTopLevelAccessFieldChain,
 			next: &fastTopLevelAccessCacheEntry{
-				typ:  reflect.TypeOf(uint32(1)),
+				typ:  reflect.TypeFor[uint32](),
 				kind: fastTopLevelAccessChain,
 			},
 		},
@@ -49,28 +49,28 @@ func Test_VM_Clone_Fast_Top_Level_Access_Cache_Branches(t *testing.T) {
 
 	require.NotNil(t, clone.next)
 	require.NotSame(t, head.next, clone.next)
-	require.Equal(t, reflect.TypeOf(1), clone.next.typ)
+	require.Equal(t, reflect.TypeFor[int](), clone.next.typ)
 	require.Nil(t, clone.next.next)
 }
 
 func Test_VM_Fast_Top_Level_Access_Cache_Entry_For_Branches(t *testing.T) {
 	value := &compiler.FastValuePlan{Kind: compiler.FastValueName, Value: "name"}
 
-	entry := fastTopLevelAccessCacheEntryFor(nil, value, reflect.TypeOf(""))
+	entry := fastTopLevelAccessCacheEntryFor(nil, value, reflect.TypeFor[string]())
 	require.NotNil(t, entry)
-	require.Equal(t, reflect.TypeOf(""), entry.typ)
+	require.Equal(t, reflect.TypeFor[string](), entry.typ)
 	require.Equal(t, fastTopLevelAccessUnsupported, entry.kind)
 
 	var slot object.InlineCacheSlot
-	cachedString := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeOf(""))
+	cachedString := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeFor[string]())
 	require.NotNil(t, cachedString)
-	require.Equal(t, reflect.TypeOf(""), cachedString.typ)
+	require.Equal(t, reflect.TypeFor[string](), cachedString.typ)
 
-	cachedInt := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeOf(1))
+	cachedInt := fastTopLevelAccessCacheEntryFor(&slot, value, reflect.TypeFor[int]())
 	require.NotNil(t, cachedInt)
-	require.Equal(t, reflect.TypeOf(1), cachedInt.typ)
+	require.Equal(t, reflect.TypeFor[int](), cachedInt.typ)
 	require.NotNil(t, cachedInt.next)
-	require.Equal(t, reflect.TypeOf(""), cachedInt.next.typ)
+	require.Equal(t, reflect.TypeFor[string](), cachedInt.next.typ)
 }
 
 func Test_VM_Partial_Bytecode_Link_Cache_Edges(t *testing.T) {
@@ -104,7 +104,7 @@ func Test_VM_Partial_Bytecode_Link_Cache_Edges(t *testing.T) {
 
 	_, ok = cache.partialFeeder(nil)
 	require.False(t, ok)
-	metaIDs, ok := cache.partialMetaIDs(newVMFallbackContext(map[string]interface{}{}))
+	metaIDs, ok := cache.partialMetaIDs(newVMFallbackContext(map[string]any{}))
 	require.False(t, ok)
 	require.Equal(t, partialMetaIDs{}, metaIDs)
 
@@ -131,7 +131,7 @@ func Test_VM_Fast_Partial_Metadata_Helpers(t *testing.T) {
 	require.False(t, ok)
 
 	cache := newPartialBytecodeLinkCache()
-	_, ok = cache.partialMetaIDs(newIDLookupTestContext(map[string]interface{}{}))
+	_, ok = cache.partialMetaIDs(newIDLookupTestContext(map[string]any{}))
 	require.False(t, ok)
 
 	metaCtx := borrowPartialOverlayContext(plush.NewContext())
@@ -147,7 +147,7 @@ func Test_VM_Fast_Partial_Metadata_Helpers(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "row.plush", filename)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		meta.TemplateBaseFileNameKey: "index",
 		meta.TemplateExtensionKey:    "plush",
 		meta.TemplateFileKey:         "templates/index.plush",
@@ -166,9 +166,9 @@ func Test_VM_Fast_Partial_Metadata_Helpers(t *testing.T) {
 	_, err = fastPartialTemplateFilename(ctx, "row.plush")
 	require.ErrorContains(t, err, "expected fileKey to be a string")
 
-	require.True(t, partialNeedsJSEscape(plush.NewContextWith(map[string]interface{}{"contentType": "application/javascript"}), "row.plush"))
-	require.False(t, partialNeedsJSEscape(plush.NewContextWith(map[string]interface{}{"contentType": "application/javascript"}), "row.js"))
-	require.False(t, partialNeedsJSEscape(plush.NewContextWith(map[string]interface{}{"contentType": "text/html"}), "row.plush"))
+	require.True(t, partialNeedsJSEscape(plush.NewContextWith(map[string]any{"contentType": "application/javascript"}), "row.plush"))
+	require.False(t, partialNeedsJSEscape(plush.NewContextWith(map[string]any{"contentType": "application/javascript"}), "row.js"))
+	require.False(t, partialNeedsJSEscape(plush.NewContextWith(map[string]any{"contentType": "text/html"}), "row.plush"))
 	require.False(t, partialNeedsJSEscape(nil, "row.plush"))
 
 	partialCtx := borrowPartialOverlayContext(plush.NewContext())
@@ -230,11 +230,11 @@ func Test_VM_Partial_Helper_Install_And_Function_Identity_Branches(t *testing.T)
 	require.False(t, sameFunction("partial", plush.PartialHelper))
 	require.False(t, sameFunction(plush.PartialHelper, "partial"))
 
-	ctx := newLookupTestContext(map[string]interface{}{})
+	ctx := newLookupTestContext(map[string]any{})
 	require.Nil(t, installVMPartialHelper(ctx))
 
 	plushCtx := plush.NewContext()
-	plushCtx.Set("partial", func(string, interface{}, plush.HelperContext) (template.HTML, error) {
+	plushCtx.Set("partial", func(string, any, plush.HelperContext) (template.HTML, error) {
 		return template.HTML("custom"), nil
 	})
 	require.Nil(t, installVMPartialHelper(plushCtx))
@@ -251,7 +251,7 @@ func Test_VM_Partial_Overlay_Update_ID_Branches(t *testing.T) {
 	require.False(t, (*partialOverlayContext)(nil).UpdateID(1, "x"))
 	require.False(t, (*partialOverlayContext)(nil).UpdateID(1, nil))
 
-	parent := newIDLookupTestContext(map[string]interface{}{"parent": "old"})
+	parent := newIDLookupTestContext(map[string]any{"parent": "old"})
 	parentID := parent.InternID("parent")
 	local := borrowPartialOverlayContext(parent)
 	defer releasePartialOverlayContext(local)
@@ -276,7 +276,7 @@ func Test_VM_Partial_Overlay_Update_ID_Branches(t *testing.T) {
 }
 
 func Test_VM_Partial_Overlay_InternID_Caches_Name_ID(t *testing.T) {
-	parent := newIDLookupTestContext(map[string]interface{}{})
+	parent := newIDLookupTestContext(map[string]any{})
 	local := borrowPartialOverlayContext(parent)
 	defer releasePartialOverlayContext(local)
 
@@ -291,7 +291,7 @@ func Test_VM_Partial_Overlay_InternID_Caches_Name_ID(t *testing.T) {
 }
 
 func Test_VM_Partial_Overlay_Inline_Name_ID_Does_Not_Allocate_Maps(t *testing.T) {
-	parent := newIDLookupTestContext(map[string]interface{}{})
+	parent := newIDLookupTestContext(map[string]any{})
 	local := newPartialOverlayContext(parent)
 
 	allocs := testing.AllocsPerRun(1000, func() {
@@ -313,7 +313,7 @@ func Test_VM_Partial_Overlay_Inline_Name_ID_Does_Not_Allocate_Maps(t *testing.T)
 }
 
 func Test_VM_Partial_Overlay_Overflow_Uses_Shared_Entries(t *testing.T) {
-	parent := newIDLookupTestContext(map[string]interface{}{})
+	parent := newIDLookupTestContext(map[string]any{})
 	local := newPartialOverlayContext(parent)
 	ids := make([]int, 12)
 
@@ -353,7 +353,7 @@ func Test_VM_Partial_Overlay_Render_Assigns_Missing_Map_Value_To_Existing_Local(
 		Fields map[string]string
 	}
 
-	parent := plush.NewContextWith(map[string]interface{}{
+	parent := plush.NewContextWith(map[string]any{
 		"record": record{Fields: map[string]string{}},
 	})
 	ctx := borrowPartialOverlayContext(parent)
@@ -370,7 +370,7 @@ func Test_VM_Partial_Overlay_Render_Nested_Output_Branches_Update_Outer_Binding(
 	}
 
 	entries := []entry{{ID: "first"}, {ID: "second"}}
-	parent := plush.NewContextWith(map[string]interface{}{
+	parent := plush.NewContextWith(map[string]any{
 		"input":   map[string]string{"target_id": "second"},
 		"entries": entries,
 		"count": func(values []entry) int {
@@ -402,7 +402,7 @@ func Test_VM_Partial_Overlay_Render_Guarded_Collection_Loop_Reads_Value_Property
 		Assets []asset
 	}
 
-	parent := plush.NewContextWith(map[string]interface{}{
+	parent := plush.NewContextWith(map[string]any{
 		"record": record{Assets: []asset{
 			{URL: "/first.png", Alt: "First"},
 			{URL: "/second.png", Alt: "Second"},
@@ -445,7 +445,7 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 	nilOverlay.Set("x", "y")
 	require.Nil(t, nilOverlay.Budget())
 
-	childParent := newLookupTestContext(map[string]interface{}{"fallback": "F"})
+	childParent := newLookupTestContext(map[string]any{"fallback": "F"})
 	fallbackChild, fallbackRelease := partialHelperChildContext(childParent)
 	require.Nil(t, fallbackRelease)
 	require.NotSame(t, childParent, fallbackChild)
@@ -476,12 +476,12 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "second", value)
 
-	noBudgetParent := newLookupTestContext(map[string]interface{}{"parent": "P"})
+	noBudgetParent := newLookupTestContext(map[string]any{"parent": "P"})
 	noBudgetOverlay := borrowPartialOverlayContext(noBudgetParent)
 	defer releasePartialOverlayContext(noBudgetOverlay)
 	require.Nil(t, noBudgetOverlay.Budget())
 
-	parent := plush.NewContextWith(map[string]interface{}{"parent": "P"})
+	parent := plush.NewContextWith(map[string]any{"parent": "P"})
 	budget := plush.NewBudget(10)
 	parent.WithBudget(budget)
 	overlay := borrowPartialOverlayContext(parent)
@@ -536,7 +536,7 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 
 	extra := borrowPartialOverlayContext(nil)
 	defer releasePartialOverlayContext(extra)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		extra.Set(string(rune('a'+i)), i)
 	}
 	value, ok = extra.Lookup("j")
@@ -572,7 +572,7 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 	defer releasePartialOverlayContext(childOverlay)
 	require.True(t, childOverlay.stableBindingIDs())
 
-	binderParent := &vmBindingIDContext{idLookupTestContext: newIDLookupTestContext(map[string]interface{}{})}
+	binderParent := &vmBindingIDContext{idLookupTestContext: newIDLookupTestContext(map[string]any{})}
 	binderOverlay := borrowPartialOverlayContext(binderParent)
 	defer releasePartialOverlayContext(binderOverlay)
 	binderIDs := make([]int, 2)
@@ -582,7 +582,7 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 	_, ok = binderOverlay.nameForID(binderIDs[0])
 	require.True(t, ok)
 
-	fallbackParent := newVMFallbackContext(map[string]interface{}{"fallback": "F"})
+	fallbackParent := newVMFallbackContext(map[string]any{"fallback": "F"})
 	fallbackOverlay := borrowPartialOverlayContext(fallbackParent)
 	defer releasePartialOverlayContext(fallbackOverlay)
 	value, ok = fallbackOverlay.Lookup("fallback")
@@ -595,7 +595,7 @@ func Test_VM_Partial_Overlay_Lookup_And_Context_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Partial_Data_Local_Storage_And_Pair_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, ctx)
 
 	require.NoError(t, evalFastPartialDataLocalValues(&fastPartialDataBindingPlan{}, ctx, bindings))

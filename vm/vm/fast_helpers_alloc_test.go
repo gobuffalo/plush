@@ -28,7 +28,7 @@ type fastArgsIntegerObject int64
 func (fastArgsIntegerObject) Type() object.ObjectType { return object.NATIVE_OBJ }
 func (v fastArgsIntegerObject) Inspect() string       { return "custom integer" }
 
-func newFastArgsForTest(values ...interface{}) FastArgs {
+func newFastArgsForTest(values ...any) FastArgs {
 	args := &fastCallArgs{}
 	for _, value := range values {
 		args.Append(value)
@@ -39,7 +39,7 @@ func newFastArgsForTest(values ...interface{}) FastArgs {
 // The legacy helpers intentionally mirror the typed accessor implementations
 // before their object-specific fast paths were added. Comparing against them
 // protects compatibility independently of the optimized implementation.
-func legacyFastArgsString(value interface{}) (string, bool) {
+func legacyFastArgsString(value any) (string, bool) {
 	value = fastArgGoValue(value)
 	switch value := value.(type) {
 	case string:
@@ -60,26 +60,26 @@ func legacyFastArgsString(value interface{}) (string, bool) {
 	}
 }
 
-func legacyFastArgsBool(value interface{}) (bool, bool) {
+func legacyFastArgsBool(value any) (bool, bool) {
 	value = fastArgGoValue(value)
 	v, ok := value.(bool)
 	return v, ok
 }
 
-func legacyFastArgsInt64(value interface{}) (int64, bool) {
+func legacyFastArgsInt64(value any) (int64, bool) {
 	return fastArgInt64Native(fastArgGoValue(value))
 }
 
-func legacyFastArgsUint64(value interface{}) (uint64, bool) {
+func legacyFastArgsUint64(value any) (uint64, bool) {
 	return fastArgUint64Native(fastArgGoValue(value))
 }
 
-func legacyFastArgsFloat64(value interface{}) (float64, bool) {
+func legacyFastArgsFloat64(value any) (float64, bool) {
 	return fastArgFloat64Native(fastArgGoValue(value))
 }
 
 func TestFastArgsTypedAccessorsMatchLegacyConversions(t *testing.T) {
-	values := []interface{}{
+	values := []any{
 		nil,
 		object.NullObject,
 		true,
@@ -134,7 +134,6 @@ func TestFastArgsTypedAccessorsMatchLegacyConversions(t *testing.T) {
 	}
 
 	for index, raw := range values {
-		index, raw := index, raw
 		t.Run(fmt.Sprintf("%02d_%T", index, raw), func(t *testing.T) {
 			args := newFastArgsForTest(raw)
 

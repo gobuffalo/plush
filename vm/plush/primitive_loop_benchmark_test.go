@@ -18,7 +18,7 @@ func primitiveBenchmarkSlice[T any](value T) []T {
 func BenchmarkPrimitiveValueLoop(b *testing.B) {
 	for _, scenario := range []struct {
 		name     string
-		items    interface{}
+		items    any
 		expected string
 	}{
 		{"string_100", primitiveBenchmarkSlice("item"), "item;"},
@@ -41,7 +41,7 @@ func BenchmarkPrimitiveValueLoop(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			ctx := rootplush.NewContextWith(map[string]interface{}{"items": scenario.items})
+			ctx := rootplush.NewContextWith(map[string]any{"items": scenario.items})
 			out, err := tmpl.Render(ctx)
 			if err != nil || out != strings.Repeat(scenario.expected, 100) {
 				b.Fatalf("unexpected output %q: %v", out, err)

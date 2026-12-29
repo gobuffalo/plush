@@ -35,7 +35,7 @@ func Test_Parity_Loops_Array_Return(t *testing.T) {
 }
 
 func Test_Parity_Loops_Context_Slice(t *testing.T) {
-	compareRender(t, `<%= for (i,v) in items { %><%= i %>:<%= v %>;<% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (i,v) in items { %><%= i %>:<%= v %>;<% } %>`, contextWith(map[string]any{
 		"items": []string{"a", "b"},
 	}))
 }
@@ -72,7 +72,7 @@ func Test_Parity_Loops_Nested_Output_Branches_Update_Outer_Binding(t *testing.T)
 		{name: "keeps initial value when branch skips", form: map[string]string{"target_id": ""}, expected: "first"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			factory := contextWith(map[string]interface{}{
+			factory := contextWith(map[string]any{
 				"input": tt.form,
 				"entries": []paritySelectableEntry{
 					{ID: "first"},
@@ -106,9 +106,9 @@ func Test_Parity_Loops_Nested_If_Appends_Local_String_To_Outer_Array(t *testing.
 	<% } %>
 <% } %>
 <%= json_encode(handlers) %>`
-	compareRender(t, input, contextWith(map[string]interface{}{
+	compareRender(t, input, contextWith(map[string]any{
 		"to_string": strconv.Itoa,
-		"json_encode": func(value interface{}) template.HTML {
+		"json_encode": func(value any) template.HTML {
 			data, _ := json.Marshal(value)
 			return template.HTML(data)
 		},
@@ -211,43 +211,43 @@ func Test_Parity_Loops_Scoped_Assignment_Iterable_Matrix(t *testing.T) {
 		{
 			name:     "native string slice",
 			input:    `<% let result = "" %><%= for (_, item) in items { %><%= if (true) { %><% let local = item %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"items": []string{"A", "B"}}),
+			factory:  contextWith(map[string]any{"items": []string{"A", "B"}}),
 			expected: "AB",
 		},
 		{
 			name:     "native interface slice",
 			input:    `<% let result = "" %><%= for (_, item) in items { %><%= if (true) { %><% let local = item %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"items": []interface{}{"A", "B"}}),
+			factory:  contextWith(map[string]any{"items": []any{"A", "B"}}),
 			expected: "AB",
 		},
 		{
 			name:     "typed struct slice",
 			input:    `<% let result = "" %><%= for (_, item) in items { %><%= if (true) { %><% let local = item.Name %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"items": []parityLoopItem{{Name: "A"}, {Name: "B"}}}),
+			factory:  contextWith(map[string]any{"items": []parityLoopItem{{Name: "A"}, {Name: "B"}}}),
 			expected: "AB",
 		},
 		{
 			name:     "native array",
 			input:    `<% let result = "" %><%= for (_, item) in items { %><%= if (true) { %><% let local = item %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"items": [2]string{"A", "B"}}),
+			factory:  contextWith(map[string]any{"items": [2]string{"A", "B"}}),
 			expected: "AB",
 		},
 		{
 			name:     "pointer to native slice",
 			input:    `<% let result = "" %><%= for (_, item) in items { %><%= if (true) { %><% let local = item %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"items": &stringPointer}),
+			factory:  contextWith(map[string]any{"items": &stringPointer}),
 			expected: "AB",
 		},
 		{
 			name:     "native map",
 			input:    `<% let result = 0 %><%= for (_, item) in items { %><%= if (true) { %><% let local = item %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"items": map[string]int{"a": 1, "b": 2}}),
+			factory:  contextWith(map[string]any{"items": map[string]int{"a": 1, "b": 2}}),
 			expected: "3",
 		},
 		{
 			name:     "existing context binding",
 			input:    `<%= for (_, item) in ["A","B"] { %><%= if (true) { %><% let local = item %><% result = result + local %><% } %><% } %><%= result %>`,
-			factory:  contextWith(map[string]interface{}{"result": ""}),
+			factory:  contextWith(map[string]any{"result": ""}),
 			expected: "AB",
 		},
 		{
@@ -277,13 +277,13 @@ func Test_Parity_Loops_Guarded_Collection_Loop_Reads_Value_Property(t *testing.T
 		<link href="<%= asset.URL %>" data-alt="<%= asset.Alt %>" data-index="<%= index %>" />
 	<% } %>
 <% } %>`
-	compareRender(t, input, contextWith(map[string]interface{}{
+	compareRender(t, input, contextWith(map[string]any{
 		"record": parityMediaRecord{Assets: []parityMediaAsset{
 			{URL: "/first.png", Alt: "First"},
 			{URL: "/second.png", Alt: "Second"},
 		}},
 	}))
-	vmOut, vmErr := renderVM(t, input, contextWith(map[string]interface{}{
+	vmOut, vmErr := renderVM(t, input, contextWith(map[string]any{
 		"record": parityMediaRecord{Assets: []parityMediaAsset{
 			{URL: "/first.png", Alt: "First"},
 			{URL: "/second.png", Alt: "Second"},
@@ -345,7 +345,7 @@ func Test_Parity_Loops_Break_First_Value_With_Output(t *testing.T) {
 }
 
 func Test_Parity_Loops_Single_Entry_Map(t *testing.T) {
-	compareRender(t, `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (k,v) in myMap { %><%= k + ":" + v%><% } %>`, contextWith(map[string]any{
 		"myMap": map[string]string{
 			"a": "A",
 		},
@@ -354,7 +354,7 @@ func Test_Parity_Loops_Single_Entry_Map(t *testing.T) {
 
 func Test_Parity_Loops_Map_Contains_Entries(t *testing.T) {
 	input := `<%= for (k,v) in myMap { %><%= k + ":" + v%>;<% } %>`
-	factory := contextWith(map[string]interface{}{
+	factory := contextWith(map[string]any{
 		"myMap": map[string]string{
 			"a": "A",
 			"b": "B",
@@ -377,16 +377,16 @@ func Test_Parity_Loops_Map_Contains_Entries(t *testing.T) {
 }
 
 func Test_Parity_Loops_Nested_Slices(t *testing.T) {
-	compareRender(t, `<%= for (i,row) in rows { %><%= for (j,col) in row { %><%= i %>,<%= j %>:<%= col %>;<% } %><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (i,row) in rows { %><%= for (j,col) in row { %><%= i %>,<%= j %>:<%= col %>;<% } %><% } %>`, contextWith(map[string]any{
 		"rows": [][]string{{"a", "b"}, {"c"}},
 	}))
 }
 
 func Test_Parity_Loops_Nested_Flash_Style_Condition(t *testing.T) {
-	compareRender(t, `<%= for (k, messages) in flash { %><%= for (msg) in messages { %><%= if (len(messages) && messages[0] != "skip") { %><%= k %>:<%= msg %>;<% } %><% } %><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (k, messages) in flash { %><%= for (msg) in messages { %><%= if (len(messages) && messages[0] != "skip") { %><%= k %>:<%= msg %>;<% } %><% } %><% } %>`, contextWith(map[string]any{
 		"flash": map[string][]string{"notice": {"Hello", "Bye"}},
 	}))
-	compareRender(t, `<%= for (k, messages) in flash { %><%= for (msg) in messages { %><%= if (len(messages) && messages[0] != "skip") { %><%= k %>:<%= msg %>;<% } %><% } %><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (k, messages) in flash { %><%= for (msg) in messages { %><%= if (len(messages) && messages[0] != "skip") { %><%= k %>:<%= msg %>;<% } %><% } %><% } %>`, contextWith(map[string]any{
 		"flash": map[string][]string{"notice": {"skip", "Bye"}},
 	}))
 }
@@ -397,19 +397,19 @@ func Test_Parity_Loops_Iterator_Helpers(t *testing.T) {
 
 func Test_Parity_Loops_Nil_Iterable(t *testing.T) {
 	compareRender(t, `<%= for (i,v) in nil { return v } %>`, emptyContext)
-	compareBothRenderError(t, `<%= for (i,v) in nilValue { return v } %>`, contextWith(map[string]interface{}{
+	compareBothRenderError(t, `<%= for (i,v) in nilValue { return v } %>`, contextWith(map[string]any{
 		"nilValue": nil,
 	}))
 }
 
 func Test_Parity_Loops_Missing_Map_Key_Iterable(t *testing.T) {
-	compareRender(t, `<%= for (k, v) in flash["errors"] { %><%= k %>:<%= v %><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (k, v) in flash["errors"] { %><%= k %>:<%= v %><% } %>`, contextWith(map[string]any{
 		"flash": map[string][]string{},
 	}))
 }
 
 func Test_Parity_Loops_Prefix_Condition_And_Struct_Field_Concat(t *testing.T) {
-	compareRender(t, `<%= if (!userSignedIn) { %>Guest<% } else { %>User<% } %><%= for (item) in menu.Items { %><%= item.Name + " x " + item.Count %>;<% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= if (!userSignedIn) { %>Guest<% } else { %>User<% } %><%= for (item) in menu.Items { %><%= item.Name + " x " + item.Count %>;<% } %>`, contextWith(map[string]any{
 		"userSignedIn": false,
 		"menu": parityLoopMenu{Items: []parityLoopItem{
 			{Name: "One", Count: 2},

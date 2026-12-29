@@ -29,7 +29,7 @@ func (f HelperContext) New() hctx.Context {
 	fhc := NewContext()
 	fhc.Context = f.Context
 	if f.data != nil {
-		f.data.Range(func(k, v interface{}) bool {
+		f.data.Range(func(k, v any) bool {
 			fhc.data.Store(k, v)
 			return true
 		})
@@ -43,7 +43,7 @@ func (f HelperContext) New() hctx.Context {
 func (f HelperContext) Data() sync.Map {
 	var m sync.Map
 	if f.data != nil {
-		f.data.Range(func(k, v interface{}) bool {
+		f.data.Range(func(k, v any) bool {
 			m.Store(k, v)
 			return true
 		})
@@ -52,7 +52,7 @@ func (f HelperContext) Data() sync.Map {
 	return m
 }
 
-func (f HelperContext) Value(key interface{}) interface{} {
+func (f HelperContext) Value(key any) any {
 	if f.data != nil {
 		v, ok := f.data.Load(key)
 		if ok {
@@ -61,10 +61,10 @@ func (f HelperContext) Value(key interface{}) interface{} {
 	}
 	return f.Context.Value(key)
 }
-func (f *HelperContext) Update(key string, value interface{}) (returnData bool) {
+func (f *HelperContext) Update(key string, value any) (returnData bool) {
 	return
 }
-func (f *HelperContext) Set(key string, value interface{}) {
+func (f *HelperContext) Set(key string, value any) {
 	if f.data == nil {
 		f.data = &sync.Map{}
 	}

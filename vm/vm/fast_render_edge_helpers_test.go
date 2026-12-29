@@ -14,14 +14,14 @@ import (
 )
 
 func Test_VM_Fast_Static_Name_Cached_Value_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{"name": "Mido"})
+	ctx := plush.NewContextWith(map[string]any{"name": "Mido"})
 	bindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"name"}}, ctx)
 
-	value, ok := fastStaticNameCachedValue(&fastStaticNameOp{lookupIndex: 0, nameIndex: 99}, bindings, []interface{}{"cached"}, []bool{true})
+	value, ok := fastStaticNameCachedValue(&fastStaticNameOp{lookupIndex: 0, nameIndex: 99}, bindings, []any{"cached"}, []bool{true})
 	require.True(t, ok)
 	require.Equal(t, "cached", value)
 
-	value, ok = fastStaticNameCachedValue(&fastStaticNameOp{lookupIndex: 2, nameIndex: 0}, bindings, []interface{}{"cached"}, []bool{true})
+	value, ok = fastStaticNameCachedValue(&fastStaticNameOp{lookupIndex: 2, nameIndex: 0}, bindings, []any{"cached"}, []bool{true})
 	require.True(t, ok)
 	require.Equal(t, "Mido", value)
 
@@ -35,7 +35,7 @@ func Test_VM_Fast_Static_Name_Cached_Value_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Render_Mixed_And_Conditional_Remaining_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"items": []string{"x"},
 		"name":  "Mido",
 		"fail": func() (string, error) {
@@ -192,7 +192,7 @@ func Test_VM_Fast_Value_Missing_Name_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Render_Inline_And_Simple_Value_Edges(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"bad":  7,
 		"echo": func(value string) string { return value + "!" },
@@ -230,9 +230,9 @@ func Test_VM_Fast_Render_Inline_And_Simple_Value_Edges(t *testing.T) {
 
 	require.Nil(t, topLevelFastBindingPlan(nil, ctx))
 	require.Nil(t, topLevelFastBindingPlan(&compiler.FastRenderPlan{}, ctx))
-	require.Nil(t, topLevelFastBindingPlan(plan, newLookupTestContext(map[string]interface{}{"name": "Mido"})))
+	require.Nil(t, topLevelFastBindingPlan(plan, newLookupTestContext(map[string]any{"name": "Mido"})))
 	require.False(t, canCacheFastRenderBindingPlan(nil))
-	require.False(t, canCacheFastRenderBindingPlan(newLookupTestContext(map[string]interface{}{"name": "Mido"})))
+	require.False(t, canCacheFastRenderBindingPlan(newLookupTestContext(map[string]any{"name": "Mido"})))
 	prepared := topLevelFastBindingPlan(plan, ctx)
 	require.NotNil(t, prepared)
 	require.Same(t, prepared, topLevelFastBindingPlan(plan, ctx))
@@ -273,7 +273,7 @@ func Test_VM_Fast_Render_Inline_And_Simple_Value_Edges(t *testing.T) {
 	tests := []struct {
 		name     string
 		plan     *fastSimpleValuePlan
-		expected interface{}
+		expected any
 		ok       bool
 	}{
 		{"name nil", &fastSimpleValuePlan{value: &compiler.FastValuePlan{Kind: compiler.FastValueName, Value: "nil"}}, nil, true},
@@ -289,7 +289,7 @@ func Test_VM_Fast_Render_Inline_And_Simple_Value_Edges(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			value, valueOK, err := evalFastSimpleValue(tt.plan, ctx, bindings, []interface{}{"cached"}, []bool{true}, nil)
+			value, valueOK, err := evalFastSimpleValue(tt.plan, ctx, bindings, []any{"cached"}, []bool{true}, nil)
 			require.NoError(t, err)
 			require.Equal(t, tt.ok, valueOK)
 			require.Equal(t, tt.expected, value)
@@ -475,7 +475,7 @@ func Test_VM_Fast_Simple_Plan_Builder_Edge_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Simple_Plan_Edge_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name":        "Mido",
 		"unsupported": &object.Builtin{},
 		"user":        vmSegmentUser{Name: "Bender"},
@@ -622,7 +622,7 @@ func Test_VM_Fast_Simple_Plan_Edge_Branches(t *testing.T) {
 	})
 	require.ErrorContains(t, err, "line 62")
 
-	accessCtx := plush.NewContextWith(map[string]interface{}{"user": vmAccessUser{Profile: &vmAccessProfile{Name: "Bender"}}})
+	accessCtx := plush.NewContextWith(map[string]any{"user": vmAccessUser{Profile: &vmAccessProfile{Name: "Bender"}}})
 	accessBindings := newFastRenderBindings(&compiler.FastRenderPlan{Bindings: []string{"user"}}, accessCtx)
 	_, err = renderFastSimplePlan(&out, plush.NewContext().WithBudget(plush.NewBudget(0)), accessBindings, &fastSimplePlan{
 		nameIndexes: []int{0},
@@ -681,7 +681,7 @@ func Test_VM_Fast_Simple_Plan_Edge_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, ok)
 
-	wideCtx := plush.NewContextWith(map[string]interface{}{
+	wideCtx := plush.NewContextWith(map[string]any{
 		"n0": "zero", "n1": "one", "n2": "two", "n3": "three", "n4": "four",
 		"n5": "five", "n6": "six", "n7": "seven", "n8": "eight",
 	})
@@ -722,7 +722,7 @@ func Test_VM_Fast_Simple_Plan_Edge_Branches(t *testing.T) {
 }
 
 func Test_VM_Fast_Static_Name_Inline_Safe_Edge_Branches(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"n0":          "zero",
 		"n1":          "one",
 		"n2":          "two",
@@ -890,7 +890,7 @@ func Test_VM_Fast_Property_Value_From_Reflect_Manual_Entries(t *testing.T) {
 }
 
 func Test_VM_Partial_Overlay_Update_And_Name_For_ID_Edges(t *testing.T) {
-	parent := &lookupTestContext{values: map[string]interface{}{"parent": "old"}}
+	parent := &lookupTestContext{values: map[string]any{"parent": "old"}}
 	ctx := borrowPartialOverlayContext(parent)
 	defer releasePartialOverlayContext(ctx)
 

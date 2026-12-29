@@ -18,7 +18,7 @@ import (
 const pooledFastCallArgsMaxExtra = 16
 
 var fastCallArgsPool = sync.Pool{
-	New: func() interface{} {
+	New: func() any {
 		return new(fastCallArgs)
 	},
 }
@@ -40,7 +40,7 @@ func releaseFastCallArgs(args *fastCallArgs) {
 	fastCallArgsPool.Put(args)
 }
 
-func (a *fastCallArgs) Append(value interface{}) {
+func (a *fastCallArgs) Append(value any) {
 	if a.n < len(a.inline) {
 		a.inline[a.n] = value
 	} else {
@@ -71,7 +71,7 @@ func (a *fastCallArgs) Len() int {
 	return a.n
 }
 
-func (a *fastCallArgs) Raw(index int) interface{} {
+func (a *fastCallArgs) Raw(index int) any {
 	if a == nil || index < 0 || index >= a.n {
 		return nil
 	}
@@ -174,7 +174,7 @@ func writeFastBlockCallSegment(out *strings.Builder, ctx hctx.Context, bindings 
 	return nil
 }
 
-func writeFastLoopBlockCallPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, call *compiler.FastBlockCallPlan, loopKey, loopValue interface{}) error {
+func writeFastLoopBlockCallPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, call *compiler.FastBlockCallPlan, loopKey, loopValue any) error {
 	if call == nil {
 		return nil
 	}
@@ -242,7 +242,7 @@ func fastBlockContext(ctx hctx.Context, bindings fastRenderBindings) hctx.Contex
 	return scoped
 }
 
-func fastLoopBlockContext(ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value interface{}) hctx.Context {
+func fastLoopBlockContext(ctx hctx.Context, bindings fastRenderBindings, loop *compiler.FastLoopPlan, key, value any) hctx.Context {
 	scoped := fastBlockContext(ctx, bindings)
 	if loop == nil || (!fastLoopBindingName(loop.KeyName) && !fastLoopBindingName(loop.ValueName)) {
 		return scoped
@@ -257,7 +257,7 @@ func fastLoopBlockContext(ctx hctx.Context, bindings fastRenderBindings, loop *c
 	return scoped
 }
 
-func writeFastBlockCallValue(out *strings.Builder, ctx hctx.Context, name string, raw interface{}, args *fastCallArgs, helperCtx plush.HelperContext, cacheSlot *object.InlineCacheSlot, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) error {
+func writeFastBlockCallValue(out *strings.Builder, ctx hctx.Context, name string, raw any, args *fastCallArgs, helperCtx plush.HelperContext, cacheSlot *object.InlineCacheSlot, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) error {
 	if obj, ok := raw.(object.Object); ok {
 		raw = object.ToGo(obj)
 	}
@@ -368,7 +368,7 @@ func fastOptionalArgWithHelperContext(kind optionalArgKind, expected reflect.Typ
 	return fastOptionalArg(kind, expected, ctx)
 }
 
-func writeFastDirectStringCallSegment(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, call *compiler.FastCallPlan, raw interface{}) (bool, error) {
+func writeFastDirectStringCallSegment(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, call *compiler.FastCallPlan, raw any) (bool, error) {
 	if out == nil || call == nil || len(call.Args) != 1 {
 		return false, nil
 	}

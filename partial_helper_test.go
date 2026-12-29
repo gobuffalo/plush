@@ -15,7 +15,7 @@ func Test_Partial_Helper_Nil_Context(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{}
 
 	html, err := plush.PartialHelper(name, data, help)
@@ -28,7 +28,7 @@ func Test_Partial_Helper_Blank_Context(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 
 	html, err := plush.PartialHelper(name, data, help)
@@ -41,7 +41,7 @@ func Test_Partial_Helper_Invalid_Feeder(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", "me-rong")
 
@@ -76,7 +76,7 @@ func Test_Partial_Helper_Nested_Partial_Path_Handling(t *testing.T) {
 }
 
 func Test_Partial_Helper_Error_Includes_Parent_And_Partial_Filenames(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			require.Equal(t, "partials/row.plush", name)
 			return "first\n<%= missing %>", nil
@@ -95,7 +95,7 @@ func Test_Partial_Helper_Invalid_Feeder_Function(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", func(string) string {
 		return "me-rong"
@@ -111,7 +111,7 @@ func Test_Partial_Helper_Feeder_Error(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", func(string) (string, error) {
 		return "", fmt.Errorf("me-rong")
@@ -126,7 +126,7 @@ func Test_Partial_Helper_Good(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", func(string) (string, error) {
 		return `<div class="test">Plush!</div>`, nil
@@ -141,7 +141,7 @@ func Test_Partial_Helper_With_Data(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{"name": "Yonghwan"}
+	data := map[string]any{"name": "Yonghwan"}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", func(string) (string, error) {
 		return `<div class="test">Hello <%= name %></div>`, nil
@@ -156,8 +156,8 @@ func Test_Partial_Helper_With_Internal_Change(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
-	help := plush.HelperContext{Context: plush.NewContextWith(map[string]interface{}{
+	data := map[string]any{}
+	help := plush.HelperContext{Context: plush.NewContextWith(map[string]any{
 		"number": 3,
 	})}
 	help.Set("partialFeeder", func(string) (string, error) {
@@ -175,8 +175,8 @@ func Test_Partial_Helper_With_Recursion(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
-	help := plush.HelperContext{Context: plush.NewContextWith(map[string]interface{}{
+	data := map[string]any{}
+	help := plush.HelperContext{Context: plush.NewContextWith(map[string]any{
 		"number": 3,
 	})}
 	help.Set("partialFeeder", func(string) (string, error) {
@@ -197,7 +197,7 @@ func Test_Partial_Helper_Render_Error(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", func(string) (string, error) {
 		return `<div class="test">Hello <%= name </div>`, nil
@@ -211,7 +211,7 @@ func Test_Partial_Helper_With_Layout(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{
+	data := map[string]any{
 		"name":   "Yonghwan",
 		"layout": "container",
 	}
@@ -232,7 +232,7 @@ func Test_Partial_Helper_Java_Script(t *testing.T) {
 	r := require.New(t)
 
 	name := "index.js"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("contentType", "application/javascript")
 	help.Set("partialFeeder", func(string) (string, error) {
@@ -248,7 +248,7 @@ func Test_Partial_Helper_Java_Script_Without_Extension(t *testing.T) {
 	r := require.New(t)
 
 	name := "index"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("contentType", "application/javascript")
 	help.Set("partialFeeder", func(string) (string, error) {
@@ -264,7 +264,7 @@ func Test_Partial_Helper_Javascript_With_HTML(t *testing.T) {
 	r := require.New(t)
 
 	name := "index.html"
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("contentType", "application/javascript")
 	help.Set("partialFeeder", func(string) (string, error) {
@@ -280,7 +280,7 @@ func Test_Partial_Helper_Javascript_With_HTML_Partial(t *testing.T) {
 	// https://github.com/gobuffalo/plush/issues/106
 	r := require.New(t)
 
-	data := map[string]interface{}{}
+	data := map[string]any{}
 	help := plush.HelperContext{Context: plush.NewContext()}
 	help.Set("partialFeeder", func(name string) (string, error) {
 		switch name {
@@ -322,7 +322,7 @@ func Test_Partial_Helper_No_Default_Helper_Override(t *testing.T) {
 	r := require.New(t)
 
 	t.Run("Existing key", func(t *testing.T) {
-		help := plush.HelperContext{Context: plush.NewContextWith(map[string]interface{}{
+		help := plush.HelperContext{Context: plush.NewContextWith(map[string]any{
 			"truncate": func(s string, opts hctx.Map) string {
 				return s
 			},
@@ -332,19 +332,19 @@ func Test_Partial_Helper_No_Default_Helper_Override(t *testing.T) {
 			return `<%= truncate("xxxxxxxxxxxaaaaaaaaaa", {size: 10}) %>`, nil
 		})
 
-		html, err := plush.PartialHelper("index", map[string]interface{}{}, help)
+		html, err := plush.PartialHelper("index", map[string]any{}, help)
 		r.NoError(err)
 		r.Equal(`xxxxxxxxxxxaaaaaaaaaa`, string(html))
 	})
 
 	t.Run("Unexisting", func(t *testing.T) {
-		help := plush.HelperContext{Context: plush.NewContextWith(map[string]interface{}{})}
+		help := plush.HelperContext{Context: plush.NewContextWith(map[string]any{})}
 
 		help.Set("partialFeeder", func(string) (string, error) {
 			return `<%= truncate("xxxxxxxxxxxaaaaaaaaaa", {size: 10}) %>`, nil
 		})
 
-		html, err := plush.PartialHelper("index", map[string]interface{}{}, help)
+		html, err := plush.PartialHelper("index", map[string]any{}, help)
 		r.NoError(err)
 		r.Equal(`xxxxxxx...`, string(html))
 	})

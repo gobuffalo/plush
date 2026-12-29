@@ -33,7 +33,7 @@ func Test_VM_Property_Value_Branches(t *testing.T) {
 	require.NoError(t, err)
 	require.Nil(t, value)
 
-	nativeMap := map[string]interface{}{"Name": "<map>"}
+	nativeMap := map[string]any{"Name": "<map>"}
 	value, err = machine.propertyValue(nativeMap, "Name", access, &nameSlot)
 	require.NoError(t, err)
 	require.Equal(t, "<map>", value)
@@ -100,7 +100,7 @@ func Test_VM_Get_Property_And_Field_Value_Branches(t *testing.T) {
 	require.NoError(t, machine.getProperty(hash, "Missing", access, &missingSlot))
 	require.Same(t, Null, machine.pop())
 
-	nativeMap := map[string]interface{}{"Name": "<map>"}
+	nativeMap := map[string]any{"Name": "<map>"}
 	require.NoError(t, machine.getProperty(&object.Native{Value: nativeMap}, "Name", access, &nameSlot))
 	require.Equal(t, &object.String{Value: "<map>"}, machine.pop())
 
@@ -211,7 +211,7 @@ func Test_VM_Fast_Call_Value_Wrapper_Branches(t *testing.T) {
 
 	value, err = fastCallValueWithEntry("fallback", raw, nil, ctx, &fastBuilderCallCacheEntry{
 		plan: cachedCallPlan(reflect.TypeOf(raw)),
-		valueInvoker: func(string, interface{}, *fastCallArgs) (interface{}, error) {
+		valueInvoker: func(string, any, *fastCallArgs) (any, error) {
 			return nil, errFastWriteUnsupported
 		},
 	})
@@ -220,7 +220,7 @@ func Test_VM_Fast_Call_Value_Wrapper_Branches(t *testing.T) {
 
 	_, err = fastCallValueWithEntry("badValueInvoker", raw, nil, ctx, &fastBuilderCallCacheEntry{
 		plan: cachedCallPlan(reflect.TypeOf(raw)),
-		valueInvoker: func(string, interface{}, *fastCallArgs) (interface{}, error) {
+		valueInvoker: func(string, any, *fastCallArgs) (any, error) {
 			return nil, errors.New("bad fast value")
 		},
 	})

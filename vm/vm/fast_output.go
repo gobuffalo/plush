@@ -28,7 +28,7 @@ func writeBuilderFastFloat(out *strings.Builder, value float64, bitSize int) {
 	out.Write(strconv.AppendFloat(buf[:0], value, 'g', -1, bitSize))
 }
 
-func writeFastPropertyOutput(out *strings.Builder, ctx hctx.Context, base interface{}, name string, access object.PropertyAccess, cacheSlot *object.InlineCacheSlot) error {
+func writeFastPropertyOutput(out *strings.Builder, ctx hctx.Context, base any, name string, access object.PropertyAccess, cacheSlot *object.InlineCacheSlot) error {
 	if hash, ok := base.(*object.Hash); ok {
 		key := (&object.String{Value: name}).HashKey()
 		if pair, ok := hash.Pairs[key]; ok {
@@ -48,7 +48,7 @@ func writeFastPropertyReflectOutput(out *strings.Builder, ctx hctx.Context, rv r
 	if !rv.IsValid() {
 		return nil
 	}
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return nil
 		}
@@ -74,7 +74,7 @@ func writeFastPropertyReflectOutput(out *strings.Builder, ctx hctx.Context, rv r
 		}
 	}
 
-	raw := interface{}(nil)
+	raw := any(nil)
 	if rv.CanInterface() {
 		raw = rv.Interface()
 	}
@@ -86,7 +86,7 @@ func writeFastPropertyReflectOutput(out *strings.Builder, ctx hctx.Context, rv r
 	return nil
 }
 
-func fastPropertyValue(base interface{}, name string, access object.PropertyAccess, cacheSlot *object.InlineCacheSlot) (interface{}, error) {
+func fastPropertyValue(base any, name string, access object.PropertyAccess, cacheSlot *object.InlineCacheSlot) (any, error) {
 	if hash, ok := base.(*object.Hash); ok {
 		key := (&object.String{Value: name}).HashKey()
 		if pair, ok := hash.Pairs[key]; ok {
@@ -102,7 +102,7 @@ func fastPropertyValue(base interface{}, name string, access object.PropertyAcce
 	return fastPropertyValueFromReflect(rv, raw, name, access, inlinePropertyEntry(cacheSlot, rv.Type(), name))
 }
 
-func fastPropertyReflectValue(base interface{}) (reflect.Value, interface{}, bool, error) {
+func fastPropertyReflectValue(base any) (reflect.Value, any, bool, error) {
 	if obj, ok := base.(object.Object); ok {
 		if object.IsNull(obj) {
 			return reflect.Value{}, nil, false, nil
@@ -114,7 +114,7 @@ func fastPropertyReflectValue(base interface{}) (reflect.Value, interface{}, boo
 	}
 
 	rv := reflect.ValueOf(base)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return reflect.Value{}, nil, false, nil
 		}
@@ -123,7 +123,7 @@ func fastPropertyReflectValue(base interface{}) (reflect.Value, interface{}, boo
 	return rv, base, true, nil
 }
 
-func fastPropertyValueFromReflect(rv reflect.Value, raw interface{}, name string, access object.PropertyAccess, entry *propertyInlineCacheEntry) (interface{}, error) {
+func fastPropertyValueFromReflect(rv reflect.Value, raw any, name string, access object.PropertyAccess, entry *propertyInlineCacheEntry) (any, error) {
 	if !access.Method && rv.Kind() == reflect.Map {
 		value, found, handled := reflectMapStringKeyValue(rv, name)
 		if handled {
@@ -175,8 +175,8 @@ func fastPropertyValueFromReflect(rv reflect.Value, raw interface{}, name string
 	return nil, propertyMissingError(access, raw, name)
 }
 
-func fastFieldValue(field reflect.Value, access object.PropertyAccess, name string) (interface{}, error) {
-	if field.Kind() == reflect.Ptr {
+func fastFieldValue(field reflect.Value, access object.PropertyAccess, name string) (any, error) {
+	if field.Kind() == reflect.Pointer {
 		if field.IsNil() {
 			return nil, nil
 		}
@@ -216,7 +216,7 @@ type fastOutputCacheEntry struct {
 	kind fastOutputKind
 }
 
-func writeFastBindingOutput(out *strings.Builder, ctx hctx.Context, value interface{}, cacheSlot *object.InlineCacheSlot) bool {
+func writeFastBindingOutput(out *strings.Builder, ctx hctx.Context, value any, cacheSlot *object.InlineCacheSlot) bool {
 	if entry, ok := cacheSlot.Load().(*fastOutputCacheEntry); ok && entry != nil && entry.matches(value) {
 		entry.write(out, value)
 		return true
@@ -229,7 +229,7 @@ func writeFastBindingOutput(out *strings.Builder, ctx hctx.Context, value interf
 	return writeFastGoValue(out, ctx, value)
 }
 
-func canWriteFastBindingOutput(value interface{}) bool {
+func canWriteFastBindingOutput(value any) bool {
 	if value == nil {
 		return true
 	}
@@ -239,7 +239,7 @@ func canWriteFastBindingOutput(value interface{}) bool {
 	return canWriteFastGoValue(value)
 }
 
-func (e *fastOutputCacheEntry) matches(value interface{}) bool {
+func (e *fastOutputCacheEntry) matches(value any) bool {
 	if e == nil || value == nil {
 		return false
 	}
@@ -297,7 +297,7 @@ func (e *fastOutputCacheEntry) matches(value interface{}) bool {
 	}
 }
 
-func (e *fastOutputCacheEntry) write(out *strings.Builder, value interface{}) {
+func (e *fastOutputCacheEntry) write(out *strings.Builder, value any) {
 	switch e.kind {
 	case fastOutputString:
 		writeFastEscapedString(out, value.(string))
@@ -334,7 +334,7 @@ func (e *fastOutputCacheEntry) write(out *strings.Builder, value interface{}) {
 	}
 }
 
-func newFastOutputCacheEntry(value interface{}) *fastOutputCacheEntry {
+func newFastOutputCacheEntry(value any) *fastOutputCacheEntry {
 	if value == nil {
 		return nil
 	}
@@ -376,7 +376,7 @@ func newFastOutputCacheEntry(value interface{}) *fastOutputCacheEntry {
 	}
 }
 
-func writeFastGoValue(out *strings.Builder, ctx hctx.Context, value interface{}) bool {
+func writeFastGoValue(out *strings.Builder, ctx hctx.Context, value any) bool {
 	switch value := value.(type) {
 	case nil:
 		return true
@@ -390,7 +390,7 @@ func writeFastGoValue(out *strings.Builder, ctx hctx.Context, value interface{})
 			writeFastTime(out, ctx, *value)
 		}
 		return true
-	case interface{ Interface() interface{} }:
+	case interface{ Interface() any }:
 		return writeFastGoValue(out, ctx, value.Interface())
 	case template.HTML:
 		out.WriteString(string(value))
@@ -451,7 +451,7 @@ func writeFastGoValue(out *strings.Builder, ctx hctx.Context, value interface{})
 			writeFastEscapedString(out, el)
 		}
 		return true
-	case []interface{}:
+	case []any:
 		for _, el := range value {
 			if !writeFastGoValue(out, ctx, el) {
 				return false
@@ -469,7 +469,7 @@ func writeFastGoValue(out *strings.Builder, ctx hctx.Context, value interface{})
 	}
 }
 
-func canWriteFastGoValue(value interface{}) bool {
+func canWriteFastGoValue(value any) bool {
 	switch value := value.(type) {
 	case nil:
 		return true
@@ -480,13 +480,13 @@ func canWriteFastGoValue(value interface{}) bool {
 		uint, uint8, uint16, uint32, uint64, uintptr,
 		float32, float64, fmt.Stringer:
 		return true
-	case interface{ Interface() interface{} }:
+	case interface{ Interface() any }:
 		return canWriteFastGoValue(value.Interface())
 	case interface{ HTML() template.HTML }:
 		return true
 	case []string:
 		return true
-	case []interface{}:
+	case []any:
 		for _, el := range value {
 			if !canWriteFastGoValue(el) {
 				return false

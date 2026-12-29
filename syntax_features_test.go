@@ -49,7 +49,7 @@ func Test_Render_Whitespace_Trim_Tags(t *testing.T) {
 			name:     "inside for",
 			input:    "<%= for (i,v) in items { %>\n<%- v %>\n<% } %>",
 			expected: "ab",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"items": []string{"a", "b"},
 			}),
 		},
@@ -57,7 +57,7 @@ func Test_Render_Whitespace_Trim_Tags(t *testing.T) {
 			name:     "inside helper block",
 			input:    "<%= wrap() { %>\n<%- \"x\" %>\n<% } %>",
 			expected: "<span>x</span>",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"wrap": func(help plush.HelperContext) (template.HTML, error) {
 					body, err := help.Block()
 					return template.HTML("<span>" + body + "</span>"), err
@@ -68,7 +68,7 @@ func Test_Render_Whitespace_Trim_Tags(t *testing.T) {
 			name:     "inside partial",
 			input:    `<%= partial("row.plush") %>`,
 			expected: "<span>x</span>",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"partialFeeder": func(string) (string, error) {
 					return "<span>\n<%- \"x\" %>\n</span>", nil
 				},
@@ -112,7 +112,7 @@ func Test_Render_Optional_If_Parentheses(t *testing.T) {
 			name:     "identifier truthy",
 			input:    `<%= if name { %><%= name %><% } %>`,
 			expected: "mark",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"name": "mark",
 			}),
 		},
@@ -120,7 +120,7 @@ func Test_Render_Optional_If_Parentheses(t *testing.T) {
 			name:     "equality",
 			input:    `<%= if name == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"name": "mark",
 			}),
 		},
@@ -128,7 +128,7 @@ func Test_Render_Optional_If_Parentheses(t *testing.T) {
 			name:     "else if expression",
 			input:    `<%= if false { %>no<% } else if name == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"name": "mark",
 			}),
 		},
@@ -136,7 +136,7 @@ func Test_Render_Optional_If_Parentheses(t *testing.T) {
 			name:     "indexed struct field",
 			input:    `<%= if robots[0].Name == "mark" { %>yes<% } %>`,
 			expected: "yes",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"robots": []robot{{Name: "mark"}},
 			}),
 		},

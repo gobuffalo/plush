@@ -24,7 +24,7 @@ func Test_Variadic_Helper_Second_Arg(t *testing.T) {
 	r := require.New(t)
 	input := `<%= foo("hello") %>`
 	ctx := plush.NewContext()
-	ctx.Set("foo", func(s string, args ...interface{}) string {
+	ctx.Set("foo", func(s string, args ...any) string {
 		return s
 	})
 

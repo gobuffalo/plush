@@ -363,10 +363,7 @@ func (l *Lexer) readHTML() string {
 
 		l.readChar()
 	}
-	end := l.position
-	if end > len(l.input) {
-		end = len(l.input)
-	}
+	end := min(l.position, len(l.input))
 	return strings.Replace(l.input[position:end], "\\<%", "<%", -1)
 }
 

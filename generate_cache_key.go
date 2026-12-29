@@ -14,7 +14,7 @@ var (
 
 	// String pools for reducing allocations
 	stringPool = sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			buf := make([]byte, 0, 1024) // Larger initial capacity for file paths
 			return &buf
 		},
@@ -23,7 +23,7 @@ var (
 
 func init() {
 	// Initialize character lookup table once at startup
-	for i := 0; i < 256; i++ {
+	for i := range 256 {
 		char := byte(i)
 		if (char >= 'a' && char <= 'z') ||
 			(char >= 'A' && char <= 'Z') ||

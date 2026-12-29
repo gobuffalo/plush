@@ -10,7 +10,7 @@ import (
 
 func Test_Debug(t *testing.T) {
 	table := []struct {
-		in  interface{}
+		in  any
 		out string
 	}{
 		{"foo", "foo"},

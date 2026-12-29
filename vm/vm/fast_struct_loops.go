@@ -69,7 +69,7 @@ func renderFastStructFieldLoop(out *strings.Builder, ctx hctx.Context, bindings 
 	return true, nil
 }
 
-func renderFastStructLoopWriterOps(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, loop *compiler.FastLoopPlan, ops []fastStructLoopWriterOp, key interface{}, item reflect.Value) error {
+func renderFastStructLoopWriterOps(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, loop *compiler.FastLoopPlan, ops []fastStructLoopWriterOp, key any, item reflect.Value) error {
 	for opIndex := range ops {
 		op := &ops[opIndex]
 		switch op.kind {
@@ -122,7 +122,7 @@ func renderFastStructLoopWriterOps(out *strings.Builder, ctx hctx.Context, bindi
 	return nil
 }
 
-func renderFastStructLoopConditional(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, loop *compiler.FastLoopPlan, conditional *fastStructLoopConditionalWriterPlan, key interface{}, item reflect.Value) error {
+func renderFastStructLoopConditional(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, loop *compiler.FastLoopPlan, conditional *fastStructLoopConditionalWriterPlan, key any, item reflect.Value) error {
 	if conditional == nil {
 		return nil
 	}
@@ -145,7 +145,7 @@ func renderFastStructLoopConditional(out *strings.Builder, ctx hctx.Context, bin
 	return nil
 }
 
-func isTruthyFastStructLoopCondition(branch *fastStructLoopConditionalWriterBranch, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (bool, bool, error) {
+func isTruthyFastStructLoopCondition(branch *fastStructLoopConditionalWriterBranch, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (bool, bool, error) {
 	if branch == nil {
 		return false, false, nil
 	}
@@ -155,11 +155,11 @@ func isTruthyFastStructLoopCondition(branch *fastStructLoopConditionalWriterBran
 	return isTruthyFastStructLoopValue(&branch.condition, ctx, bindings, loopKey, item)
 }
 
-func writeFastStructLoopCallPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) error {
+func writeFastStructLoopCallPart(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) error {
 	return writeFastStructLoopCallPartWithLoop(out, ctx, bindings, state, nil, plan, loopKey, item)
 }
 
-func writeFastStructLoopCallPartWithLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, loop *compiler.FastLoopPlan, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) error {
+func writeFastStructLoopCallPartWithLoop(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, state *fastStructLoopRenderState, loop *compiler.FastLoopPlan, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) error {
 	if plan == nil || plan.call == nil {
 		return nil
 	}
@@ -276,7 +276,7 @@ func fastStructLoopCallNeedsHelperContext(entry *fastBuilderCallCacheEntry, argC
 	return false
 }
 
-func fastStructLoopItemValue(item reflect.Value) interface{} {
+func fastStructLoopItemValue(item reflect.Value) any {
 	if !item.IsValid() || isNilReflectValue(item) {
 		return nil
 	}
@@ -374,7 +374,7 @@ func canUseFastStructLoopReflectCall(plan *fastStructLoopCallPlan, entry *fastBu
 	return true
 }
 
-func writeFastStructLoopReflectCall(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, resolved *fastStructLoopResolvedCall, loopKey interface{}, item reflect.Value) error {
+func writeFastStructLoopReflectCall(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, resolved *fastStructLoopResolvedCall, loopKey any, item reflect.Value) error {
 	if plan == nil || plan.call == nil || resolved == nil || resolved.entry == nil || resolved.entry.plan == nil {
 		return errFastWriteUnsupported
 	}
@@ -450,7 +450,7 @@ func evalFastStructLoopStaticCallArgReflect(plan *fastStructLoopCallArgPlan, bin
 	return fastReflectArgForCall(name, pos, value, expected)
 }
 
-func evalFastStructLoopStaticCallArgValue(plan *fastStructLoopCallArgPlan, bindings fastRenderBindings) (interface{}, bool) {
+func evalFastStructLoopStaticCallArgValue(plan *fastStructLoopCallArgPlan, bindings fastRenderBindings) (any, bool) {
 	if plan == nil {
 		return nil, true
 	}
@@ -531,7 +531,7 @@ func buildFastStructLoopCallArgPlan(value *compiler.FastValuePlan, elemType refl
 	return plan
 }
 
-func evalFastStructLoopCallPlanArgs(plan *fastStructLoopCallPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value, args *fastCallArgs) error {
+func evalFastStructLoopCallPlanArgs(plan *fastStructLoopCallPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value, args *fastCallArgs) error {
 	if plan == nil || len(plan.args) == 0 {
 		return nil
 	}
@@ -553,7 +553,7 @@ func evalFastStructLoopCallPlanArgs(plan *fastStructLoopCallPlan, ctx hctx.Conte
 	return nil
 }
 
-func evalFastStructLoopCallArgValue(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopCallArgValue(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (any, bool, error) {
 	if plan == nil {
 		return nil, true, nil
 	}
@@ -587,7 +587,7 @@ func evalFastStructLoopCallArgValue(plan *fastStructLoopCallArgPlan, ctx hctx.Co
 	}
 }
 
-func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopCallPlan) fastStructLoopDirectCallWriter {
+func fastStructLoopDirectCallWriterForRaw(raw any, plan *fastStructLoopCallPlan) fastStructLoopDirectCallWriter {
 	if plan == nil {
 		return nil
 	}
@@ -596,7 +596,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 		if len(plan.args) != 1 {
 			return nil
 		}
-		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error) {
+		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error) {
 			arg, ok, err := evalFastStructLoopCallArgString(&plan.args[0], ctx, bindings, loopKey, item)
 			if err != nil || !ok {
 				return ok, err
@@ -608,7 +608,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 		if len(plan.args) != 2 {
 			return nil
 		}
-		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error) {
+		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error) {
 			first, ok, err := evalFastStructLoopCallArgString(&plan.args[0], ctx, bindings, loopKey, item)
 			if err != nil || !ok {
 				return ok, err
@@ -624,7 +624,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 		if len(plan.args) != 1 {
 			return nil
 		}
-		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error) {
+		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error) {
 			arg, ok, err := evalFastStructLoopCallArgString(&plan.args[0], ctx, bindings, loopKey, item)
 			if err != nil || !ok {
 				return ok, err
@@ -640,7 +640,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 		if len(plan.args) != 2 {
 			return nil
 		}
-		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error) {
+		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error) {
 			first, ok, err := evalFastStructLoopCallArgString(&plan.args[0], ctx, bindings, loopKey, item)
 			if err != nil || !ok {
 				return ok, err
@@ -660,7 +660,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 		if len(plan.args) != 1 {
 			return nil
 		}
-		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error) {
+		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error) {
 			arg, ok, err := evalFastStructLoopCallArgString(&plan.args[0], ctx, bindings, loopKey, item)
 			if err != nil || !ok {
 				return ok, err
@@ -672,7 +672,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 		if len(plan.args) != 2 {
 			return nil
 		}
-		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey interface{}, item reflect.Value) (bool, error) {
+		return func(out *strings.Builder, ctx hctx.Context, bindings fastRenderBindings, plan *fastStructLoopCallPlan, loopKey any, item reflect.Value) (bool, error) {
 			first, ok, err := evalFastStructLoopCallArgString(&plan.args[0], ctx, bindings, loopKey, item)
 			if err != nil || !ok {
 				return ok, err
@@ -688,7 +688,7 @@ func fastStructLoopDirectCallWriterForRaw(raw interface{}, plan *fastStructLoopC
 	return nil
 }
 
-func evalFastStructLoopCallArgString(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (string, bool, error) {
+func evalFastStructLoopCallArgString(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (string, bool, error) {
 	if plan == nil {
 		return "", true, nil
 	}
@@ -722,7 +722,7 @@ func evalFastStructLoopCallArgString(plan *fastStructLoopCallArgPlan, ctx hctx.C
 	return arg, ok, nil
 }
 
-func evalFastStructLoopCallArgReflect(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value, expected reflect.Type, name string, pos int) (reflect.Value, error) {
+func evalFastStructLoopCallArgReflect(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value, expected reflect.Type, name string, pos int) (reflect.Value, error) {
 	if plan == nil {
 		return reflect.Zero(expected), nil
 	}
@@ -774,7 +774,7 @@ func fastReflectArgValueForCall(name string, pos int, value reflect.Value, expec
 	return reflect.Value{}, fmt.Errorf("%+v (%s) is an invalid argument for %s at pos %d: expected (%s)", value, value.Type(), name, pos, expected)
 }
 
-func evalFastStructLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (any, bool, error) {
 	if value == nil {
 		return nil, true, nil
 	}
@@ -799,7 +799,7 @@ func evalFastStructLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bi
 	}
 }
 
-func isTruthyFastStructLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (bool, bool, error) {
+func isTruthyFastStructLoopValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (bool, bool, error) {
 	if value != nil && value.Kind == compiler.FastValuePath && value.NameIndex < 0 {
 		rv := unwrapFastFieldChainValue(item)
 		if !rv.IsValid() {
@@ -843,14 +843,14 @@ func isTruthyFastReflectValue(value reflect.Value) bool {
 		return value.Bool()
 	case reflect.String:
 		return value.Len() != 0
-	case reflect.Ptr:
+	case reflect.Pointer:
 		return !value.IsNil()
 	default:
 		return true
 	}
 }
 
-func evalFastStructLoopPathValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopPathValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, item reflect.Value) (any, bool, error) {
 	rv := unwrapFastFieldChainValue(item)
 	if !rv.IsValid() {
 		return nil, true, nil
@@ -864,7 +864,7 @@ func evalFastStructLoopPathValue(value *compiler.FastValuePlan, ctx hctx.Context
 	return evalFastValue(value, ctx, bindings, fastReflectInterface(rv))
 }
 
-func evalFastStructLoopInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValueInfix || value.Left == nil || value.Right == nil {
 		return nil, false, nil
 	}
@@ -892,7 +892,7 @@ func evalFastStructLoopInfixValue(value *compiler.FastValuePlan, ctx hctx.Contex
 	return result, true, nil
 }
 
-func evalFastStructLoopPrefixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopPrefixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValuePrefix || value.Right == nil {
 		return nil, false, nil
 	}
@@ -906,7 +906,7 @@ func evalFastStructLoopPrefixValue(value *compiler.FastValuePlan, ctx hctx.Conte
 	return !(ok && isTruthyFastValue(right)), true, nil
 }
 
-func evalFastStructLoopConcatValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopConcatValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (any, bool, error) {
 	if value == nil || value.Kind != compiler.FastValueConcat || value.Left == nil || value.Right == nil {
 		return nil, false, nil
 	}
@@ -931,7 +931,7 @@ func evalFastStructLoopConcatValue(value *compiler.FastValuePlan, ctx hctx.Conte
 	return result, true, nil
 }
 
-func evalFastStructLoopLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (interface{}, bool, error) {
+func evalFastStructLoopLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (any, bool, error) {
 	left, ok, err := evalFastStructLoopValue(value.Left, ctx, bindings, loopKey, item)
 	if err != nil {
 		return nil, true, err
@@ -956,7 +956,7 @@ func evalFastStructLoopLogicalInfixValue(value *compiler.FastValuePlan, ctx hctx
 	return ok && isTruthyFastValue(right), true, nil
 }
 
-func evalFastStructLoopConditionPlan(plan *fastStructLoopConditionPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (bool, bool, error) {
+func evalFastStructLoopConditionPlan(plan *fastStructLoopConditionPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (bool, bool, error) {
 	if plan == nil {
 		return false, false, nil
 	}
@@ -1022,7 +1022,7 @@ func evalFastStructLoopConditionPlan(plan *fastStructLoopConditionPlan, ctx hctx
 	}
 }
 
-func evalFastStructLoopConditionOperand(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey interface{}, item reflect.Value) (fastConditionOperandValue, bool, error) {
+func evalFastStructLoopConditionOperand(plan *fastStructLoopCallArgPlan, ctx hctx.Context, bindings fastRenderBindings, loopKey any, item reflect.Value) (fastConditionOperandValue, bool, error) {
 	if plan == nil {
 		return fastConditionOperandValue{}, true, nil
 	}
@@ -1188,7 +1188,7 @@ func (v fastConditionOperandValue) numericValue() (numericValue, bool) {
 	return numericValueFromGo(v.raw)
 }
 
-func (v fastConditionOperandValue) goValue() interface{} {
+func (v fastConditionOperandValue) goValue() any {
 	if v.hasReflect {
 		return fastReflectInterface(v.reflect)
 	}
@@ -1210,7 +1210,7 @@ func fastStructLoopElementType(iterType reflect.Type) (reflect.Type, bool) {
 		return nil, false
 	}
 	elemType := iterType.Elem()
-	if elemType.Kind() == reflect.Ptr {
+	if elemType.Kind() == reflect.Pointer {
 		elemType = elemType.Elem()
 	}
 	if elemType.Kind() != reflect.Struct {

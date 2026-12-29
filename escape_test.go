@@ -21,7 +21,7 @@ func Test_Render_HTML_Escape(t *testing.T) {
 	r := require.New(t)
 
 	input := `<%= escapedHTML() %>|<%= unescapedHTML() %>|<%= raw("<b>unsafe</b>") %>`
-	s, err := plush.Render(input, plush.NewContextWith(map[string]interface{}{
+	s, err := plush.Render(input, plush.NewContextWith(map[string]any{
 		"escapedHTML": func() string {
 			return "<b>unsafe</b>"
 		},

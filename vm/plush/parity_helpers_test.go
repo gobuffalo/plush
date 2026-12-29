@@ -13,7 +13,7 @@ import (
 
 func Test_Parity_Phase_6_Helper_Invocation_Matrix(t *testing.T) {
 	t.Run("context and positional args", func(t *testing.T) {
-		compareRender(t, `<%= greet(name) %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= greet(name) %>`, contextWith(map[string]any{
 			"name": "mark",
 			"greet": func(name string) string {
 				return "hi " + name
@@ -22,7 +22,7 @@ func Test_Parity_Phase_6_Helper_Invocation_Matrix(t *testing.T) {
 	})
 
 	t.Run("variable arg expression", func(t *testing.T) {
-		compareRender(t, `<%= greet(first + last) %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= greet(first + last) %>`, contextWith(map[string]any{
 			"first": "ma",
 			"last":  "rk",
 			"greet": func(name string) string {
@@ -32,7 +32,7 @@ func Test_Parity_Phase_6_Helper_Invocation_Matrix(t *testing.T) {
 	})
 
 	t.Run("variadic helpers", func(t *testing.T) {
-		compareRender(t, `<%= count(1, 2, 3) %>|<%= prefix("a", "b", "c") %>|<%= empty() %>|<%= fixed(4) %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= count(1, 2, 3) %>|<%= prefix("a", "b", "c") %>|<%= empty() %>|<%= fixed(4) %>`, contextWith(map[string]any{
 			"count": func(values ...int) int {
 				return len(values)
 			},
@@ -49,7 +49,7 @@ func Test_Parity_Phase_6_Helper_Invocation_Matrix(t *testing.T) {
 	})
 
 	t.Run("variadic wrong type errors", func(t *testing.T) {
-		compareBothRenderError(t, `<%= count(1, 2, "bad") %>`, contextWith(map[string]interface{}{
+		compareBothRenderError(t, `<%= count(1, 2, "bad") %>`, contextWith(map[string]any{
 			"count": func(values ...int) int {
 				return len(values)
 			},
@@ -57,7 +57,7 @@ func Test_Parity_Phase_6_Helper_Invocation_Matrix(t *testing.T) {
 	})
 
 	t.Run("nil args", func(t *testing.T) {
-		compareRender(t, `<%= lookup(nil, "k") %><%= lookup(one, "k") %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= lookup(nil, "k") %><%= lookup(one, "k") %>`, contextWith(map[string]any{
 			"one": map[string]string{"k": "test"},
 			"lookup": func(values map[string]string, key string) string {
 				if values == nil {
@@ -71,7 +71,7 @@ func Test_Parity_Phase_6_Helper_Invocation_Matrix(t *testing.T) {
 
 func Test_Parity_Phase_6_Helper_Return_Matrix(t *testing.T) {
 	t.Run("no return", func(t *testing.T) {
-		compareRender(t, `<%= remember("x") %><%= value %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= remember("x") %><%= value %>`, contextWith(map[string]any{
 			"value": "",
 			"remember": func(value string) {
 			},
@@ -79,7 +79,7 @@ func Test_Parity_Phase_6_Helper_Return_Matrix(t *testing.T) {
 	})
 
 	t.Run("single return", func(t *testing.T) {
-		compareRender(t, `<%= greet() %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= greet() %>`, contextWith(map[string]any{
 			"greet": func() string {
 				return "hello"
 			},
@@ -87,7 +87,7 @@ func Test_Parity_Phase_6_Helper_Return_Matrix(t *testing.T) {
 	})
 
 	t.Run("value error success", func(t *testing.T) {
-		compareRender(t, `<%= greet() %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= greet() %>`, contextWith(map[string]any{
 			"greet": func() (string, error) {
 				return "hello", nil
 			},
@@ -95,7 +95,7 @@ func Test_Parity_Phase_6_Helper_Return_Matrix(t *testing.T) {
 	})
 
 	t.Run("value error failure", func(t *testing.T) {
-		compareBothRenderError(t, `<%= fail() %>`, contextWith(map[string]interface{}{
+		compareBothRenderError(t, `<%= fail() %>`, contextWith(map[string]any{
 			"fail": func() (string, error) {
 				return "hidden", errors.New("phase6 failure")
 			},
@@ -105,18 +105,18 @@ func Test_Parity_Phase_6_Helper_Return_Matrix(t *testing.T) {
 
 func Test_Parity_Phase_6_Optional_Injection_Matrix(t *testing.T) {
 	t.Run("map injection", func(t *testing.T) {
-		compareRender(t, `<%= foo() %>|<%= bar({name: "mark"}) %>`, contextWith(map[string]interface{}{
-			"foo": func(opts map[string]interface{}) string {
+		compareRender(t, `<%= foo() %>|<%= bar({name: "mark"}) %>`, contextWith(map[string]any{
+			"foo": func(opts map[string]any) string {
 				return fmt.Sprint(len(opts))
 			},
-			"bar": func(opts map[string]interface{}) string {
+			"bar": func(opts map[string]any) string {
 				return opts["name"].(string)
 			},
 		}))
 	})
 
 	t.Run("plush helper context", func(t *testing.T) {
-		compareRender(t, `<%= blockCheck() { return "block" } %>|<%= blockCheck() %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= blockCheck() { return "block" } %>|<%= blockCheck() %>`, contextWith(map[string]any{
 			"blockCheck": func(help rootplush.HelperContext) string {
 				if help.HasBlock() {
 					body, _ := help.Block()
@@ -128,7 +128,7 @@ func Test_Parity_Phase_6_Optional_Injection_Matrix(t *testing.T) {
 	})
 
 	t.Run("hctx helper context", func(t *testing.T) {
-		compareRender(t, `<%= blockCheck() { return "block" } %>|<%= blockCheck() %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= blockCheck() { return "block" } %>|<%= blockCheck() %>`, contextWith(map[string]any{
 			"blockCheck": func(help hctx.HelperContext) string {
 				if help.HasBlock() {
 					body, _ := help.Block()
@@ -140,7 +140,7 @@ func Test_Parity_Phase_6_Optional_Injection_Matrix(t *testing.T) {
 	})
 
 	t.Run("helper context and preceding default argument", func(t *testing.T) {
-		compareRender(t, `<%= join_values("left", "right") %>|<%= join_values("left", "right", "wide") %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= join_values("left", "right") %>|<%= join_values("left", "right", "wide") %>`, contextWith(map[string]any{
 			"suffix": "ctx",
 			"join_values": func(left, right, mode string, help rootplush.HelperContext) string {
 				return left + ":" + right + ":" + mode + ":" + help.Value("suffix").(string)
@@ -149,7 +149,7 @@ func Test_Parity_Phase_6_Optional_Injection_Matrix(t *testing.T) {
 	})
 
 	t.Run("helper context and preceding numeric default argument", func(t *testing.T) {
-		compareRender(t, `<%= format_count("items") %>|<%= format_count("items", 7) %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= format_count("items") %>|<%= format_count("items", 7) %>`, contextWith(map[string]any{
 			"suffix": "ctx",
 			"format_count": func(label string, count int, help rootplush.HelperContext) string {
 				return fmt.Sprintf("%s:%d:%s", label, count, help.Value("suffix").(string))
@@ -160,10 +160,10 @@ func Test_Parity_Phase_6_Optional_Injection_Matrix(t *testing.T) {
 
 func Test_Parity_Phase_6_Helper_Context_Block_With_And_Render(t *testing.T) {
 	t.Run("block with child context", func(t *testing.T) {
-		compareRender(t, `<%= wrap({name: "mark"}) { return prefix + name } %><%= name %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= wrap({name: "mark"}) { return prefix + name } %><%= name %>`, contextWith(map[string]any{
 			"name":   "outer",
 			"prefix": "hi ",
-			"wrap": func(data map[string]interface{}, help rootplush.HelperContext) (template.HTML, error) {
+			"wrap": func(data map[string]any, help rootplush.HelperContext) (template.HTML, error) {
 				ctx := help.New()
 				for k, v := range data {
 					ctx.Set(k, v)
@@ -175,7 +175,7 @@ func Test_Parity_Phase_6_Helper_Context_Block_With_And_Render(t *testing.T) {
 	})
 
 	t.Run("render with current context", func(t *testing.T) {
-		compareRender(t, `<%= renderSnippet() %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= renderSnippet() %>`, contextWith(map[string]any{
 			"name": "mark",
 			"renderSnippet": func(help rootplush.HelperContext) (template.HTML, error) {
 				body, err := help.Render(`<strong><%= name %></strong>`)
@@ -191,7 +191,7 @@ func Test_Parity_Helper_Context_Set_Bindings_After_Native_Helper_Calls(t *testin
 	}
 
 	t.Run("silent call", func(t *testing.T) {
-		compareRender(t, `<% seed() %><%= label %>|<%= widget.Label %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<% seed() %><%= label %>|<%= widget.Label %>`, contextWith(map[string]any{
 			"seed": func(help rootplush.HelperContext) {
 				help.Set("label", "ready")
 				help.Set("widget", widget{Label: "visible"})
@@ -200,7 +200,7 @@ func Test_Parity_Helper_Context_Set_Bindings_After_Native_Helper_Calls(t *testin
 	})
 
 	t.Run("block call", func(t *testing.T) {
-		compareRender(t, `<%= seed() { %><%= label %>|<%= widget.Label %><% } %>-><%= label %>|<%= widget.Label %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= seed() { %><%= label %>|<%= widget.Label %><% } %>-><%= label %>|<%= widget.Label %>`, contextWith(map[string]any{
 			"seed": func(help rootplush.HelperContext) (template.HTML, error) {
 				help.Set("label", "before")
 				help.Set("widget", widget{Label: "before"})
@@ -216,7 +216,7 @@ func Test_Parity_Helper_Context_Set_Bindings_After_Native_Helper_Calls(t *testin
 	})
 
 	t.Run("block with child assignment", func(t *testing.T) {
-		compareRender(t, `<%= scope() { %><%= label %><% label = "updated" %>|<%= label %><% } %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<%= scope() { %><%= label %><% label = "updated" %>|<%= label %><% } %>`, contextWith(map[string]any{
 			"scope": func(help rootplush.HelperContext) (template.HTML, error) {
 				child := help.New()
 				child.Set("label", "initial")
@@ -236,9 +236,9 @@ func Test_Parity_Helper_Context_Includes_Loop_Binding_For_Render_Like_Helper(t *
 		BlockID string
 	}
 
-	compareRender(t, `<%= for (_, block) in blocks { %><%= render(block.Type + ".plush.html", {settings: block}) %><% } %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= for (_, block) in blocks { %><%= render(block.Type + ".plush.html", {settings: block}) %><% } %>`, contextWith(map[string]any{
 		"blocks": []renderBlock{{Type: "settings-panel", BlockID: "test-1234"}},
-		"render": func(fileName string, data map[string]interface{}, help rootplush.HelperContext) (template.HTML, error) {
+		"render": func(fileName string, data map[string]any, help rootplush.HelperContext) (template.HTML, error) {
 			block, ok := help.Value("block").(renderBlock)
 			if !ok {
 				return "", fmt.Errorf("%q: unknown identifier", "block")
@@ -254,7 +254,7 @@ func Test_Parity_Helper_Context_Includes_Loop_Binding_For_Render_Like_Helper(t *
 
 func Test_Parity_Phase_6_Helper_Block_Scope_Behavior(t *testing.T) {
 	t.Run("assignment updates outer scope", func(t *testing.T) {
-		compareRender(t, `<% let value = "before" %><%= run() { value = "after" } %><%= value %>`, contextWith(map[string]interface{}{
+		compareRender(t, `<% let value = "before" %><%= run() { value = "after" } %><%= value %>`, contextWith(map[string]any{
 			"run": func(help rootplush.HelperContext) string {
 				body, _ := help.Block()
 				return body
@@ -263,7 +263,7 @@ func Test_Parity_Phase_6_Helper_Block_Scope_Behavior(t *testing.T) {
 	})
 
 	t.Run("local let does not leak", func(t *testing.T) {
-		compareBothRenderError(t, `<%= run() { let inner = "secret" } %><%= inner %>`, contextWith(map[string]interface{}{
+		compareBothRenderError(t, `<%= run() { let inner = "secret" } %><%= inner %>`, contextWith(map[string]any{
 			"run": func(help rootplush.HelperContext) string {
 				body, _ := help.Block()
 				return body
@@ -273,7 +273,7 @@ func Test_Parity_Phase_6_Helper_Block_Scope_Behavior(t *testing.T) {
 }
 
 func Test_Parity_Phase_6_Method_Calls_And_Helper_Return_Chains(t *testing.T) {
-	compareRender(t, `<%= greeter.Greet("mark") %>|<%= makeGreeter().Greet("mido") %>|<%= makeName().Echo() %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= greeter.Greet("mark") %>|<%= makeGreeter().Greet("mido") %>|<%= makeName().Echo() %>`, contextWith(map[string]any{
 		"greeter": phase6Greeter{},
 		"makeGreeter": func() phase6Greeter {
 			return phase6Greeter{}
@@ -301,7 +301,7 @@ func Test_Parity_Phase_6_Unknown_Helper_Errors(t *testing.T) {
 }
 
 func Test_Parity_Phase_6_Helper_Error_Contains_Returned_Error(t *testing.T) {
-	_, err := renderVM(t, `<%= fail() %>`, contextWith(map[string]interface{}{
+	_, err := renderVM(t, `<%= fail() %>`, contextWith(map[string]any{
 		"fail": func() (string, error) {
 			return "", errors.New("phase6 returned error")
 		},

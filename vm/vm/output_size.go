@@ -141,10 +141,7 @@ func beginOutputSizeObservation(bytecode *compiler.Bytecode, fallback int, ctx h
 			observation.overheadBefore = overheadHint
 		}
 		if observation.profileFallback {
-			fallbackOverhead := observation.profileFallbackMin
-			if observation.staticSize > fallbackOverhead {
-				fallbackOverhead = observation.staticSize
-			}
+			fallbackOverhead := max(observation.staticSize, observation.profileFallbackMin)
 			if fallback > fallbackOverhead {
 				fallbackOverhead = fallback
 			}
@@ -201,10 +198,7 @@ func beginOutputSizeObservation(bytecode *compiler.Bytecode, fallback int, ctx h
 }
 
 func capUnstableTemplateGrow(hint, staticSize, minimum int) int {
-	limit := minimum
-	if staticSize > limit {
-		limit = staticSize
-	}
+	limit := max(staticSize, minimum)
 	if limit < 0 {
 		limit = 0
 	}
@@ -261,7 +255,7 @@ func fileOutputScopeLayoutYield(scope *fileOutputSizeScope, filename string, ctx
 	return yieldSize, layoutPass == pass.ID
 }
 
-func buffaloYieldOutputSize(value interface{}) (int, bool) {
+func buffaloYieldOutputSize(value any) (int, bool) {
 	switch value := value.(type) {
 	case template.HTML:
 		return len(value), true
@@ -305,10 +299,7 @@ func applyOutputSizeHeadroom(growHint, headroom, maximumHint int) (int, int) {
 }
 
 func capUnstablePartialGrow(hint, staticSize int) int {
-	limit := unstablePartialGrowLimit
-	if staticSize > limit {
-		limit = staticSize
-	}
+	limit := max(staticSize, unstablePartialGrowLimit)
 	if hint > limit {
 		return limit
 	}
@@ -500,10 +491,7 @@ func recordOutputActual(bytecode *compiler.Bytecode, actual int, observation out
 	overheadAfter := 0
 	overheadPredictorAfter := ""
 	if observation.contextual {
-		overheadActual = actual - observation.yieldSize
-		if overheadActual < 0 {
-			overheadActual = 0
-		}
+		overheadActual = max(actual-observation.yieldSize, 0)
 		if observation.layoutProfile != nil {
 			prediction := observation.layoutPrediction.AfterObservation(observation.yieldSize)
 			overheadAfter = prediction.Overhead

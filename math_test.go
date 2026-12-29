@@ -116,7 +116,7 @@ func Test_Render_String_Math(t *testing.T) {
 func Test_Render_Operator_Undefined_Var(t *testing.T) {
 	tests := []struct {
 		operator      string
-		result        interface{}
+		result        any
 		errorExpected bool
 	}{
 		{"+", "", true},
@@ -190,7 +190,7 @@ func Test_Render_Safe_Mixed_Numeric_Comparisons(t *testing.T) {
 		Stats stats
 	}
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"i32":     int32(0),
 		"i32v":    int32(3),
 		"neg":     int32(-1),

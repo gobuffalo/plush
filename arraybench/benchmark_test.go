@@ -24,7 +24,7 @@ func BenchmarkFixedArrayLoop(b *testing.B) {
 	for _, scenario := range []struct {
 		name    string
 		count   int
-		value   interface{}
+		value   any
 		text    string
 		pointer bool
 	}{
@@ -51,7 +51,7 @@ func BenchmarkFixedArrayLoop(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			ctx := rootplush.NewContextWith(map[string]interface{}{"items": items})
+			ctx := rootplush.NewContextWith(map[string]any{"items": items})
 			out, err := tmpl.Render(ctx)
 			if err != nil || out != strings.Repeat(scenario.text+";", scenario.count) {
 				b.Fatalf("unexpected output %q: %v", out, err)
@@ -91,7 +91,7 @@ func BenchmarkStringValueLoop(b *testing.B) {
 				items[i] = scenario.value
 			}
 			expected := strings.Repeat(html.EscapeString(scenario.value)+";", scenario.count)
-			ctx := rootplush.NewContextWith(map[string]interface{}{
+			ctx := rootplush.NewContextWith(map[string]any{
 				"items":     items,
 				"container": &chainedLoopContainer{items: &chainedLoopItems{items: items}},
 			})

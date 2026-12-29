@@ -30,7 +30,7 @@ func isNumericOperator(op string) bool {
 	}
 }
 
-func numericValueFromGo(value interface{}) (numericValue, bool) {
+func numericValueFromGo(value any) (numericValue, bool) {
 	if value == nil {
 		return numericValue{}, false
 	}
@@ -49,13 +49,13 @@ func numericValueFromGo(value interface{}) (numericValue, bool) {
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
 		return numericValue{kind: numericUnsigned, u: rv.Uint()}, true
 	case reflect.Float32, reflect.Float64:
-		return numericValue{kind: numericFloat, f: rv.Convert(reflect.TypeOf(float64(0))).Float()}, true
+		return numericValue{kind: numericFloat, f: rv.Convert(reflect.TypeFor[float64]()).Float()}, true
 	default:
 		return numericValue{}, false
 	}
 }
 
-func evalNumericOperator(left, right numericValue, op string) (interface{}, error) {
+func evalNumericOperator(left, right numericValue, op string) (any, error) {
 	switch op {
 	case "==":
 		return compareNumericEquality(left, right), nil
@@ -203,7 +203,7 @@ func compareUintOrdered(op string, left, right uint64) (bool, error) {
 	}
 }
 
-func numericArithmetic(left, right numericValue, op string) (interface{}, error) {
+func numericArithmetic(left, right numericValue, op string) (any, error) {
 	if left.kind == numericFloat || right.kind == numericFloat {
 		l := left.float64()
 		r := right.float64()
@@ -276,7 +276,7 @@ func numericArithmetic(left, right numericValue, op string) (interface{}, error)
 	}
 }
 
-func signedNumericResult(value int64) interface{} {
+func signedNumericResult(value int64) any {
 	asInt := int(value)
 	if int64(asInt) == value {
 		return asInt

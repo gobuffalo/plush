@@ -14,7 +14,7 @@ import (
 )
 
 func Test_VM_Fast_Writer_Write_Source_Partial_Inherits_Context_And_Scopes_Data(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"inherited": "parent",
 		"local":     "outer",
 		"nullable":  "outer",
@@ -25,7 +25,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Inherits_Context_And_Scopes_Data(t
 	err := w.WriteSourcePartial(
 		"runtime/context.plush",
 		`<%= inherited %>|<%= local %>|<%= nullable %>`,
-		map[string]interface{}{"local": "inner", "nullable": nil},
+		map[string]any{"local": "inner", "nullable": nil},
 	)
 	require.NoError(t, err)
 	require.Equal(t, "parent|inner|", out.String())
@@ -58,7 +58,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Warm_Plan_Renders_Current_Loop_Dat
 	const name = "runtime/items.plush"
 	const source = `<%= for (_, item) in items { %><%= item %>|<% } %>`
 
-	require.NoError(t, w.WriteSourcePartial(name, source, map[string]interface{}{
+	require.NoError(t, w.WriteSourcePartial(name, source, map[string]any{
 		"items": []string{"one", "two"},
 	}))
 	links := partialBytecodeLinks(ctx)
@@ -66,14 +66,14 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Warm_Plan_Renders_Current_Loop_Dat
 	_, ok := links.sourcePartialPlan(key, hashString(source))
 	require.True(t, ok)
 
-	require.NoError(t, w.WriteSourcePartial(name, source, map[string]interface{}{
+	require.NoError(t, w.WriteSourcePartial(name, source, map[string]any{
 		"items": []string{"three"},
 	}))
 	require.Equal(t, "one|two|three|", out.String())
 }
 
 func Test_VM_Fast_Writer_Write_Source_Partial_Plan_Isolates_Parent_Template_Identity(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		meta.TemplateFileKey:         "/templates/tenant-a/page.plush",
 		meta.TemplateBaseFileNameKey: "page",
 		meta.TemplateExtensionKey:    "plush",
@@ -94,7 +94,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Plan_Isolates_Parent_Template_Iden
 func Test_VM_Fast_Writer_Write_Source_Partial_Plan_Cache_Is_Bounded(t *testing.T) {
 	cache := newPartialBytecodeLinkCache()
 	link := &partialBytecodeLink{bytecode: &compiler.Bytecode{Static: true}}
-	for i := 0; i < maxSourcePartialPlans; i++ {
+	for i := range maxSourcePartialPlans {
 		key := sourcePartialPlanKey{name: "runtime/" + strconv.Itoa(i)}
 		require.True(t, cache.setSourcePartialPlan(key, &sourcePartialPlan{sourceHash: uint64(i), link: link}))
 	}
@@ -107,7 +107,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Plan_Cache_Is_Bounded(t *testing.T
 }
 
 func Test_VM_Fast_Writer_Write_Source_Partial_Can_Render_Nested_Feeder_Partial(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "nested",
 		"partialFeeder": func(name string) (string, error) {
 			if name != "inner.plush" {
@@ -128,7 +128,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Uses_Active_Render_Output(t *testi
 	tmpl, err := Compile(`<%= runtime_fragment() %>`)
 	require.NoError(t, err)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"runtime_fragment": func() template.HTML { return "fallback" },
 		"name":             "Mido",
 	})
@@ -140,7 +140,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Uses_Active_Render_Output(t *testi
 		return w.WriteSourcePartial(
 			"runtime/fragment.plush",
 			`<strong><%= name %>:<%= label %></strong>`,
-			map[string]interface{}{"label": "direct"},
+			map[string]any{"label": "direct"},
 		)
 	})
 
@@ -176,7 +176,7 @@ func Test_VM_Fast_Writer_Write_Source_Partial_Reports_Named_Errors(t *testing.T)
 }
 
 func Test_VM_Render_Source_Partial_Value_Inherits_Context_And_Scopes_Data(t *testing.T) {
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"parent": "outer",
 		"local":  "parent-local",
 	})
@@ -185,7 +185,7 @@ func Test_VM_Render_Source_Partial_Value_Inherits_Context_And_Scopes_Data(t *tes
 		ctx,
 		"runtime/value.plush",
 		`<strong><%= parent %>:<%= local %></strong>`,
-		map[string]interface{}{"local": "child-local"},
+		map[string]any{"local": "child-local"},
 	)
 
 	require.NoError(t, err)

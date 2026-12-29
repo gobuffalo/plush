@@ -179,7 +179,7 @@ func Test_VM_Run_Dispatch_Jump_Write_And_Name_Opcodes(t *testing.T) {
 	instructions = append(instructions, code.Make(code.OpRenderTemplate)...)
 	instructions = append(instructions, code.Make(code.OpWrite)...)
 
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"name": "Mido",
 		"user": vmHelperStruct{Prop: "user-prop"},
 	})
@@ -214,7 +214,7 @@ func Test_VM_Run_Dispatch_Builtin_Context_Override(t *testing.T) {
 	defaultInstructions = append(defaultInstructions, code.Make(code.OpCall, 1)...)
 	defaultInstructions = append(defaultInstructions, code.Make(code.OpPop)...)
 
-	overrideMachine := NewWithContext(&compiler.Bytecode{Instructions: overrideInstructions}, plush.NewContextWith(map[string]interface{}{
+	overrideMachine := NewWithContext(&compiler.Bytecode{Instructions: overrideInstructions}, plush.NewContextWith(map[string]any{
 		"len": "override",
 	}))
 	require.NoError(t, overrideMachine.Run())
@@ -442,7 +442,7 @@ func Test_VM_Run_Dispatch_Error_Branches(t *testing.T) {
 		},
 		{
 			name: "write_name_property",
-			ctx: plush.NewContextWith(map[string]interface{}{
+			ctx: plush.NewContextWith(map[string]any{
 				"user": 1,
 			}),
 			constants: []object.Object{

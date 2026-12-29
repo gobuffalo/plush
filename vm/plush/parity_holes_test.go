@@ -9,7 +9,7 @@ import (
 	"github.com/gobuffalo/plush/v5/helpers/meta"
 )
 
-func holeContext(data map[string]interface{}) contextFactory {
+func holeContext(data map[string]any) contextFactory {
 	return func() hctx.Context {
 		ctx := contextWith(data)()
 		ctx.Set(meta.TemplateFileKey, "phase10.plush")
@@ -65,32 +65,32 @@ func Test_Parity_Holes_Positions_And_Counts(t *testing.T) {
 
 func Test_Parity_Holes_Many(t *testing.T) {
 	input := ""
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		input += `<%H "x" %>`
 	}
 	compareRender(t, input, holeContext(nil))
 }
 
 func Test_Parity_Holes_Inside_If_Blocks(t *testing.T) {
-	compareRender(t, `<%= if (a == "22") { %><%H "testing" %><% } else { %><%H "dddd" %><% } %>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%= if (a == "22") { %><%H "testing" %><% } else { %><%H "dddd" %><% } %>`, holeContext(map[string]any{
 		"a": "22",
 	}))
-	compareRender(t, `<%H if (number > 0){ %><%= "NUMBER" %><% } else { %><%= number %><%  }%>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%H if (number > 0){ %><%= "NUMBER" %><% } else { %><%= number %><%  }%>`, holeContext(map[string]any{
 		"number": 3,
 	}))
 }
 
 func Test_Parity_Holes_Loop_Body(t *testing.T) {
-	compareRender(t, `<%= for (i,v) in items { %><%H "testing" %><%= v %><% } %>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%= for (i,v) in items { %><%H "testing" %><%= v %><% } %>`, holeContext(map[string]any{
 		"items": []string{"a", "b", "c"},
 	}))
-	compareRender(t, `<%H for (i,v) in items { %><%= v %><% } %>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%H for (i,v) in items { %><%= v %><% } %>`, holeContext(map[string]any{
 		"items": []string{"a", "b", "c"},
 	}))
 }
 
 func Test_Parity_Holes_Inside_Helper_Block(t *testing.T) {
-	compareRender(t, `<%= wrap() { %><%H "inside" %><% } %>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%= wrap() { %><%H "inside" %><% } %>`, holeContext(map[string]any{
 		"wrap": func(help rootplush.HelperContext) (template.HTML, error) {
 			body, err := help.Block()
 			return template.HTML("<span>" + body + "</span>"), err
@@ -99,7 +99,7 @@ func Test_Parity_Holes_Inside_Helper_Block(t *testing.T) {
 }
 
 func Test_Parity_Holes_Inside_Partial(t *testing.T) {
-	compareRender(t, `<%= partial("hole.plush") %>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%= partial("hole.plush") %>`, holeContext(map[string]any{
 		"partialFeeder": func(name string) (string, error) {
 			return `<span><%H "inside" %></span>`, nil
 		},
@@ -107,7 +107,7 @@ func Test_Parity_Holes_Inside_Partial(t *testing.T) {
 }
 
 func Test_Parity_Holes_Recursive_Partial(t *testing.T) {
-	compareRender(t, `<%= partial("index.plush") %>`, holeContext(map[string]interface{}{
+	compareRender(t, `<%= partial("index.plush") %>`, holeContext(map[string]any{
 		"number": 3,
 		"partialFeeder": func(string) (string, error) {
 			return `<%=

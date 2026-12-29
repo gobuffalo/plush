@@ -81,7 +81,7 @@ func benchmarkSourcePartialWorkload(b *testing.B, inheritedSource, dataSource st
 				return w.WriteSourcePartial(
 					"runtime/data.plush",
 					dataSource,
-					map[string]interface{}{"label": label},
+					map[string]any{"label": label},
 				)
 			})
 		})
@@ -98,7 +98,7 @@ func benchmarkRuntimeSourceHelper(b *testing.B, parentSource, partialSource stri
 	for i := range scriptLines {
 		scriptLines[i] = `window.runtimeQueue.push({event:"view",enabled:true});`
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"labelArg":    "benchmark",
 		"pageTitle":   "Benchmark",
 		"scriptLines": scriptLines,

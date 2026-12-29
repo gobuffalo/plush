@@ -27,8 +27,8 @@ func Test_Parity_Primitive_Loops_UTF8(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tmpl, err := vmplush.Compile(tt.input)
 			require.NoError(t, err)
-			for _, items := range []interface{}{tt.items[:], tt.items, &tt.items} {
-				factory := contextWith(map[string]interface{}{"items": items})
+			for _, items := range []any{tt.items[:], tt.items, &tt.items} {
+				factory := contextWith(map[string]any{"items": items})
 				out, err := renderInterpreter(tt.input, factory)
 				require.NoError(t, err)
 				require.Equal(t, tt.expected, out)
@@ -47,7 +47,7 @@ func Test_Parity_Primitive_Loops_UTF8(t *testing.T) {
 func Test_Parity_Primitive_Loops_Types(t *testing.T) {
 	for _, tt := range []struct {
 		name     string
-		items    interface{}
+		items    any
 		expected string
 	}{
 		{"int", []int{-1000, 0, 1000}, "-1000;0;1000;"},
@@ -72,18 +72,18 @@ func Test_Parity_Primitive_Loops_Types(t *testing.T) {
 		{"nil bool", []bool(nil), ""},
 		{"custom type fallback", []primitiveLoopCustomValue{1, 2}, "custom;custom;"},
 		{"fixed array", [2]int{1, 2}, "1;2;"},
-		{"mixed fallback", []interface{}{"<a>", 1, false}, "&lt;a&gt;;1;false;"},
+		{"mixed fallback", []any{"<a>", 1, false}, "&lt;a&gt;;1;false;"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			requireBothRender(t, `<%= for (item) in items { %><%= item %>;<% } %>after`, tt.expected+"after", contextWith(map[string]interface{}{"items": tt.items}))
+			requireBothRender(t, `<%= for (item) in items { %><%= item %>;<% } %>after`, tt.expected+"after", contextWith(map[string]any{"items": tt.items}))
 			values := reflect.ValueOf(tt.items)
 			if values.Kind() == reflect.Slice {
 				array := reflect.New(reflect.ArrayOf(values.Len(), values.Type().Elem())).Elem()
 				for i := 0; i < values.Len(); i++ {
 					array.Index(i).Set(values.Index(i))
 				}
-				for _, items := range []interface{}{array.Interface(), array.Addr().Interface()} {
-					requireBothRender(t, `<%= for (item) in items { %><%= item %>;<% } %>after`, tt.expected+"after", contextWith(map[string]interface{}{"items": items}))
+				for _, items := range []any{array.Interface(), array.Addr().Interface()} {
+					requireBothRender(t, `<%= for (item) in items { %><%= item %>;<% } %>after`, tt.expected+"after", contextWith(map[string]any{"items": items}))
 				}
 			}
 		})
@@ -93,14 +93,14 @@ func Test_Parity_Primitive_Loops_Types(t *testing.T) {
 func Test_Parity_Primitive_Loops_Budgets(t *testing.T) {
 	costs := rootplush.ZeroCosts()
 	costs.LoopIteration = 1
-	for _, items := range []interface{}{
+	for _, items := range []any{
 		[]int{1, 2, 3}, []int8{1, 2, 3}, []int16{1, 2, 3}, []int32{1, 2, 3}, []int64{1, 2, 3},
 		[]uint{1, 2, 3}, []uint8{1, 2, 3}, []uint16{1, 2, 3}, []uint32{1, 2, 3}, []uint64{1, 2, 3},
 		[]float32{1, 2, 3}, []float64{1, 2, 3}, []bool{true, false, true},
 		[3]int{1, 2, 3}, &[3]int{1, 2, 3}, [3]string{"a", "b", "c"},
 	} {
-		result := compareBudgetRender(t, `<%= for (item) in items { %>[<%= item %>]<% } %>`, 2, costs, func() map[string]interface{} {
-			return map[string]interface{}{"items": items}
+		result := compareBudgetRender(t, `<%= for (item) in items { %>[<%= item %>]<% } %>`, 2, costs, func() map[string]any {
+			return map[string]any{"items": items}
 		})
 		require.ErrorIs(t, result.vmErr, rootplush.ErrBudgetExceeded)
 	}
@@ -124,7 +124,7 @@ func Test_Parity_Primitive_Loops_String_Bodies(t *testing.T) {
 		{"key fallback", `<%= for (i, item) in items { %><%= i %>:<%= item %>;<% } %>`, "0:a;1:b;", []string{"a", "b"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			requireBothRender(t, tt.input, tt.expected, contextWith(map[string]interface{}{"items": tt.items}))
+			requireBothRender(t, tt.input, tt.expected, contextWith(map[string]any{"items": tt.items}))
 		})
 	}
 }
@@ -133,8 +133,8 @@ func Test_Parity_Primitive_Loops_String_Budget(t *testing.T) {
 	costs := rootplush.ZeroCosts()
 	costs.LoopIteration = 1
 	for _, limit := range []int64{2, 3} {
-		result := compareBudgetRender(t, `<%= for (item) in items { %><%= item %>;<% } %>`, limit, costs, func() map[string]interface{} {
-			return map[string]interface{}{"items": []string{"a", "b", "c"}}
+		result := compareBudgetRender(t, `<%= for (item) in items { %><%= item %>;<% } %>`, limit, costs, func() map[string]any {
+			return map[string]any{"items": []string{"a", "b", "c"}}
 		})
 		if limit == 3 {
 			require.Equal(t, "a;b;c;", result.vmOut)

@@ -93,7 +93,7 @@ func Test_Render_Struct_Pointer_Method_Is_Nil(t *testing.T) {
 	first := &mylist{N: 0}
 	last := first
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		last.Next = &mylist{N: i + 1}
 		last = last.Next
 	}
@@ -108,7 +108,7 @@ func Test_Render_Struct_Pointer_Method_Is_Nil(t *testing.T) {
 	}
 
 	for p := first; p != nil; p = p.Next {
-		ctx := plush.NewContextWith(map[string]interface{}{"p": p})
+		ctx := plush.NewContextWith(map[string]any{"p": p})
 		res, err := plush.Render(input, ctx)
 		r.NoError(err)
 		r.Equal(resE[p.N], res)
@@ -128,7 +128,7 @@ func Test_Render_Struct_Pointer_Value_Nil(t *testing.T) {
 		Name:  "Garn Clapstick",
 		Image: nil,
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": u,
 	})
 	input := `<%= user.Name %>: <%= user.Image %>`
@@ -151,7 +151,7 @@ func Test_Render_Struct_Pointer_Value_Non_Nil(t *testing.T) {
 		Name:  "Scrinch Archipeligo",
 		Image: &image,
 	}
-	ctx := plush.NewContextWith(map[string]interface{}{
+	ctx := plush.NewContextWith(map[string]any{
 		"user": u,
 	})
 	input := `<%= user.Name %>: <%= user.Image %>`

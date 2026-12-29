@@ -123,25 +123,25 @@ func (p parityAccessPerson) GetBorn() time.Time {
 }
 
 func Test_Parity_Struct_Access_Field(t *testing.T) {
-	compareRender(t, `<%= robot.Name %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= robot.Name %>`, contextWith(map[string]any{
 		"robot": parityStringRobot{Name: "bender"},
 	}))
 }
 
 func Test_Parity_Struct_Access_Nested_Method(t *testing.T) {
-	compareRender(t, `<%= robot.Name.Echo() %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= robot.Name.Echo() %>`, contextWith(map[string]any{
 		"robot": parityRobot{Name: "bender"},
 	}))
 }
 
 func Test_Parity_Struct_Access_Slice_Start(t *testing.T) {
-	compareVMRender(t, `<%= robots[0].Name.Echo() %>`, "bender", contextWith(map[string]interface{}{
+	compareVMRender(t, `<%= robots[0].Name.Echo() %>`, "bender", contextWith(map[string]any{
 		"robots": []parityRobot{{Name: "bender"}},
 	}))
 }
 
 func Test_Parity_Struct_Access_Nested_Field(t *testing.T) {
-	compareVMRender(t, `<%= robot.Profile.Names[1].Echo() %>`, "flexo", contextWith(map[string]interface{}{
+	compareVMRender(t, `<%= robot.Profile.Names[1].Echo() %>`, "flexo", contextWith(map[string]any{
 		"robot": parityNestedRobot{
 			Profile: parityRobotProfile{Names: []parityEchoName{"bender", "flexo"}},
 		},
@@ -149,7 +149,7 @@ func Test_Parity_Struct_Access_Nested_Field(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Nested_Slice_Field(t *testing.T) {
-	compareRender(t, `<%= robots[0].Stats[1].Label %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= robots[0].Stats[1].Label %>`, contextWith(map[string]any{
 		"robots": []parityNestedRobot{{
 			Stats: []parityRobotStats{{Label: "first"}, {Label: "second"}},
 		}},
@@ -157,7 +157,7 @@ func Test_Parity_Struct_Access_Nested_Slice_Field(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Nested_Map_Slice_Method(t *testing.T) {
-	compareVMRender(t, `<%= robot.Metadata["owner"].Name.Echo() %>`, "fry", contextWith(map[string]interface{}{
+	compareVMRender(t, `<%= robot.Metadata["owner"].Name.Echo() %>`, "fry", contextWith(map[string]any{
 		"robot": parityNestedRobot{
 			Metadata: map[string]parityRobot{
 				"owner": {Name: "fry"},
@@ -167,7 +167,7 @@ func Test_Parity_Struct_Access_Nested_Map_Slice_Method(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Typed_Map_String_Index(t *testing.T) {
-	requireBothRender(t, `<%= labels["status"] %>|<%= counts["active"] %>|<%= robots["bender"].Name %>`, `&lt;ok&gt;|7|Bender`, contextWith(map[string]interface{}{
+	requireBothRender(t, `<%= labels["status"] %>|<%= counts["active"] %>|<%= robots["bender"].Name %>`, `&lt;ok&gt;|7|Bender`, contextWith(map[string]any{
 		"labels": map[string]string{"status": "<ok>"},
 		"counts": map[string]uint32{"active": 7},
 		"robots": map[string]parityStringRobot{
@@ -177,13 +177,13 @@ func Test_Parity_Struct_Access_Typed_Map_String_Index(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Typed_Interface_Map_String_Index(t *testing.T) {
-	requireBothRender(t, `<%= labels["status"] %>`, `&lt;ok&gt;`, contextWith(map[string]interface{}{
-		"labels": map[interface{}]string{"status": "<ok>"},
+	requireBothRender(t, `<%= labels["status"] %>`, `&lt;ok&gt;`, contextWith(map[string]any{
+		"labels": map[any]string{"status": "<ok>"},
 	}))
 }
 
 func Test_Parity_Struct_Access_Method_Return_Index(t *testing.T) {
-	compareVMRender(t, `<%= robot.GetFriends()[0].Name.Echo() %>`, "leela", contextWith(map[string]interface{}{
+	compareVMRender(t, `<%= robot.GetFriends()[0].Name.Echo() %>`, "leela", contextWith(map[string]any{
 		"robot": parityNestedRobot{
 			Friends: []parityRobot{{Name: "leela"}},
 		},
@@ -191,7 +191,7 @@ func Test_Parity_Struct_Access_Method_Return_Index(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Method_On_Nested_Field(t *testing.T) {
-	compareRender(t, `<%= robot.Avatar.URL() %>`, contextWith(map[string]interface{}{
+	compareRender(t, `<%= robot.Avatar.URL() %>`, contextWith(map[string]any{
 		"robot": parityNestedRobot{
 			Avatar: "bender.jpg",
 		},
@@ -199,7 +199,7 @@ func Test_Parity_Struct_Access_Method_On_Nested_Field(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Method_Return_Native_Chain(t *testing.T) {
-	requireBothRender(t, `<%= nour.GetBorn().Format("Jan 2, 2006") %>`, "Jan 11, 1993", contextWith(map[string]interface{}{
+	requireBothRender(t, `<%= nour.GetBorn().Format("Jan 2, 2006") %>`, "Jan 11, 1993", contextWith(map[string]any{
 		"nour": parityAccessPerson{
 			born: time.Date(1993, time.January, 11, 0, 0, 0, 0, time.UTC),
 		},
@@ -207,7 +207,7 @@ func Test_Parity_Struct_Access_Method_Return_Native_Chain(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Nested_Function_Returns(t *testing.T) {
-	compareVMRender(t, `<%= factory().Robots().Name().Echo() %>`, "nested", contextWith(map[string]interface{}{
+	compareVMRender(t, `<%= factory().Robots().Name().Echo() %>`, "nested", contextWith(map[string]any{
 		"factory": func() parityFunctionReturnFactory {
 			return parityFunctionReturnFactory{
 				robot: parityFunctionReturnRobot{name: "nested"},
@@ -239,7 +239,7 @@ func Test_Parity_Struct_Access_Phase_5_Matrix(t *testing.T) {
 	}
 	robots := []parityAccessRobot{robot}
 
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"robot":     robot,
 		"robots":    robots,
 		"key":       "owner",
@@ -290,7 +290,7 @@ func Test_Parity_Struct_Access_Phase_5_Matrix(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Reflection_Compatibility(t *testing.T) {
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"structRobot": parityPointerMethodRobot{name: "struct"},
 		"ptrRobot":    &parityPointerMethodRobot{name: "ptr"},
 		"nilRobot": parityAccessRobot{
@@ -317,7 +317,7 @@ func Test_Parity_Struct_Access_Reflection_Compatibility(t *testing.T) {
 }
 
 func Test_Parity_Struct_Access_Typed_Collections(t *testing.T) {
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"holder": parityArrayHolder{
 			Items: [2]parityAccessRobot{{Name: "zero"}, {Name: "one"}},
 		},
@@ -339,7 +339,7 @@ func Test_Parity_Struct_Access_Errors(t *testing.T) {
 		employee []privatePeople
 	}
 
-	ctx := contextWith(map[string]interface{}{
+	ctx := contextWith(map[string]any{
 		"departments": map[string]privateEmployee{
 			"HR": {employee: []privatePeople{{FirstName: "John"}}},
 		},

@@ -1,0 +1,57 @@
+name: Fuzz
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: "Fuzz duration per target (e.g. 30s, 2m)"
+        required: false
+        default: "30s"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fuzz:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pkg: ./parser
+            target: FuzzParse
+          - pkg: .
+            target: FuzzRender
+          - pkg: ./vm/plush
+            target: FuzzVMRender
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+
+      - name: Run ${{ matrix.target }}
+        env:
+          FUZZTIME: ${{ github.event_name == 'workflow_dispatch' && inputs.fuzztime || (github.event_name == 'schedule' && '60s' || '15s') }}
+        run: go test -fuzz=^${{ matrix.target }}$ -fuzztime=${FUZZTIME} ${{ matrix.pkg }}
+
+      - name: Upload failing corpus
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-corpus-${{ matrix.target }}
+          path: "**/testdata/fuzz/**"
+          if-no-files-found: ignore

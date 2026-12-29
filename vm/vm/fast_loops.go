@@ -878,18 +878,6 @@ func fastRenderLoopPartScopeForLet(ctx hctx.Context, bindings fastRenderBindings
 	return childCtx, scopedBindings, undo, scope
 }
 
-func (b *fastRenderBindings) setLocalByName(name string, value any) bool {
-	if b == nil || !fastLoopBindingName(name) {
-		return false
-	}
-	index := fastBindingNameIndex(b.names, name)
-	if index < 0 {
-		return false
-	}
-	b.setLocal(index, value)
-	return true
-}
-
 func fastBindingNameIndex(names []string, name string) int {
 	for i := range names {
 		if names[i] == name {

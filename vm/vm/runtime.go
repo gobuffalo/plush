@@ -21,10 +21,6 @@ func NewWithContext(bytecode *compiler.Bytecode, ctx hctx.Context) *VM {
 	return newWithContext(bytecode, ctx, false)
 }
 
-func newPooledWithContext(bytecode *compiler.Bytecode, ctx hctx.Context) *VM {
-	return newWithContext(bytecode, ctx, true)
-}
-
 func newPooledWithContextDiagnostics(bytecode *compiler.Bytecode, ctx hctx.Context, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) *VM {
 	return newWithContextDiagnostics(bytecode, ctx, true, vmHotspots)
 }

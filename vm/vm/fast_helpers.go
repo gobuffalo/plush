@@ -257,13 +257,6 @@ func writeRegisteredFastHelperNamed(out *strings.Builder, ctx hctx.Context, name
 	return handled, err
 }
 
-func callRegisteredFastValueHelper(ctx hctx.Context, name string, helper FastValueHelperFunc, args *fastCallArgs, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (any, bool, error) {
-	return callRegisteredFastValueHelperRegistration(ctx, name, fastValueHelperRegistration{
-		mode:      fastValueHelperReadWrite,
-		readWrite: helper,
-	}, args, vmHotspots)
-}
-
 func callRegisteredFastValueHelperRegistration(ctx hctx.Context, name string, registration fastValueHelperRegistration, args *fastCallArgs, vmHotspots plush.RenderVMHotspotDiagnosticsRecorder) (any, bool, error) {
 	switch registration.mode {
 	case fastValueHelperReadWrite:

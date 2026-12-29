@@ -1100,7 +1100,7 @@ func buildPropertyLookup(rt reflect.Type, name string) propertyLookup {
 	if method, ok := rt.MethodByName(name); ok {
 		return propertyLookup{kind: propertyLookupValueMethod, index: method.Index}
 	}
-	if method, ok := reflect.PtrTo(rt).MethodByName(name); ok {
+	if method, ok := reflect.PointerTo(rt).MethodByName(name); ok {
 		return propertyLookup{kind: propertyLookupPointerMethod, index: method.Index}
 	}
 	if rt.Kind() == reflect.Struct {

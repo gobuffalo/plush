@@ -2,6 +2,7 @@ package compiler
 
 import (
 	"math"
+	"runtime"
 	"strconv"
 	"sync/atomic"
 )
@@ -15,6 +16,8 @@ const layoutOutputRefinementWarmSamples = uint64(4)
 const layoutOutputRefinementMaxDepth = 3
 const layoutOutputRefinementMinWidth = 8 << 10
 const layoutOutputRefinementMaxChildren = int32(16)
+
+var layoutOutputRefinementPending = &layoutOutputSizeRefinement{}
 
 const LayoutOutputPredictorAbsolute = "absolute"
 const LayoutOutputPredictorRatio = "ratio"
@@ -161,6 +164,10 @@ func (p *LayoutOutputSizeProfile) layoutStats(yieldSize int) layoutOutputSizeSel
 	}
 	for {
 		refinement := selection.stats.refinement.Load()
+		for refinement == layoutOutputRefinementPending {
+			runtime.Gosched()
+			refinement = selection.stats.refinement.Load()
+		}
 		if refinement == nil && p.shouldRefine(selection) {
 			refinement = p.refine(selection)
 		}
@@ -192,23 +199,34 @@ func (p *LayoutOutputSizeProfile) shouldRefine(selection layoutOutputSizeSelecti
 }
 
 func (p *LayoutOutputSizeProfile) refine(selection layoutOutputSizeSelection) *layoutOutputSizeRefinement {
-	if refinement := selection.stats.refinement.Load(); refinement != nil {
-		return refinement
-	}
-	if !p.reserveRefinementChildren() {
-		return nil
-	}
-	midpoint := selection.lower + (selection.upper-selection.lower)/2
-	candidate := &layoutOutputSizeRefinement{
-		midpoint:  midpoint,
-		lowerName: layoutOutputSizeRangeName(selection.lower, midpoint),
-		upperName: layoutOutputSizeRangeName(midpoint, selection.upper),
-	}
-	if selection.stats.refinement.CompareAndSwap(nil, candidate) {
+	for {
+		refinement := selection.stats.refinement.Load()
+		if refinement == layoutOutputRefinementPending {
+			runtime.Gosched()
+			continue
+		}
+		if refinement != nil {
+			return refinement
+		}
+		if p.refinementChildren.Load()+2 > layoutOutputRefinementMaxChildren {
+			return nil
+		}
+		if !selection.stats.refinement.CompareAndSwap(nil, layoutOutputRefinementPending) {
+			continue
+		}
+		if !p.reserveRefinementChildren() {
+			selection.stats.refinement.Store(nil)
+			return nil
+		}
+		midpoint := selection.lower + (selection.upper-selection.lower)/2
+		candidate := &layoutOutputSizeRefinement{
+			midpoint:  midpoint,
+			lowerName: layoutOutputSizeRangeName(selection.lower, midpoint),
+			upperName: layoutOutputSizeRangeName(midpoint, selection.upper),
+		}
+		selection.stats.refinement.Store(candidate)
 		return candidate
 	}
-	p.refinementChildren.Add(-2)
-	return selection.stats.refinement.Load()
 }
 
 func (p *LayoutOutputSizeProfile) reserveRefinementChildren() bool {

@@ -325,6 +325,39 @@ func Test_LayoutOutputSizeProfile_Concurrent_Refinement_Installs_Once(t *testing
 	require.Equal(t, int32(2), profile.refinementChildren.Load())
 }
 
+func Test_LayoutOutputSizeProfile_Concurrent_Refinement_At_Budget_Boundary(t *testing.T) {
+	var profile LayoutOutputSizeProfile
+	seedUnstableLayoutRange(t, &profile, 200<<10, 248<<10)
+	profile.refinementChildren.Store(layoutOutputRefinementMaxChildren - 2)
+
+	const workers = 64
+	start := make(chan struct{})
+	stats := make(chan *layoutOutputSizeStats, workers)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for i := 0; i < workers; i++ {
+		go func() {
+			defer wg.Done()
+			<-start
+			_, prediction, _ := profile.Predict(200 << 10)
+			stats <- prediction.stats
+		}()
+	}
+	close(start)
+	wg.Wait()
+	close(stats)
+
+	var selected *layoutOutputSizeStats
+	for current := range stats {
+		if selected == nil {
+			selected = current
+			continue
+		}
+		require.Same(t, selected, current)
+	}
+	require.Equal(t, layoutOutputRefinementMaxChildren, profile.refinementChildren.Load())
+}
+
 func Test_LayoutOutputSizeProfile_In_Flight_Observation_Stays_On_Selected_Parent(t *testing.T) {
 	var profile LayoutOutputSizeProfile
 	for i := 0; i < int(layoutOutputRefinementMinSamples)-1; i++ {

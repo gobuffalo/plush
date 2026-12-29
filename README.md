@@ -1,16 +1,22 @@
 # Plush
 
 [![Standard Test](https://github.com/gobuffalo/plush/actions/workflows/standard-go-test.yml/badge.svg)](https://github.com/gobuffalo/plush/actions/workflows/standard-go-test.yml)
+[![Lint](https://github.com/gobuffalo/plush/actions/workflows/lint.yml/badge.svg)](https://github.com/gobuffalo/plush/actions/workflows/lint.yml)
+[![Fuzz](https://github.com/gobuffalo/plush/actions/workflows/fuzz.yml/badge.svg)](https://github.com/gobuffalo/plush/actions/workflows/fuzz.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/gobuffalo/plush/v5.svg)](https://pkg.go.dev/github.com/gobuffalo/plush/v5)
 
-Plush is the templating system that [Go](http://golang.org) both needs _and_ deserves. Powerful, flexible, and extendable, Plush is there to make writing your templates that much easier.
+Plush is the templating system that [Go](https://go.dev) both needs _and_ deserves. Powerful, flexible, and extendable, Plush is there to make writing your templates that much easier.
 
 **[Introduction Video](https://blog.gobuffalo.io/introduction-to-plush-82a8a12cf98a#.y9t0g4xq2)**
 
+## Supported Go Versions
+
+Plush requires **Go 1.26 or later** (following Go's two-release support policy). CI tests against Go `1.26` and `1.27` on Linux and Windows.
+
 ## Installation
 
-```text
-$ go get -u github.com/gobuffalo/plush
+```sh
+go get github.com/gobuffalo/plush/v5
 ```
 
 ## Usage
@@ -1676,6 +1682,34 @@ for name, units := range s.ByFunction {
 | `ByFunction` | Per-function breakdown (map of name → units) |
 
 
+
+## Development
+
+Plush is pure Go (no CGO or external services required).
+
+### Run Tests
+
+```sh
+go test -race -cover ./...
+```
+
+### Lint
+
+CI runs [`golangci-lint`](https://golangci-lint.run/) (`v2.16+`) using `.golangci.yml`:
+
+```sh
+golangci-lint run ./...
+```
+
+### Fuzzing
+
+Fuzz targets cover the parser, interpreter renderer, and VM renderer:
+
+```sh
+go test -fuzz=^FuzzParse$ -fuzztime=30s ./parser
+go test -fuzz=^FuzzRender$ -fuzztime=30s .
+go test -fuzz=^FuzzVMRender$ -fuzztime=30s ./vm/plush
+```
 
 ### Special Thanks
 

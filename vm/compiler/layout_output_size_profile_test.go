@@ -161,15 +161,18 @@ func Test_LayoutOutputSizeProfile_Prediction_Error_Uses_Complete_Output(t *testi
 func Test_LayoutOutputSizeProfile_ConcurrentStats(t *testing.T) {
 	var profile LayoutOutputSizeProfile
 	const workers = 32
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(workers)
 	for i := 0; i < workers; i++ {
 		go func() {
 			defer wg.Done()
+			<-start
 			stats, _ := profile.Stats(50_796)
 			stats.Observe(379_151)
 		}()
 	}
+	close(start)
 	wg.Wait()
 
 	stats, _ := profile.Stats(50_796)
@@ -180,16 +183,19 @@ func Test_LayoutOutputSizeProfile_ConcurrentStats(t *testing.T) {
 func Test_LayoutOutputSizeProfile_ConcurrentPrediction(t *testing.T) {
 	var profile LayoutOutputSizeProfile
 	const workers = 32
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(workers)
 	for i := 0; i < workers; i++ {
 		go func(offset int) {
 			defer wg.Done()
+			<-start
 			yieldSize := 64_000 + offset
 			_, prediction, _ := profile.Predict(yieldSize)
 			profile.Observe(yieldSize, yieldSize*2, prediction.Overhead, prediction, false)
 		}(i)
 	}
+	close(start)
 	wg.Wait()
 
 	stats, prediction, _ := profile.Predict(64_000)
@@ -301,16 +307,19 @@ func Test_LayoutOutputSizeProfile_Concurrent_Refinement_Installs_Once(t *testing
 	seedUnstableLayoutRange(t, &profile, 200<<10, 248<<10)
 
 	const workers = 64
+	start := make(chan struct{})
 	stats := make(chan *layoutOutputSizeStats, workers)
 	var wg sync.WaitGroup
 	wg.Add(workers)
 	for i := 0; i < workers; i++ {
 		go func() {
 			defer wg.Done()
+			<-start
 			_, prediction, _ := profile.Predict(200 << 10)
 			stats <- prediction.stats
 		}()
 	}
+	close(start)
 	wg.Wait()
 	close(stats)
 

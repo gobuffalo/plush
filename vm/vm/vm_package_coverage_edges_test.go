@@ -812,7 +812,7 @@ func Test_VM_Fast_Struct_Loop_Direct_Writer_And_String_Arg_Remaining_Branches(t 
 		}},
 	}, reflect.TypeOf(vmFastValueHiddenChild{}))
 	require.True(t, ok)
-	arg, ok, err = evalFastStructLoopCallArgString(
+	arg, _, err = evalFastStructLoopCallArgString(
 		&fastStructLoopCallArgPlan{kind: fastStructLoopCallArgAccessChain, accessPlan: hiddenPlan},
 		ctx,
 		bindings,

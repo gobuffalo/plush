@@ -75,15 +75,18 @@ func Test_OutputSizeStats_ConcurrentObserve(t *testing.T) {
 
 	const workers = 16
 	const observations = 128
+	start := make(chan struct{})
 	wg.Add(workers)
 	for worker := 0; worker < workers; worker++ {
 		go func(offset int) {
 			defer wg.Done()
+			<-start
 			for i := 0; i < observations; i++ {
 				stats.Observe(100 + offset + i%8)
 			}
 		}(worker)
 	}
+	close(start)
 	wg.Wait()
 
 	require.Equal(t, uint64(workers*observations), stats.Samples())
@@ -102,15 +105,18 @@ func Test_OutputSizeStats_ConcurrentHeadroomObserve(t *testing.T) {
 	var wg sync.WaitGroup
 	const workers = 16
 	const observations = 128
+	start := make(chan struct{})
 	wg.Add(workers)
 	for worker := 0; worker < workers; worker++ {
 		go func(offset int) {
 			defer wg.Done()
+			<-start
 			for i := 0; i < observations; i++ {
 				stats.ObserveWithHeadroom(1_000+offset+i%8, 1_000)
 			}
 		}(worker)
 	}
+	close(start)
 	wg.Wait()
 
 	require.Equal(t, uint64(1+workers*observations), stats.Samples())

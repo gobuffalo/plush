@@ -421,3 +421,19 @@ my-helper()
 		r.Equal(tt.expectedType, tok.Type)
 	}
 }
+
+func TestCallAfterLineComment(t *testing.T) {
+	for _, input := range []string{
+		`<%
+# this is a comment
+not_a_comment()
+%>`,
+		"<%\r\n# first\r\n  # second\r\nnot_a_comment()\r\n%>",
+	} {
+		l := lexer.New(input)
+		for _, want := range []string{"<%", "not_a_comment", "(", ")", "%>"} {
+			require.Equal(t, want, l.NextToken().Literal)
+		}
+		require.Equal(t, token.Type(token.EOF), l.NextToken().Type)
+	}
+}

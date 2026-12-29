@@ -310,6 +310,7 @@ func (l *Lexer) readHString() string {
 	position := l.position + 1 // Skip 'H'
 	braceDepth := 0
 	foundOpenBrace := false
+	end := -1
 
 	for l.ch != 0 {
 		l.readChar()
@@ -322,21 +323,20 @@ func (l *Lexer) readHString() string {
 		}
 
 		if l.ch == '%' && l.peekChar() == '>' {
-			if foundOpenBrace {
-				if braceDepth == 0 {
-					l.readChar()
-
-					break
-				}
-			} else {
-
+			if !foundOpenBrace || braceDepth == 0 {
+				end = l.position
 				l.readChar()
-
 				break
 			}
 		}
 	}
-	return l.input[position : l.position-1]
+	if end < 0 {
+		end = l.position
+	}
+	if end <= position {
+		return ""
+	}
+	return l.input[position:end]
 }
 func (l *Lexer) readHTML() string {
 	position := l.position
@@ -353,6 +353,7 @@ func (l *Lexer) readHTML() string {
 		if l.ch == '\\' && l.peekChar() == '<' {
 			l.readChar()
 			l.readChar()
+			continue
 		}
 
 		if l.ch == '<' && l.peekChar() == '%' {
@@ -362,7 +363,11 @@ func (l *Lexer) readHTML() string {
 
 		l.readChar()
 	}
-	return strings.Replace(l.input[position:l.position], "\\<%", "<%", -1)
+	end := l.position
+	if end > len(l.input) {
+		end = len(l.input)
+	}
+	return strings.Replace(l.input[position:end], "\\<%", "<%", -1)
 }
 
 func isLetter(ch byte) bool {

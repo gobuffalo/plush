@@ -10,8 +10,16 @@ func Len(v interface{}) int {
 		return 0
 	}
 	rv := reflect.ValueOf(v)
-	if rv.Kind() == reflect.Ptr {
+	for rv.Kind() == reflect.Ptr {
+		if rv.IsNil() {
+			return 0
+		}
 		rv = rv.Elem()
 	}
-	return rv.Len()
+	switch rv.Kind() {
+	case reflect.Array, reflect.Chan, reflect.Map, reflect.Slice, reflect.String:
+		return rv.Len()
+	default:
+		return 0
+	}
 }
